@@ -1,0 +1,11 @@
+收到，收工！呢個 session 功課已入庫（PR #37 已 merge 入 main）。你搬去 readme2.0 好主意——2.0 同 1.0 分開，唔會睇錯嘢。
+
+搬嗰陣嘅隨行清單（頭先核對咗 v2 內嘅外部連結，提提你唔好漏）：
+
+要搬	點解
+v2/ 整個資料夾（連 refs/game-world-ui-reference.png）	2.0 真理倉本體
+scripts/spec_lint_v1.0.mjs＋spec_lint.test.mjs	lint 守護（用法 node scripts/spec_lint_v1.0.mjs .）
+docs/ 六份被引用嘅：readme-2.0-inventory.csv、04-settings-super.md、51-whitelist-rollout-list.md、61-registration-gate-and-single-session.md、62-one-control-plane-for-all-apps.md、63-system-blueprint-six-parts.md	v2 內有 ../docs/… 連結指住佢哋——照搬 docs/ 結構就唔使改連結；唔搬就要改 link
+v2/apps/ 入面嘅 ../01-DECISIONS.md 之類係 v2 內部連結，保持資料夾結構就冇事。root README.md（1.0 凍結）留喺度唔使搬。
+
+之後要開工建構遊戲底座，喺 readme2.0 那邊開新對話就得。如果仲想我喺呢度做啲嘢（例如幫手準備搬運），撳 PR 狀態旁邊嘅 Continue 開個新分支先——而家分支已經係 pr_merged，唔改得嘢。收工！👋
