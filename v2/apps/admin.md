@@ -8,8 +8,9 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: scout-admin（REPO ADMIN；用戶 2026-12-04 指明：原本做登記＋回報；scout-admin-blue.vercel.app）
-url: （admin repo 的內部管理部署；不列一般 App Store，正式 URL 待核實）
+url: /app/admin         # 唔入目錄；只用 World session＋owner scope 開得
 gate: hard
+open_mode: full             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: platform

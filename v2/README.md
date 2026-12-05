@@ -15,12 +15,15 @@
 | 4 | [`apps/<slug>.md`](apps/) | 開工前 | 該 App 嘅 14 節規劃書 |
 | 5 | [`06-IDENTITY-CONTRACT.md`](06-IDENTITY-CONTRACT.md) | 開工前 | 帳戶／票／session／roster／scope／名牌**唯一規則**（其他檔只放連結） |
 
+> **2.0 三句話目標（2026-12-05 用戶確認）**：① 將 GitHub 內所有應用**統管進 1 個遊戲介面**；② 用戶有**遊戲感**；③ **檔案歸一、方便管理**。1.0 死因＝風格散、整合唔到、要用戶跳來跳去 → 2.0 用**一個 repo、一個 project、一個 origin** 解決（[01-DECISIONS §27](01-DECISIONS.md)）。
+
 補充（有需要才讀）：
 - [`01-DECISIONS.md`](01-DECISIONS.md)：初始定案＋2026-11-28 修訂＋2026-12-04 修訂（§24 世界介面）；舊決策由最新明確修訂覆蓋；歷史決策喺 [`01a-HISTORY.md`](01a-HISTORY.md)。
 - [`04-BUILD-ORDER.md`](04-BUILD-ORDER.md)：M0–M8 施工順序、每步驗收、上架 runbook。
 - [`06-WORLD-UI.md`](06-WORLD-UI.md)：**世界介面定案**（像素遊戲大廳、場景↔建物對照、場景註冊契約、遊戲化邊界）；做 `PLAT-01`／任何場景前必讀。
 - [`07-DATA-CONTRACT.md`](07-DATA-CONTRACT.md)：**共用資料契約**（雙 project、資料域／RLS、遷移／備份、跨 App API 契約、`CEN-01`／`TRP-01` 高層邊界）。
-- [`08-INTEGRATION-UX.md`](08-INTEGRATION-UX.md)：**接駁其他系統／工具**（三種接入模式、統一用戶旅程、方便用戶八原則）。
+- [`08-INTEGRATION-UX.md`](08-INTEGRATION-UX.md)：**接駁其他系統／工具**（接入模式、統一用戶旅程、方便用戶八原則）。
+- [`09-MONOREPO-LAYOUT.md`](09-MONOREPO-LAYOUT.md)：**repo 結構／路由／chunk／deploy**（一個 repo、一個 project、一個 origin；做 M1 前必讀）。
 - [`05-ROLE-AUDIT.md`](05-ROLE-AUDIT.md)：按用戶、程序員、遊戲策劃、美術、童軍治理等視角做的作者側多角色預審；**不是正式金魚審**。
 - [`../docs/readme-2.0-inventory.csv`](../docs/readme-2.0-inventory.csv)：91 個 repo 逐個對照（可篩）。
 
@@ -65,7 +68,7 @@
 | [`apps/store.md`](apps/store.md) | PLAT-01 | L0 殼（遊戲大廳）＋硬閘＋目錄／自訂版面＋新表 |
 | [`apps/identity.md`](apps/identity.md) | PLAT-02 | 高敏感度、後端判角色、1 部機、票、v1.1 遷移 |
 | [`apps/admin.md`](apps/admin.md) | PLAT-03 | 後台／審計／最小權限／「未通知」隊列 |
-| [`apps/circulars.md`](apps/circulars.md) | PLAT-04 | L0 第四件：要登入、`account_id` 訂閱、`?app=circulars&next=`、SG10-a |
+| [`apps/circulars.md`](apps/circulars.md) | PLAT-04 | L0 第四件：要登入、`account_id` 訂閱、`/app/circulars/notice/<id>`、SG10-a |
 | [`apps/book.md`](apps/book.md) | TRP-04 | **合併族示範**：4 repo → 1 App、`config` 差異、schema 對照 |
 | [`apps/district.md`](apps/district.md) | CEN-01 | 高層邊界初稿：World identity＋區資料域＋`CEN-01a` 併入；未核實項列明 |
 | [`apps/troop.md`](apps/troop.md) | TRP-01 | 高層邊界初稿：space／roster 二層、點名併入、跨支部授權；未核實項列明 |
@@ -78,7 +81,7 @@
 ## 4. 三條鐵律（貼喺最前，因為最易違反）
 
 1. **一個 App 一層、一份 spec、一個編號。**
-2. 每份 spec 明確寫 `identity_mode`：World 登入後由中央身份簽票；旅團空間再驗空間啟用狀態及 roster；各 App 共用 World Supabase，按資料域及 RLS 驗 role／scope。
+2. 每份 spec 明確寫 `identity_mode`：World 登入一次（一條 `world_session` cookie 全站通行）；旅團空間再驗空間啟用狀態及 roster；各 App 共用 World Supabase，按資料域及 RLS 驗 role／scope。
 3. **前端閘門唔等於安全邊界**；個人資料／權限／額度一定要所屬後端驗。
 
 ---

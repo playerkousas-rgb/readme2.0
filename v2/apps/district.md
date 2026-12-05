@@ -8,8 +8,9 @@ category: 中央生態
 status: planned
 version: v2.0.0
 repo: scout-district-portal
-url: https://scout-district-portal.vercel.app
+url: /app/district      # 2.0 站內路徑（1.0 現況：scout-district-portal.vercel.app）
 gate: hard
+open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: district
@@ -55,7 +56,7 @@ configs: []
 > 後端／RLS 即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；`backend_operator: district` 只係資料域維護責任，唔係獨立 DB／本地登入。
 
 ## 5. 入口與路由
-- 入口：大廳「公會」相關建物／道具店 `?app=district`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
+- 入口：大廳「公會」相關建物／`/app/district`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
 - 路由：`/`（區務主頁）、`/badges`（區徽章模組）、`/admin`（授權管理）。
 - 票：`#t=` 60 秒 → verify → session（8h）。
 

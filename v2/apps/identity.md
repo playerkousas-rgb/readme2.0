@@ -8,8 +8,9 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: （新，寄生 website）
-url: （寄生 PLAT-01；一個 App 一個 Vercel project——A5 定案）
+url: /app/identity
 gate: hard
+open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: platform
@@ -74,7 +75,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 
 ## 5. 入口與路由
 - 冇獨立網址：`PLAT-01` 提供 `/login`、成人 `/apply`、`/change-pw`、`/api/ticket`、`/api/verify`、`/api/logout`。
-- 所有有效 World 帳戶可由 App Store 開所有已上架 App，不設逐 App 登記。票：`?app=<slug>` → `#t=`（60 秒 fragment）→ 子 App verify → 子 App 自己 cookie（唔共用）。
+- 所有有效 World 帳戶可由大廳開所有已上架 App，不設逐 App 登記。路由：`/app/<slug>` → `#t=`（60 秒 fragment）→ 子 App verify → 子 App 自己 cookie（唔共用）。
 - 進旅團空間另查空間已啟用及該 account 在該 unit roster；此授權不建立第二次登入。
 - World 名牌：active World 帳戶在共用社交／角色場景看到角色名稱＋基本角色標籤（`member`／`leader`／`parent`），如遊戲角色頭頂名牌；角色名稱不要求法定全名。首次登入可設定角色名稱。
 - 基本名牌對 active World 帳戶可見；正式角色只從有效 memberships 派生，不能由本人改寫。名牌不展示詳細職務、平台管理角色、scopes、Email、SCOUT ID、聯絡資料或子女連結；不展示 Scout Book／進度。

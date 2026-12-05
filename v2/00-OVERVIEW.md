@@ -14,7 +14,7 @@
 
 - **一個入口**：Scout World／APP STORE；登入後可開所有上架 App，不逐 App 登記。
 - **中央身份**：Scout ID 帳戶或成人 Email 帳戶都要管理員批准才可登入。旅團空間另檢查該空間啟用狀態及使用者 roster；App 內高權限功能再按角色授權。
-- **獨立部署、共用資料底座**：2.0 Apps 可各自部署，但使用新的 World Supabase project；按資料域和授權隔離，不能因共用資料庫而互讀其他 App 私人資料。現有圖書館短期留在另一 Supabase account。
+- **一個 repo 一個 project、共用資料底座**：全部 2.0 App 喺同一個 repo／project（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)），共用新的 World Supabase project；按資料域和授權隔離，不能因共用資料庫而互讀其他 App 私人資料。現有圖書館短期留在另一 Supabase account。
 - **一套規格**：每個 App 都用同一份規劃書（[02-APP-SPEC](02-APP-SPEC.md)）＋同一套分類代號，Agent 讀得明、你我對得上。
 
 ---
@@ -77,15 +77,30 @@
 
 ## 4. 唔買網域 → 三個必然後果（要接受，唔好當 bug）
 
-| 後果 | 現實 | 我哋嘅做法 |
-|---|---|---|
-| **cookie 唔可以共用** | `*.vercel.app` 屬 PSL，每個 App 係獨立 site | **60 秒一次性票**：中心簽 → App 驗 → App 自己種 cookie（[06-IDENTITY-CONTRACT §4](06-IDENTITY-CONTRACT.md)；1.0 原理見 [docs/61](../docs/61-registration-gate-and-single-session.md)） |
-| **PWA 要逐個裝** | 每個 App 一個 icon、一個 SW | APP STORE 殼都可以裝（做「總入口」icon），但子 App 想離線就仍要各自裝 |
-| **「唯一入口」只能做到軟閘** | 直打子站網址可以繞（純靜態 App） | 有後端嘅加硬驗票；靜態 App 認命做軟閘（[06-IDENTITY-CONTRACT §7](06-IDENTITY-CONTRACT.md) 離線寬限：**唔可以用 standalone 放行**） |
+**部署模型（2026-12-05 修訂，推翻 A5 一 App 一子網域）**
 
-**部署模型（A5 定案，2026-12-04）**：一個 App 一個 Vercel project、各自 `*.vercel.app` 子網域；**唔做** monorepo subpath 共用網域（冇買網域＋PSL 限制；60 秒票制已為跨子網域設計）。定案寫入 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md)。
+> **2.0 ＝ 一個 repo、一個 Vercel project、一個 origin。** 全部 App 喺同一網域、用路徑 `/app/<slug>` 分開。詳見 [09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)。
 
-**World 身份**：用戶以已批准的 SCOUT ID 或成人 Email 帳戶登入一次，經短效票換取各 App session（通常 8 小時）。所有 2.0 Apps 的登入身份一致並共用新的 World Supabase project；旅團空間在 World session 上額外檢查「空間已啟用＋帳戶在該旅團 roster」。現有圖書館暫留舊 Supabase account，短期不遷移。
+| 舊問題（A5 時代） | 同一個子網域之後 |
+|---|---|
+| cookie 唔可以共用（PSL：每個 `*.vercel.app` 係獨立 site） | ✅ **一條 World session cookie 通行**（同源） |
+| PWA 要逐個裝 | ✅ **1 個 PWA、1 次加主畫面** |
+| 「唯一入口」只能做軟閘 | ✅ 路由由 server 判；直打任何 `/app/<slug>` 都要 session |
+| 用戶要跳來跳去、風格散 | ✅ 同一個 shell、同一套 tokens、內容區換頁 |
+
+**為何可以這樣做**：PSL 只管**唔同子網域之間**。同一個子網域嘅唔同**路徑**（`world.vercel.app/app/knots` 同 `/app/book`）係**完全同源**——「唔買網域」完全唔妨礙用路徑分 App。舊 A5 把「冇網域」推論成「必須一 App 一子網域」，係循環論證，已於 2026-12-05 推翻（[01-DECISIONS §27](01-DECISIONS.md)）。
+
+**代價（要接受，唔好當 bug）**
+
+| 代價 | 緩解 |
+|---|---|
+| 一次 deploy 影響全站 | 每 App 獨立 chunk＋error boundary；壞一個 App 唔拖死大廳（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §5） |
+| 冇獨立部署 | 真需要時才拆出去（同網域＋rewrites），唔係而家 |
+| 建置時間隨 App 增加 | 惰性路由＋按 App 分 chunk；首屏預算見 §2.1 |
+
+**1.0 唔受影響**：1.0 repo 全部保留、繼續獨立可用；2.0 唔 import 1.0 code，亦唔會自動覆蓋 1.0 網址。幾時退 1.0 由你逐個 App 決定（[01-DECISIONS §27](01-DECISIONS.md)）。
+
+**World 身份**：用戶以已批准的 SCOUT ID 或成人 Email 帳戶登入一次，建立一條 World session（8 小時），**全部 App 共用同一條**。旅團空間在同一 session 上額外檢查「空間已啟用＋帳戶在該旅團 roster」。所有 2.0 Apps 共用新的 World Supabase project；現有圖書館暫留舊 Supabase account，短期不遷移。
 
 ---
 
@@ -195,6 +210,7 @@ create table public.user_app_prefs (
 | 6 | 出事 10 分鐘內可回滾 | 你實測過一次 promote 舊版 |
 | 7 | 通告要登入但 Push 仍然到 | 舊訂閱用戶完成遷移（或明確接受流失） |
 | 8 | 全 App 共用設計／操作 | 每個 App 使用同一 shell 與 common actions；回報、安裝、讚好／收藏可用；投稿送到 World 中央投稿中心 |
+| 8a | **全程唔跳網域** | 由大廳到任何 App，host 唔變（只有路徑變）；名牌／底部導航唔 reload；上一頁返得大廳（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §8） |
 | 9 | 管理後台與前端快速編輯分開 | 快速編輯 PIN 只改白名單 public text/layout；獨立 admin repo 以 World SSO／scope 管理，所有操作留 audit |
 
 ---
@@ -202,7 +218,8 @@ create table public.user_app_prefs (
 ## 9. 2.0 唔做（寫死，免得 Agent 又建議）
 
 - ❌ 唔做即時生效的自由註冊、Email OTP、Magic Link、Google 登入；SCOUT ID 及成人 Email 申請都要管理員批准後才可登入。
-- ❌ 唔買網域（所以唔會有「一個 cookie 通行」）。
-- ❌ 唔把約 70 個 App 合成一個 monolith（[docs/63](../docs/63-system-blueprint-six-parts.md) §6）。
+- ❌ 唔買自訂網域（但**用同一個 `*.vercel.app` 子網域＋路徑**分 App，所以有一條 cookie 通行——2026-12-05 修訂）。
+- ❌ 唔把約 70 個 App 塞入**一個 bundle／一個頁面**（咁樣首屏會爆、一改就全爛）。✅ 但**係一個 repo、一個 project**，每個 App 獨立 chunk、按需載入（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §4）。
+- ❌ 唔再「一個 App 一個 Vercel project／子網域」（A5 已推翻，[01-DECISIONS §27](01-DECISIONS.md)）。
 - ❌ 唔用 GEMINI 做入口，亦唔靠佢保護任何資料。
 - ❌ 唔為改名而改現有 91 個 repo 名（會壞連結；用分類表做真相）。

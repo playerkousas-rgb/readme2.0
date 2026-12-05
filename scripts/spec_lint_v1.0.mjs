@@ -5,7 +5,7 @@
      ② ID/SLUG ：apps/<slug>.md 嘅 id 必須喺 03-CATALOG；檔名＝slug；名稱同目錄唔對就 WARN
      ③ BRANCH  ：configs／scope 中段支部代號只准 gh|cubs|scout|vs|rs
      ④ SECTIONS：每個 apps/*.md 有齊 ## 1. … ## 14.（14 節唔准缺）
-     ⑤ REGRESS ：舊字眼唔准翻生（?t=／member_id／book:unit:／members:all:write／審計永久／rover 代號…）
+     ⑤ REGRESS ：舊字眼唔准翻生（?t=／?app=／member_id／book:unit:／members:all:write／審計永久／rover 代號…）
    用法： node scripts/spec_lint_v1.0.mjs [repo-path] [--json]
    任何 FAIL -> exit 1；WARN 唔阻塞。零第三方依賴。
 */
@@ -144,14 +144,17 @@ export function lint(root) {
   const LEGACY = [
     { id: 'R1-legacy-ticket', re: /\?t=/ },
     { id: 'R2-legacy-member-id', re: /member_id/ },
-    { id: 'R3-legacy-app-path', re: /\/app\/[a-z<]/ },
+    // 2026-12-05：`/app/<slug>` 由「舊路徑」升為 2.0 正式路由（01-DECISIONS §27）。
+    // R3 改為捉 1.0 嘅舊深層連結格式：?app=… / ?t=… / #/app=…
+    { id: 'R3-legacy-app-path', re: /[?&]app=|#\/app=/ },
     { id: 'R4-legacy-book-unit', re: /book:unit:/ },
     { id: 'R5-legacy-scope-names', re: /members:all:write|memberships:approve/ },
     { id: 'R6-legacy-audit-forever', re: /審計永久/ },
     { id: 'R7-legacy-branch-code', re: /`rover`|`venture`/ },
   ];
   const EXEMPT = new Set(['v2/06-IDENTITY-CONTRACT.md', 'v2/01a-HISTORY.md']);
-  const OK_LINE = /→|棄用|唔用|唔再用|唔准|勿|舊名|反例|（例|例：|冇 `|歷史/;
+  // 豁免：講緊「舊格式／舊寫法」本身嘅句子（只描述歷史，唔係用緊）
+  const OK_LINE = /→|棄用|唔用|唔再用|唔准|勿|舊名|反例|（例|例：|冇 `|歷史|舊格式|舊寫法|已作廢|改為/;
   for (const file of v2Files) {
     const rel = path.relative(root, file).replace(/\\/g, '/');
     if (EXEMPT.has(rel)) continue;

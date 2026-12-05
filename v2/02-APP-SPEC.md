@@ -9,7 +9,7 @@
 ## 1. 檔案位置同命名
 
 ```
-v2/apps/<slug>.md          # 一個 App 一份，slug 同 ?app=<slug> 一致
+v2/apps/<slug>.md          # 一個 App 一份，slug 同路由 /app/<slug> 一致
 v2/apps/_template.md       # 空白模板（唔准改結構）
 ```
 
@@ -23,7 +23,7 @@ v2/apps/_template.md       # 空白模板（唔准改結構）
 ```markdown
 ---
 id: TOOL-002                  # 由 03-CATALOG 分配；唔准自創
-slug: knotmaster              # = ?app=；細楷 ASCII
+slug: knotmaster              # = /app/<slug>；細楷 ASCII
 name_zh: 繩結大師
 name_en: Knot Master
 layer: L3                     # L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7
@@ -31,8 +31,10 @@ category: 技能工具            # 見 03-CATALOG §2 分類表
 status: planned               # planned | building | pilot | live | retired
 version: v2.0.0               # App 自己版號（雙版號：檔名＋內文）
 repo: knotmaster              # 現有 repo 名／新 repo 名
-url: https://knotmaster.vercel.app
-gate: soft                    # hard（有後端）| soft（純靜態）| none（唔需要）
+url: /app/knotmaster          # 2.0 一律係站內路徑（同一個 origin），唔再係獨立子網域
+open_mode: panel              # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
+gate: hard                    # hard（有後端驗 session）| none（純前端工具，但入口仍要 session）
+
 auth_required: true           # 需登入時 true；登入來源見 identity_mode
 identity_mode: central        # central (PLAT-02／Scout World；所有 2.0 App 預設) | public_exception (需書面批准)
 backend_operator: platform   # platform | district | troop | third_party
@@ -73,10 +75,11 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 > scope 命名：`<領域>:<對象>:<動作>`（read/write/admin）。**唔准自創**；新 scope 要喺本節列出並喺 03-CATALOG 登記。
 
 ## 5. 入口與路由
-- 唯一入口：APP STORE `?app=knotmaster`；**深層連結統一格式＝`?app=<slug>`＋可選 `&next=<path>`**（`next` 只准站內相對路徑；全系統只有呢一種格式——A4 拍板；PLAT-04 通告 slug＝`circulars`）
-- App 內路由：`/`（列表）`/knot/<id>`
-- 分享／QR：**一律指 APP STORE 深層連結**，唔准用子站網址
-- `central` 票：`#t=<60 秒票>`（**fragment**，2026-12-04 起棄用 `?t=`；驗票後 `replaceState` 清走——見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §4）→ 驗票 → 種 App session；App 不另設用戶登入／逐 App 登記，資料寫入共用 World Supabase project 的核准資料域。
+- **唯一路徑：`/app/<slug>`**（全站同一個 origin；[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §2）。App 內子路由由自己定：`/app/<slug>/<sub>`，本節要寫清。
+- 大廳撳建物卡 → 改路徑、內容區換頁；**shell（名牌／底部導航）唔 reload**。
+- 分享／QR：**一律 `/app/<slug>`**（同源，登入後回原位）。
+- **session**：一條 `world_session` cookie 全站通行（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §3）；App **唔另設登入、唔自己驗票、唔自己種 cookie**。
+- App 不得 import 其他 App 嘅內部檔；要共用就放 `shared/`（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §1）。
 
 ## 6. 資料
 | 項 | 內容 |
@@ -126,7 +129,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 |---|---|
 | 舊 App | `knotmaster`（1.0，公開直連） |
 | 舊資料 | 本機收藏 → 唔搬（低價值），或提供「匯出／匯入」 |
-| 切換 | 2.0 上線後 30 日退役舊版，舊網址 302 → APP STORE `?app=knotmaster` |
+| 切換 | **1.0 同 2.0 完全分開**：1.0 照獨立運作，幾時退由你逐個定；要退時舊網址 302 → `/app/knotmaster`（[01-DECISIONS §27](01-DECISIONS.md)） |
 | 回滾 | 保留舊 deployment 30 日 |
 
 ## 13. 未做／限制（誠實）
@@ -230,12 +233,12 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 - [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](03-CATALOG.md) 一致（唔准改名）
 - [ ] §3 每個 M 功能都有「驗收一句」
 - [ ] §4 用嘅 scope **全部**喺 §4 對照表出現過
-- [ ] §5 入口係 APP STORE，分享連結**冇**用子站網址
+- [ ] §5 路徑係 `/app/<slug>`，**冇**獨立子網域；分享連結同一個 origin
 - [ ] §6 有寫容量／保留／敏感度；`high` 就唔准用 Canvas 或軟閘
 - [ ] §9 有寫中央驗票失敗／讀政策失敗（**冇本地 auth**——本地登入已取消）
 - [ ] §10 有體積預算（S1／S7），並按 §2.1 避免不必要框架／首屏負擔
 - [ ] UI 首頁直達主要任務；文案無 AI 式長篇介紹／冗餘解說；必要教學／安全資訊保留並放在合適位置
-- [ ] §11 真機清單包含：未登入被擋、第二部機被踢、離線、PWA、雙語
+- [ ] §11 真機清單包含：未登入被擋、第二部機被踢、離線、PWA、雙語、**由大廳撳入唔跳網域**
 - [ ] §13 有誠實限制（唔准寫「理論上應該 work」）
 
 ---

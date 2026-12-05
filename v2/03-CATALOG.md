@@ -88,7 +88,7 @@
 | `PLAT-01` | APP STORE 殼（唯一入口／目錄／搜尋／我的最愛／自訂版面） | `website` | 重建 | 一次上架＋用戶自訂 |
 | `PLAT-02` | 中央身份核心（開戶、登入、票、1 部機；只管 central apps） | — | **新增** | 寄生 `PLAT-01` 的 `/login`、`/api/ticket` |
 | `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `scout-admin`（REPO ADMIN；**用戶 2026-12-04 指明**：原本做登記＋回報） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
-| `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `account_id`；通知 link 指 APP STORE（`?app=circulars&next=…`） |
+| `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `account_id`；通知 link 指站內深層連結（`/app/circulars/notice/<id>`） |
 
 ### L1 中央生態（5 個系統；子模組唔另立門戶）
 
@@ -211,13 +211,15 @@
 
 | 欄 | 例 | 用途 |
 |---|---|---|
-| `slug` | `knotmaster` | `?app=` 唯一鍵 |
+| `slug` | `knotmaster` | 唯一鍵；路由 `/app/<slug>`（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §2） |
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語顯示 |
 | `layer`／`category` | L3／技能工具 | 分類、篩選 |
 | `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G11](../docs/33-icon-standard.md)） |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
-| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照留喺 [docs/62](../docs/62-one-control-plane-for-all-apps.md)）；不取代 App 自己後端授權 |
+| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照留喺 [docs/62](../docs/62-one-control-plane-for-all-apps.md)）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
+| `open_mode` | `panel`／`scene`／`full` | 喺大廳點呈現（面板／內容區換頁／全屏場景；[06-WORLD-UI](06-WORLD-UI.md) §4） |
+| `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域 |
 | `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |
 | `default_groups` | `["常用","訓練"]` | 預設分類 |
 | `default_visible` | `true` | 預設要唔要（用戶可改） |

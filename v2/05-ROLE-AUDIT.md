@@ -14,7 +14,7 @@
 
 ### 1.2 按目前規格，2.0 基礎會怎樣運作
 
-> 使用者由 Scout World 登入，以角色名牌進入場景入口；App 可獨立部署但共用 2.0 production Supabase，並由 World identity、RLS、membership／role／scope 控制資料。現有圖書館短期留在另一 Supabase account；World Supabase 有 production 與 testing 兩個 project。遊戲經歷記錄在非正式冒險日誌，與正式 BOOK 分開；領袖可參考日誌，自行判斷是否按 BOOK 正式流程另行記錄／認可。個別場景和 App 的具體功能按開工次序再定。
+> 使用者由 Scout World 登入，以角色名牌進入場景入口；App 喺同一個 project／origin（2026-12-05 修訂）並共用 2.0 production Supabase，並由 World identity、RLS、membership／role／scope 控制資料。現有圖書館短期留在另一 Supabase account；World Supabase 有 production 與 testing 兩個 project。遊戲經歷記錄在非正式冒險日誌，與正式 BOOK 分開；領袖可參考日誌，自行判斷是否按 BOOK 正式流程另行記錄／認可。個別場景和 App 的具體功能按開工次序再定。
 
 ## 2. 基礎層 Finding
 

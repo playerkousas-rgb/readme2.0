@@ -96,6 +96,18 @@ test('⑤ 舊字眼回歸 → R1/R2', () => {
   });
 });
 
+test('⑤ R3：`/app/<slug>` 係 2.0 正式路由，唔准當舊字眼擋', () => {
+  withRepo({ 'knotmaster.md': appMd() + '\n路徑：`/app/knotmaster`（同源）\n' }, SPEC_MD, (r) => {
+    assert.ok(!has(r, 'R3-legacy-app-path'), JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑤ R3：1.0 舊深層連結 `?app=` 會被捉', () => {
+  withRepo({ 'knotmaster.md': appMd() + '\n分享：`https://x.vercel.app/?app=knotmaster`\n' }, SPEC_MD, (r) => {
+    assert.ok(has(r, 'R3-legacy-app-path'));
+  });
+});
+
 test('真 v2 規格包：0 FAIL（每次改完 spec 都要綠）', () => {
   const r = lint(ROOT);
   assert.equal(fails(r).length, 0, JSON.stringify(fails(r), null, 2));

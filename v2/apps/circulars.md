@@ -8,8 +8,9 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: scout-circulars
-url: https://scout-circulars.vercel.app
+url: /app/circulars     # 2.0 站內路徑（1.0 現況：scout-circulars.vercel.app）
 gate: hard
+open_mode: panel             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: platform
@@ -40,7 +41,7 @@ configs: []
 |:--:|---|:--:|---|
 | 1 | 通告列表／全文（要登入） | M | 未登入連標題都唔見；登入後按權限顯示 |
 | 2 | Push 訂閱管理 | M | 訂閱綁 `account_id`；可一鍵退訂 |
-| 3 | 通知深層連結 | M | `?app=circulars&next=/notice/<id>` 落到原篇 |
+| 3 | 通知深層連結 | M | `/app/circulars/notice/<id>` 落到原篇 |
 | 4 | 發通告（授權者） | M | `notice:write` 先發到；記錄發佈人／時間 |
 | 5 | 附件（PDF／圖） | O | 附件都係登入先下載 |
 | 6 | 分類／置頂 | O | 一頁內搵到最新重要通告 |
@@ -55,9 +56,9 @@ configs: []
 > 權限由後端即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；家長（`parent`）可讀通告，但讀唔到旅團名單。
 
 ## 5. 入口與路由
-- 入口：遊戲大廳「圖書館」建物卡／道具店 `?app=circulars`；分享／QR 一律用呢個深層連結。
+- 入口：遊戲大廳「圖書館」建物卡（面板式）／`/app/circulars`；分享／QR 一律用呢條深層連結。
 - 路由：`/`（列表）、`/notice/<id>`（全文）、`/subscribe`。
-- 通知 link：`?app=circulars&next=/notice/<id>`（統一格式見 [02-APP-SPEC](../02-APP-SPEC.md) §5）。
+- 通知 link：`/app/circulars/notice/<id>`（統一格式見 [02-APP-SPEC](../02-APP-SPEC.md) §5）。
 - 票：`#t=` 60 秒 → verify → 自己 cookie（8h）。
 
 ## 6. 資料
@@ -74,7 +75,7 @@ configs: []
 |---|---|---|
 | `PLAT-02` World identity | 收 | 票驗身份；舊 DB 只存 `account_id` 文字欄（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §9） |
 | `PLAT-01` | 收 | 深層連結／場景卡（「圖書館」） |
-| Web Push 服務 | 發 | 通知帶 `?app=circulars&next=…` |
+| Web Push 服務 | 發 | 通知帶 `/app/circulars/notice/<id>` |
 | `PLAT-03` ADMIN | 收 | 發佈權限管理、審計 |
 
 ## 8. 離線與 PWA
@@ -94,7 +95,7 @@ configs: []
 
 ## 11. 驗收（真機）
 - [ ] iPhone Safari 390px／Android Chrome 開得到、唔爆版
-- [ ] 未登入開 `?app=circulars` → 登入頁；**見唔到標題**
+- [ ] 未登入開 `/app/circulars` → 登入頁；**見唔到標題**
 - [ ] 撳 Push → 登入（如需）→ **落到該篇 `/notice/<id>`**
 - [ ] 舊訂閱者仍然收得到通知、撳得入（SG10-a：`start_url` 冇改）
 - [ ] `account_id` 綁定訂閱；退訂即停
@@ -107,7 +108,7 @@ configs: []
 |---|---|
 | 舊 App | `scout-circulars`（1.0，部分公開） |
 | 舊資料 | 通告內容唔搬（留舊 account）；匿名 push 訂閱 → 通知「請登入重新訂閱」遷移或明確放棄 |
-| 切換 | 2.0 上線後舊入口 302 → `?app=circulars` |
+| 切換 | 1.0 照獨立運作；要退時舊入口 302 → `/app/circulars` |
 | 回滾 | 舊 deployment 保留 30 日；`push_subscriptions` 加欄可回退 |
 
 ## 13. 未做／限制（誠實）
@@ -118,4 +119,5 @@ configs: []
 ## 14. 變更紀錄
 | 日期 | 版號 | 改乜 |
 |---|---|---|
-| 2026-12-04 | 規劃 v1 | 初稿（補 L0 第四件 spec：要登入、`account_id` 訂閱、`?app=circulars&next=`、SG10-a 只加不減） |
+| 2026-12-04 | 規劃 v1 | 初稿（補 L0 第四件 spec：要登入、`account_id` 訂閱、深層連結、SG10-a 只加不減） |
+| 2026-12-05 | 規劃 v1.1 | 全站同源（[01-DECISIONS §27](../01-DECISIONS.md)）：深層連結改 `/app/circulars/notice/<id>`；大廳面板式開啟；舊寫法已作廢 |

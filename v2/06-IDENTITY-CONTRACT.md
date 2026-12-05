@@ -51,35 +51,45 @@
 
 ---
 
-## 3. 登入、session、撤銷（B5）
+## 3. 登入、session、撤銷（B5；2026-12-05 起單一 origin）
 
 - **單活躍 session**：新登入踢舊（≤60 秒內生效），入 `gate_audit`。
-- 子 App session **8 小時**（自己 cookie；跨子網域唔共用，冇單一 cookie 通行）。
-- **被踢感知（B5）**：每個已驗 App **每 60 秒** `GET /api/session/status`；回 `active:false`（或帳戶／membership 已撤銷）→ 即刻登出回登入頁。冇回應 → 重試一次，再失敗按離線寬限（§7）處理。
+- **一條 World session**：全站同一 origin（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)），所以**只有一條 cookie**：
+  - Cookie 名 `world_session`，`HttpOnly; Secure; SameSite=Lax; Path=/`。
+  - 有效期 **8 小時**，滑動續期（每次有效請求延長，上限 8 小時）。
+  - **唔再逐 App 種 cookie、唔再跨 origin 換票**（A5 時代嘅做法已作廢）。
+- **被踢感知（B5）**：shell 每 60 秒 `GET /api/session/status`；回 `active:false`（或帳戶／membership 已撤銷）→ 即刻登出回登入頁。冇回應 → 重試一次，再失敗按離線寬限（§7）處理。
 - 改密碼／登出全部 → 撤銷全部 session（`revoked_reason`）。
-- **撤銷即時**：後端每次驗權查現值（帳戶 status、membership、role），唔靠票 claims（鐵則 2）。
+- **撤銷即時**：後端每次驗權查現值（帳戶 status、membership、role），唔靠 cookie 內含物（鐵則 2）。
 
 ---
 
-## 4. 票據契約（60 秒一次性票；A4／B3／B4）
+## 4. 入場票（由「每 App 換 session」降級為「外部深層進入用」）
+
+> **2026-12-05 重大簡化**：全站同源之後，正常使用**唔需要票**——登入一次、cookie 一直有效、路由直接開。[01-DECISIONS §27](01-DECISIONS.md)
+
+| 場合 | 要唔要票 | 做法 |
+|---|:--:|---|
+| 由大廳撳建物卡入 App | ❌ 唔要 | 只改路徑，cookie 照用 |
+| 由大廳開 iframe 面板 | ❌ 唔要 | 同源，`src` 直接用，面板內 cookie 有效 |
+| 由**外部連結**（WhatsApp／Push／QR）深層入 | ✅ 要 | 未登入 → `/login?next=/app/<slug>/<sub>` → 登入後回原位 |
+| 已裝 PWA 開 icon | ❌ 唔要 | 有 cookie 就直入；冇就登入頁 |
+
+**保留嘅一次性票（只用喺跨裝置／外站轉入）**
 
 | 項 | 規則 |
 |---|---|
-| 發 | `/api/ticket`（PLAT-01／02）：簽 `sub`、`exp`（60 秒）、`jti`、`device_id`；claims 內容只供顯示參考 |
-| **傳** | 深層連結 **fragment `#t=<票>`**（2026-12-04 起棄用 `?t=`——query 會入 server log／Referer／同步歷史） |
-| 清 | 驗票後**即刻** `history.replaceState` 清走 fragment；響應帶 `Referrer-Policy: no-referrer` |
-| 換 | 子 App `/api/verify` → 驗簽＋一次性 `jti`（server 記錄，用過即廢）→ 種自己 cookie（8h） |
+| 發 | `/api/ticket`：簽 `sub`、`exp`（60 秒）、`jti`、`device_id` |
+| 傳 | fragment `#t=<票>`（唔用 query：會入 log／Referer） |
+| 清 | 驗票後即刻 `history.replaceState` 清走；響應帶 `Referrer-Policy: no-referrer` |
+| 換 | 驗簽＋一次性 `jti`（用過即廢）→ 種 `world_session` |
 | 回跳 | `next` **只准站內相對路徑**（`/` 開頭）；外鏈一律拒（防 open redirect） |
 | 失敗 | fail-closed 回 `/login?next=…`；pending／blocked 帳戶取唔到票 |
 
-**純靜態 App（冇後端；B4）**：
-- 用**非對稱簽名**票＋App 內嵌公鑰驗簽；**接受做唔到一次性防重放**（冇 server 記 `jti`）。
-- 呢個限制要寫入該 App spec §13；敏感讀／寫一律唔准靠靜態閘。
-- 離線開 icon 按 §7 離線寬限處理（唔係 MG7 放行）。
+**深層連結統一格式**：`/app/<slug>`（＋App 自定子路徑，例如 `/app/circulars/notice/<id>`）。
+舊格式 `?app=<slug>&next=<path>` **308 redirect** 到新路徑，令舊分享連結唔會 404。PLAT-04 通告 slug ＝ **`circulars`**（「圖書館」只係顯示名）。
 
-**深層連結統一格式（A4 拍板）**：`?app=<slug>`＋可選 `&next=<path>`。全系統只有呢一種；slug 用 [03-CATALOG](03-CATALOG.md) 登記名。PLAT-04 通告 slug＝**`circulars`**（「圖書館」只係顯示名），通知 link＝`?app=circulars&next=/notice/<id>`。唔准 `/app/<slug>`、唔准 `?app=…&id=…` 混寫。
-
-**iframe 面板模式（2026-12-04，[01-DECISIONS](01-DECISIONS.md) §25）**：大廳開面板時，`src` 直接帶新發 `#t=` 票；面板 App 驗票後用 **in-memory token** 打 API（唔依賴 cookie——iOS Safari 封第三方 cookie）；有效期至面板關閉／登出。M1 spike 驗證；詳見 [06-WORLD-UI](06-WORLD-UI.md) §4。
+**已作廢（唔准再寫）**：❌ 每 App 自己種 session cookie；❌ iframe `src` 帶 `#t=` 票；❌ in-memory token 代替 cookie；❌ 純靜態 App 用非對稱票自我驗證（同源之後冇「純靜態獨立 App」呢回事）。
 
 ---
 
@@ -119,7 +129,7 @@
 
 - 圖書館留喺**另一個 Supabase account**（[01-DECISIONS](01-DECISIONS.md) §21）；**唔做 cross-account foreign key**。
 - 圖書館驗身份：用 World 票／session 呼叫 World `/api/verify`；圖書館 DB 只存 **`account_id` 文字欄**（uuid 文本），當對應鍵，唔做 FK。
-- Push 訂閱表加 `account_id`（nullable → 遷移 → not null）；通知 link 一律 `?app=circulars&next=/notice/<id>`。
+- Push 訂閱表加 `account_id`（nullable → 遷移 → not null）；通知 link 一律 `/app/circulars/notice/<id>`。
 - 唔用 Email／姓名做鍵；PLAT-04 認 World 帳戶只靠 `account_id`。
 
 ---
@@ -127,7 +137,7 @@
 ## 10. 安全營運（B2／A6／A8／B9）
 
 - **登入失敗（B2）**：唔做完全鎖死（防「故意鎖死小朋友帳號」濫用）；按**帳戶＋IP 逐步延遲**（1s→2s→4s…cap 60s）＋同 IP 限速；提示同「密碼錯」一致（唔透露帳戶存在）。
-- **快速編輯 PIN（A6）**：**統一由 PLAT-01 Store 後端驗證**（`/quick-edit?app=<slug>`）；PIN 只存 Store 嘅 server-side Vercel env；各 App 只讀 `app_content_overrides`；純靜態 App 唔使自己驗 PIN。PIN 永遠唔係管理員認證。
+- **快速編輯 PIN（A6）**：**統一由 PLAT-01 Store 後端驗證**（`/app/<slug>/quick-edit`）；PIN 只存 Store 嘅 server-side Vercel env；各 App 只讀 `app_content_overrides`；純靜態 App 唔使自己驗 PIN。PIN 永遠唔係管理員認證。
 - **審計保留期（A8）**：**待定**——未定前唔宣稱「永久」；列入 M8 前置第 11 項同保留政策一並定案。
 - **主鍵慣例（B9）**：一律 `account_id`；`member_id` 名棄用（舊表遷移時改名或加 view）。
 
@@ -163,3 +173,4 @@
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-12-04 | 契約 v1 | 初稿：身份規則統一寫一次（檢討報告 D1）；鐵則（票＝sub、權限後端即時查）、詞彙表、啟用碼、`#t=` 票、離線寬限、審批 delegation、圖書館接口、enum、account_id 主鍵 |
+| 2026-12-05 | 契約 v2 | **單一 origin**：§3 改單條 `world_session` cookie（8h 滑動）；§4 票降級為「外部深層進入用」，刪除每 App 換 session／iframe `#t=`／純靜態自我驗證；深層連結改 `/app/<slug>`（舊 `?app=` 308） |

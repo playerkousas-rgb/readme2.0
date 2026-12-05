@@ -14,23 +14,31 @@
 
 ## 1. 三種接入模式（新功能先揀邊種）
 
-| 模式 | 邊類系統 | 閘門 | 用戶見到乜 | 限制 |
-|---|---|---|---|---|
-| **A．World App**（正式 2.0） | 重建／新寫嘅 App；共用 World Supabase | 硬閘：`#t=` 票 → verify → session | 大廳建物卡／道具店卡；同一件衫（共用 shell） | 要寫 spec（14 節）＋接身份 |
-| **B．掛牌工具**（軟閘） | 純靜態工具、舊 repo 暫唔重建、GAS 前端 | 軟閘：非對稱簽名票公鑰驗（冇防重放，記 §13）或登入牆 | 大廳卡照撳入；角標「工具」；用完「返 Town Square」 | 唔准入敏感資料；離線只可唯讀（寬限期內） |
-| **C．公開內容**（無保護） | GEMINI／Canvas 類、公開教材、分享頁 | 冇閘（可加門面，但**分享即漏**） | 大廳卡標示「公開／輔助」；開新窗 | 唔放任何「只畀某啲人睇」嘅嘢（[00-OVERVIEW](00-OVERVIEW.md) §5） |
+> **2026-12-05 重大修訂**：全站已經係**同一個 origin**（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)）。所以「接入」唔再係「跨網域點連」，而係「放喺 `/app/<slug>` 定係包一層」。模式由三種收窄成兩種＋一種例外。
 
-**決策樹**：要登入先用得？→ 係：要唔要存個人資料／正式紀錄？→ 要 = **A**；唔要 = **A 或 B**（睇成本）。唔使登入 = **C**。揀唔定 → 當 **A**（安全默認）。
+| 模式 | 邊類系統 | 位置 | 用戶見到乜 | 限制 |
+|---|---|---|---|---|
+| **A．World App**（正式 2.0） | 新寫嘅 App；共用 World Supabase | `apps/<slug>/`，路由 `/app/<slug>` | 大廳建物卡撳入；內容區換頁／面板；同一件衫（共用 shell） | 要寫 spec（14 節）＋14 節驗收全綠 |
+| **B．包裝舊系統** | 1.0 有得用但唔重寫嘅工具（如果日後決定包） | `apps/<slug>/` 內一個 `iframe` 指向 1.0 網址 | 大廳卡標「舊版工具」；仍然喺同一個頁面內 | ⚠️ 跨網域 iframe：1.0 唔會帶 2.0 個 cookie；如果佢自己冇登入就用得，可以；要登入就**必須**重寫成 A |
+| **C．外部內容**（無保護） | GEMINI／Canvas 類、YouTube、地圖服務 | 包裝頁 `/app/external`，開新窗 | 標示「外部內容／輔助」 | 唔放任何「只畀某啲人睇」嘅嘢（[00-OVERVIEW](00-OVERVIEW.md) §5） |
+
+**決策樹**
+1. 要唔要 World 登入／存個人資料？→ **要 = A（重寫）**。唔准用 B 扮接入。
+2. 唔使登入、1.0 版本已經好用？→ **B（包裝）**，但要接受冇 2.0 嘅 session。
+3. 本身係外部網站（唔受你控制）→ **C**。
+4. 揀唔定 → **A**（安全默認，而且長遠最省事）。
+
+> **B 嘅現實**：跨網域 iframe 喺 iOS Safari 會被 storage 分區／第三方 cookie 限制（1.0 技術分析喺 [舊真理倉 docs/50](https://github.com/playerkousas-rgb/readme/blob/41de503/docs/50-app-store-whitelist-and-shutdown.md)）。所以 B 只用於「完全唔需要身份」嘅工具，例如摩斯電碼、密碼解碼。
 
 ---
 
 ## 2. 統一用戶旅程（三種模式共用骨架）
 
-1. **入**：大廳建物卡／道具店卡／深層連結 `?app=<slug>&next=<path>` →（未登入先走登入 → **回原目標**，唔係回首頁）。
-2. **票**：60 秒 `#t=` fragment → verify → App session（8h；每 60 秒 `/api/session/status`）——[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §3–4。
+1. **入**：大廳建物卡／道具店卡／深層連結 `/app/<slug>` →（未登入先走登入 → **回原目標**，唔係回首頁）。
+2. **session**：一條 `world_session` cookie 全站通行（8h 滑動）；每 60 秒 `/api/session/status` 感知被踢——[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §3。**一般唔需要票**，只有由外部連結深層進入才用到（§4 同前）。
 3. **用**：共用 shell＋共用操作元件（§5）；功能權限後端逐次驗。
 4. **返**：每頁有「返 Town Square」；`next` 只准站內相對路徑。
-5. **通知**：任何 Push／WhatsApp 通知帶 `?app=<slug>&next=<path>`，撳入即回到原位（§6）。
+5. **通知**：任何 Push／WhatsApp 通知帶站內深層連結 `/app/<slug>/<sub>`，撳入即回到原位（§6）。
 6. **出**：登出＝全 App session 一齊失效；換機 ≤60 秒踢舊機。
 
 ---
@@ -45,7 +53,7 @@
 | 相機／硬件類 | `troop-camera` | A（要登入存相） | 大廳卡→要登入→相片存用戶自己 storage | 未成年私隱：相片唔公開、保留期 M8 #11 |
 | GEMINI／Canvas | `AI-01` | C | 大廳「AI 輔助」卡→開新窗 | **分享即漏**；唔放機密；只做輔助 |
 | 外部網站／影片 | YouTube、地圖服務 | C | 卡片→開新窗＋明顯「外部網站」標示 | 唔 iframe 外站（安全＋體驗）；記錄用途 |
-| 通知渠道 | Web Push（`PLAT-04`）、WhatsApp 人工通知 | — | 撳通知→`?app=<slug>&next=…` 回原位 | 訂閱綁 `account_id`；模板唔帶敏感資料 |
+| 通知渠道 | Web Push（`PLAT-04`）、WhatsApp 人工通知 | — | 撳通知→`/app/<slug>/<sub>` 回原位 | 訂閱綁 `account_id`；模板唔帶敏感資料 |
 | 舊 GitHub Pages App | `website` 1.0、舊 portal | B→A 逐個重建 | 302 去新入口；舊網址保留 90 日 | 唔改 repo 名（壞連結） |
 
 ---
@@ -75,8 +83,8 @@
 
 ## 6. 通知與深層連結
 
-- **Web Push**（`PLAT-04`）：link 一律 `?app=circulars&next=/notice/<id>`；訂閱綁 `account_id`。
-- 所有通知**留底入遊戲信箱**（信件列表可翻查）；撳入照 `?app=&next=` 回原位（[01-DECISIONS](01-DECISIONS.md) §26）。
+- **Web Push**（`PLAT-04`）：link 一律 `/app/circulars/notice/<id>`；訂閱綁 `account_id`。
+- 所有通知**留底入遊戲信箱**（信件列表可翻查）；撳入照站內深層連結回原位（[01-DECISIONS](01-DECISIONS.md) §26）。
 - **WhatsApp／人工通知**（批准結果、活動動員）：模板只放「去大廳做乜」＋連結；**唔帶**成績／名單／密碼。
 - 通知到手撳入 → 登入（如需要）→ **原位**；404／退役 App → 落大廳並寫 `gate_audit`。
 
@@ -84,8 +92,9 @@
 
 ## 7. 外部內容／嵌入安全規則
 
-- 外站一律**開新窗**＋標示「外部網站」；唔 iframe 外站。
-- **我方 World App 可以 iframe 面板式嵌入**（2026-12-04 拍板；信任邊界內）：常用 App（BOOK、BADGE HOUSE 等）喺大廳開遊戲面板；面板 App 嘅 `frame-ancestors` 只准大廳 origin；iframe 內唔依賴第三方 cookie——大廳即場發票入 `src`、in-memory token（[06-WORLD-UI](06-WORLD-UI.md) §4）；開唔到就全屏／開新頁 fallback。
+- 真正嘅**外站**（唔受你控制）一律**開新窗**＋標示「外部網站」；唔 iframe 外站。
+- **我方 2.0 App 全部同源**，唔存在「跨網域嵌入」問題；用面板／內容區換頁／全屏三種呈現（[06-WORLD-UI](06-WORLD-UI.md) §4）。
+- **我方 World App 可以 iframe 面板式嵌入**：同源，cookie 直接有效，**唔再帶票**（[06-WORLD-UI](06-WORLD-UI.md) §4）；開唔到就改用「內容區換頁」。
 - C 類內容照 [00-OVERVIEW](00-OVERVIEW.md) §5：加「登入先見」門面都唔算保護；要保護＝重寫做 A。
 - 外部 URL 要入白名單設定（快速編輯都唔准貼未檢查 URL）。
 
@@ -109,3 +118,4 @@
 | 2026-12-04 | 契約 v1.1 | §7 補「我方 World App 可 iframe 面板式嵌入」（常用 App 遊戲面板；外站照禁）；對應 [01-DECISIONS](01-DECISIONS.md) §25 |
 | 2026-12-04 | 契約 v1.2 | §5 加遊戲信箱共用元件、§6 通知留底入信箱（01-DECISIONS §26：GM 信箱＋玩家信，未成年私訊預設關） |
 | 2026-12-04 | 契約 v1.3 | B7 修訂同步：未成年私訊**放寬**（默認開）；安全底線＝封鎖／舉報／防垃圾／管理審核 |
+| 2026-12-05 | 契約 v2 | **同源重寫**：§1 三種接入模式收窄為 A（重寫）／B（包裝舊系統，只限無身份工具）／C（外部內容）；§2 改單 cookie；§7 刪除跨網域票／token 講法 |

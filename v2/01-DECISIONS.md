@@ -54,7 +54,7 @@
 **解讀**：圖書館**全站要登入**，取消「公開 feed ＋ 會員工具」兩層方案（我上次建議作廢）。
 **影響**（要一齊做，否則上線即斷）：
 1. **Push 訂閱要綁 `account_id`**（統一主鍵，B9）；圖書館留舊 Supabase，只存 `account_id` **文字欄**對應 World 帳戶，唔做 cross-account FK（見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）。現時匿名訂閱要**遷移**（發一次「請登入重新訂閱」通告）或**明確放棄**。
-2. Push 通知嘅 link **一律指 APP STORE 深層連結**（`?app=circulars&next=/notice/<id>`；slug 統一 **`circulars`**，「圖書館」只係顯示名——A4 拍板），唔可以直指子站，否則撳入撞登入牆。
+2. Push 通知嘅 link **一律指站內深層連結** `/app/circulars/notice/<id>`（slug 統一 **`circulars`**，「圖書館」只係顯示名——A4 拍板）；唔可以直指任何外部網址，否則撳入撞登入牆。
 3. 已裝主畫面嘅讀者，開閘後**一律要登入**（唔可以用 standalone 放行，MG7）。
 4. 家長要有 World 帳戶；依 2026-11-28 §14 成人可用 Email＋密碼申請，需管理員批准後才生效；不再按舊稿由 ADMIN 逐個手動開戶。
 **跟進**：`scout-circulars` 2.0 重建時，`push_subscriptions` 加 `account_id`（nullable→遷移→not null）。
@@ -218,7 +218,7 @@
 
 **用戶確認**：有效並已批准的 Scout World 帳戶，可以使用所有 App；不用在 App Store 再逐 App 登記。App Store 是目錄／啟動入口，不是逐人授權閘。
 
-- 任一有效 World 帳戶可由 World 開啟所有 App Store 已上架的 App；2.0 Apps 可獨立部署，但共用新的 World Supabase project，按資料域／RLS／scope 隔離資料。現有圖書館暫留在另一 Supabase account，短期不搬遷。
+- 任一有效 World 帳戶可由 World 開啟所有上架的 App（同一個 origin、路徑 `/app/<slug>`——§27）；共用新的 World Supabase project，按資料域／RLS／scope 隔離資料。現有圖書館暫留在另一 Supabase account，短期不搬遷。
 - 中央身份提供有效的 World session／短效票供 App 驗證；App 本身不能因此讀取其他 App 的私有資料。
 - App 內的領袖／管理功能仍按已批准的 role／scope 限制。此為「App 內功能授權」，不是「要不要登記才可開 App」。
 - 管理員後台等高權限操作仍需相應管理角色；不得把「World 可登入」解讀為可執行 ADMIN 操作。
@@ -371,7 +371,7 @@
 **你講**：成員用 1 個 APP 加入主畫面就用到所有功能，像遊戲般登陸；盡量用 iframe 形式——BOOK 等成員常用嘅嘢似遊戲打開自己面版先有趣；BADGE HOUSE 也是我的家；只有工具可以去其他地方，冇太大所謂。
 **解讀**：World 遊戲殼係**唯一 PWA**（成員只加 1 次主畫面）。開啟方式三種：①**面板式（iframe）**——成員常用 App（BOOK、BADGE HOUSE 等個人面版類）喺大廳以**遊戲面板**（iframe 浮窗）打開，似遊戲「打開自己面版」；②**場景式**——建物卡點擊入場景／App 頁；③**外連**——工具類開新窗，唔強求嵌入。「BADGE HOUSE＝我的家」（我的部屋）。登陸做**遊戲式**：title screen → 一撳開始 → 自動登入 → 大廳。
 **影響**：
-- 每個 App 保持獨立 repo／部署（部署單位唔變）；「1 個 APP」由大廳 iframe 面板達成，唔使 subpath／monolith。
+- ~~每個 App 保持獨立 repo／部署~~ **已由 §27 推翻**：一個 repo、一個 project、路徑 `/app/<slug>`；「1 個 APP」由同源路由＋面板達成。
 - 我方 World App 信任邊界內**可以 iframe**（`frame-ancestors` 只准大廳 origin）；**外站一律唔 iframe**（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §7 照舊）。
 - iframe 跨 origin 唔食第三方 cookie（iOS Safari 限制）：面板每次由大廳即場發票（`#t=`）入 `src`，面板內用 in-memory token 打 API；**M1 spike 驗證**。
 - iframe 面板開唔到（瀏覽器封）→ 全屏／開新頁 fallback，功能唔可以因此用唔到。
@@ -389,5 +389,76 @@
 1. **遊戲信箱**＝遊戲內訊息中心：**系統信**（登記申請、回報、審批結果、通知留底）＋**玩家信**（玩家互寄）。GM 一個信箱處理晒各 App 嘅申請／回報（集中，唔使逐個 App 搵）。
 2. **GM 工作台桌面適配**：手機收信＋輕批核；詳細審核（旅團登記名單／表格）用**電腦大屏**先舒服——GM 面板 responsive、桌面優先處理流程。
 3. **玩家互寄信＝私訊**——**2026-12-04 用戶放寬**：未成年私信**默認開**（同一般玩家一樣收發得）；成人↔未成年一對一亦放寬。保留封鎖／舉報／防垃圾＋管理審核（scope＋audit）、個案可關特定帳戶私訊；詳見上文 B7 修訂。
-**影響**：信箱做**共用操作元件**（信封 icon，底部導航固定可達——[06-WORLD-UI](06-WORLD-UI.md) §2）；通知照 `?app=&next=` 並留底入信箱（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §6）；REPO ADMIN 成員側登記／回報**信件化**；`mail:*` scope 喺信箱 spec 寫嗰陣先入 [02-APP-SPEC](02-APP-SPEC.md) §4。
+**影響**：信箱做**共用操作元件**（信封 icon，底部導航固定可達——[06-WORLD-UI](06-WORLD-UI.md) §2）；通知照 `/app/<slug>/<sub>` 並留底入信箱（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §6）；REPO ADMIN 成員側登記／回報**信件化**；`mail:*` scope 喺信箱 spec 寫嗰陣先入 [02-APP-SPEC](02-APP-SPEC.md) §4。
 **跟進**：信箱點落位（共用元件定獨立 App）M1／M2 定；GM 桌面工作台要求寫入 [`apps/admin.md`](apps/admin.md)。
+
+---
+
+## 27. 部署架構轉向：單一 monorepo＋單一 project＋同源路徑（2026-12-05 最新修訂，**推翻 A5**）
+
+**你講**：2.0 目標係將我 GitHub 內所有應用統管進 **1 個遊戲介面**，讓用戶有遊戲感，同時將檔案歸一及方便管理。1.0 嘅應用係可用嘅，但經過修修補補之後**風格唔統一**，亦**整合唔到 1 個 APP 內**，要用戶跳來跳去。
+
+**你 2026-12-05 三項拍板**：
+1. 架構＝**A．單一 monorepo＋單一 Vercel project**（一個網域、用路徑分 App）。
+2. 舊 App 處置＝**1.0 同 2.0 完全分開**：1.0 保留獨立可用（唔動、唔搬 code）；2.0 係另一套，重點係遊戲感同統一整合。
+3. 遊戲感＝大廳／場景要遊戲感；**App 面板內部風格待定**，因為要睇易讀性（本節只鎖邊界，唔鎖美術風格）。
+
+**解讀：A5 定案嘅理由係循環論證，必須推翻**
+
+A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，理由係「冇買網域＋PSL 限制」。但 PSL 只管**唔同子網域之間**（`a.vercel.app` vs `b.vercel.app` ＝ 兩個獨立 site）；**同一個子網域嘅唔同路徑**（`world.vercel.app/app/knots` 同 `/app/book`）屬**完全同源**。即係：
+- 「唔買網域」**唔妨礙**用路徑分 App；
+- 反而用路徑分，cookie／localStorage／Push／PWA／iframe **全部通**；
+- 60 秒票、跨 origin token、in-memory token、storage 分區呢啲複雜嘢，**大部分可以刪走**。
+
+所以 A5 唔係因為技術限制，而係將 1.0「跳來跳去」直接繼承落 2.0——正正係你要解決嘅痛點。
+
+**定案（A 案）**
+
+| 項 | 2.0 做法 |
+|---|---|
+| Repo | **1 個 monorepo**（`scout-world`），全部 2.0 程式碼、規格、腳本喺入面 |
+| 部署 | **1 個 Vercel project**，一個網域 `*.vercel.app` |
+| 路由 | 大廳 `/`；App 一律 `/app/<slug>`；API 一律 `/api/*` |
+| Origin | **全部同源**（唯一 origin） |
+| Cookie／session | **一個 World session cookie**（`HttpOnly; Secure; SameSite=Lax`），唔再逐 App 種 cookie |
+| 60 秒票 | **一般情況唔再需要**；只在「由外部連結深層進入」時保留一次性入場（見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §4） |
+| iframe 面板 | 因為同源，**零第三方 cookie／storage 限制**；面板可自由用 cookie |
+| PWA | **1 個 PWA、1 個 service worker、1 次加入主畫面**（唔再「逐個裝」） |
+| 分享連結 | 一條：`world.vercel.app/app/<slug>`（同源，登入後回原位） |
+
+**代價（要接受，唔好當 bug）**
+
+1. **一次 deploy 影響全站**：改一個 App 都要 redeploy 全個 project。緩解＝每頁分開 lazy load，加 App 級 error boundary；壞一個 App 唔可以拖死大廳。
+2. **冇獨立部署**：日後某個 App 真係頂唔順（例如要獨立 scale）才考慮拆出去，屆時退回 B 案（同網域＋rewrites），唔係而家。
+3. **建置時間會慢慢增加**：靠惰性路由＋按 App 分 chunk 控制；首屏預算照 [02-APP-SPEC](02-APP-SPEC.md) §2.1。
+4. **1.0 唔會收皮**：1.0 repo 全部保留、繼續獨立可用；2.0 唔 import 1.0 code（`01-DECISIONS` §11「逐一重做」仍然有效）。
+
+**同 §11 嘅關係（你答案 2 嘅落地解讀）**
+
+- `§11 逐一叫 Agent 重做`＝**2.0 重新寫**，唔搬 1.0 code。**仍然有效**。
+- 「1.0 完全獨立可用」＝1.0 嘅 App **唔會被 2.0 覆蓋或關站**；兩套並存，用戶可以繼續用 1.0，直到你逐個宣佈 2.0 上線。
+- 所以之前寫嘅「2.0 上線後 30 日退役舊版／302 去新入口」**改為可選**：由你逐個 App 決定幾時退 1.0，唔設硬期限。
+
+**同 §25 嘅關係**
+
+§25「1 個 PWA＋iframe 面板」**方向保留**，但「每個 App 保持獨立 repo／部署」同「iframe 跨 origin 要即場發票」**作廢**：
+- 面板照用 iframe（同源，零限制），但唔再需要 `#t=` 票入 `src`；
+- 「1 個 APP」由「一個 project 內嘅路由」達成，唔係「靠 iframe 湊成」。
+
+**新增：面板內部風格邊界（你答案 3）**
+
+- **鎖定**：大廳／場景／建物卡／名牌／信箱＝像素遊戲風（[06-WORLD-UI](06-WORLD-UI.md)）。
+- **未鎖**：App 面板內部（表格、表單、長文、資料輸入）**用清晰 UI**，唔強制像素化；像素風只准用喺裝飾與標題，**唔准用喺需要長時間閱讀或輸入嘅介面**。
+- **判準（易讀性）**：面板內文字 ≥ 16px、對比度達 WCAG AA；像素字體唔准用於正文、只用於標題／數字；表格必須用系統字。
+- **拍板時機**：M1b 做 shell 時，用同一個真實面板（BOOK）出 3 個風格方案，實機比對易讀性才定；未定前按上面判準做。
+
+**跟進**
+
+1. 改 `00-OVERVIEW` §4（部署模型）、§9（唔做清單）、§8（成功標準加一條「全程唔跳網域」）。
+2. 改 `06-IDENTITY-CONTRACT` §3–4（單 cookie、票降級為入場用）。
+3. 改 `06-WORLD-UI` §4（三種開啟方式改為同源三種呈現）、§7（體積改按 app chunk 計）。
+4. 改 `08-INTEGRATION-UX` §1／§7（接入模式加「同源路徑」為預設）。
+5. 改 `02-APP-SPEC` §5（路由改 `/app/<slug>`）、frontmatter 加 `route` 欄。
+6. 改 `03-CATALOG` §7（`apps` 表加 `route`）。
+7. 改 `04-BUILD-ORDER` M1（加 monorepo 骨架、路由、單 session）。
+8. 寫 `v2/09-MONOREPO-LAYOUT.md`（repo 結構、路由表、chunk 切分、deploy 流程）。

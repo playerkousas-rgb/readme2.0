@@ -8,8 +8,9 @@ category: 旅團生態
 status: planned
 version: v2.0.0
 repo: book   # 新 repo；來源 4 個舊 repo
-url: （待部署：一個 App 一個 Vercel project／子網域——A5 定案，唔做 subpath）
+url: /app/book
 gate: hard
+open_mode: panel             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: platform
@@ -71,9 +72,9 @@ configs: [cubs, scout, vs, rs]
 > World 登入只可開 App，不代表可讀所有紀錄。成員只讀**自己**一列；領袖只讀／寫其有效 unit scope。平台 `owner`／通用 `admin` 不自動越過資料政策。跨支部另由雙方同意 grant 限定資料類別／接收支部；grant 不會自動授予整份 BOOK 或成員名單。
 
 ## 5. 入口與路由
-- 入口：Scout World／APP STORE `?app=book`；所有有效帳戶可開 App，但頁面資料依 account、space roster 和 role 授權（預設只載入可存取的 unit config）
+- 入口：Scout World 大廳「我的部屋」面板／`/app/book`；所有有效帳戶可開 App，但頁面資料依 account、space roster 和 role 授權（預設只載入可存取的 unit config）
 - 路由：`/`（自己支部名單）、`/m/<member>`（個人）、`/batch`（批量簽核）、`/export`
-- 分享／QR：**一律 APP STORE 深層連結** `?app=book`；唔准帶成員 ID 落 URL（私隱）
+- 分享／QR：**一律站內深層連結** `/app/book`；唔准帶成員 ID 落 URL（私隱）
 - 票：`#t=` 60 秒（fragment）→ verify → 自己 cookie（8 小時）
 
 ## 6. 資料
@@ -101,7 +102,7 @@ configs: [cubs, scout, vs, rs]
 ## 9. 失敗模式
 | 情況 | 行為 |
 |---|---|
-| 驗票失敗 | 回 APP STORE `/login?next=/?app=book`（fail-closed） |
+| session 無效 | 回 `/login?next=/app/book`（fail-closed） |
 | 讀 space／roster／role 政策失敗 | 拒絕讀寫私人紀錄（fail-closed） |
 | 寫入衝突（兩人同時改） | 顯示兩版差異，**唔准**靜默覆蓋 |
 | 離線寫入未同步就登出 | 明確警告「有 N 條未送出」 |
@@ -132,7 +133,7 @@ configs: [cubs, scout, vs, rs]
 | 舊 App | `CUBSBOOK`、`SCOUTBOOK`、`VSBOOK`、`ROVERBOOK`（各自獨立，格式唔同） |
 | **schema 對照（開工前必做）** | 4 個 repo 逐個列：表名／欄位／型別／資料量／有無軟刪；輸出「差異表」入本節 |
 | 舊資料 | 逐 config 搬；**搬完抽 5 個樣本對數**（人／項目／日期） |
-| 舊網址 | 302 → `?app=book`（保留 90 日） |
+| 舊網址 | 幾時退由你定；退時 302 → `/app/book`（[01-DECISIONS §27](../01-DECISIONS.md)） |
 | 切換 | 先 `cubs` config pilot（你主場）→ 其餘 3 個 |
 | 回滾 | 舊 4 個 deployment 保留 90 日；新表可獨立 drop |
 

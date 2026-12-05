@@ -8,8 +8,9 @@ category: 旅團生態
 status: planned
 version: v2.0.0
 repo: troop-portal
-url: https://troop-portal.vercel.app
+url: /app/troop         # 2.0 站內路徑（1.0 現況：troop-portal.vercel.app）
 gate: hard
+open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: troop
@@ -56,7 +57,7 @@ configs: []
 > 後端／RLS 即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；`backend_operator: troop` 係資料域維護責任，唔係本地登入。
 
 ## 5. 入口與路由
-- 入口：大廳「公會」建物卡 `?app=troop`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
+- 入口：大廳「公會」建物卡 `/app/troop`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
 - 路由：`/`（旅務主頁）、`/attendance`（點名）、`/grants`（跨支部授權）、`/export`。
 - 票：`#t=` 60 秒 → verify → session（8h）。
 

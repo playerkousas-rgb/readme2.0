@@ -9,7 +9,7 @@
 
 | 我想… | 睇 |
 |---|---|
-| **開工建構遊戲底座（M1）** | [`v2/04-BUILD-ORDER.md`](v2/04-BUILD-ORDER.md) §3 → [`v2/06-WORLD-UI.md`](v2/06-WORLD-UI.md) |
+| **開工建構遊戲底座（M1）** | [`v2/04-BUILD-ORDER.md`](v2/04-BUILD-ORDER.md) §3 → [`v2/09-MONOREPO-LAYOUT.md`](v2/09-MONOREPO-LAYOUT.md)（先起 monorepo＋路由）→ [`v2/06-WORLD-UI.md`](v2/06-WORLD-UI.md) |
 | 寫一個 App 嘅規劃書 | [`v2/02-APP-SPEC.md`](v2/02-APP-SPEC.md)（模板＋14 節）→ 抄 [`v2/apps/_template.md`](v2/apps/_template.md) |
 | 查一個 App 叫乜編號 | [`v2/03-CATALOG.md`](v2/03-CATALOG.md) |
 | 知身份／票／session 規則 | [`v2/06-IDENTITY-CONTRACT.md`](v2/06-IDENTITY-CONTRACT.md) |
@@ -23,10 +23,23 @@
 
 ---
 
+## 1a. 2.0 係咩（三句話）
+
+1. 將 GitHub 內**所有應用統管進 1 個遊戲介面**。
+2. 用戶有**遊戲感**（大廳、場景、建物卡、名牌、信箱）。
+3. **檔案歸一、方便管理**（一個 repo、一個 project、一個 origin）。
+
+**1.0 死因**：應用本身可用，但修修補補之後風格唔統一，亦整合唔到一個 App 內，**要用戶跳來跳去**。
+**2.0 解法**：一個 `*.vercel.app` 網域、路徑 `/app/<slug>` 分 App、一條 session cookie、一個 PWA——由大廳撳入任何 App，**host 唔變**。
+
+> 1.0 保留獨立可用（唔覆蓋、唔改 code）；2.0 完全重新做。詳見 [`v2/01-DECISIONS.md`](v2/01-DECISIONS.md) §27。
+
+---
+
 ## 2. 三條鐵律（貼喺最前，因為最易違反）
 
 1. **一個 App 一層、一份 spec、一個編號。**
-2. 每份 spec 明確寫 `identity_mode`：World 登入後由中央身份簽票；旅團空間再驗空間啟用狀態及 roster；各 App 共用 World Supabase，按資料域及 RLS 驗 role／scope。
+2. 每份 spec 明確寫 `identity_mode`：World 登入一次（一條 `world_session` cookie 全站通行）；旅團空間再驗空間啟用狀態及 roster；各 App 共用 World Supabase，按資料域及 RLS 驗 role／scope。
 3. **前端閘門唔等於安全邊界**；個人資料／權限／額度一定要所屬後端驗。
 
 ---
@@ -59,6 +72,7 @@ v2/                     2.0 規格包（唯一真相）
 ├── 06-WORLD-UI.md      2D 像素遊戲大廳、場景註冊契約
 ├── 07-DATA-CONTRACT.md 雙 project、資料域、RLS、備份
 ├── 08-INTEGRATION-UX.md 接入模式、用戶旅程
+├── 09-MONOREPO-LAYOUT.md 一個 repo／一個 project／一個 origin（M1 必讀）
 ├── apps/               每個 App 一份規劃書（現有 7 份＋模板）
 └── refs/               世界介面參考圖
 
@@ -86,4 +100,5 @@ scripts/
 - ❌ 未寫 `v2/apps/<slug>.md` 就寫 code
 - ❌ 冇 schema 對照就合併舊 repo
 - ❌ 自創 App 編號或 scope
+- ❌ 一個 App 一個 Vercel project／子網域（A5 已推翻）；❌ 開新窗去另一個網域
 - ❌ 喺 `docs/` 重寫 `v2/` 已有嘅規則（有就寫指針）

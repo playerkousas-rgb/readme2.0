@@ -57,12 +57,16 @@
 
 **範圍**：`PLAT-01` 殼 + `PLAT-02` 身份核心。
 
+> **2026-12-05 新增（M1 第 0 步，先做）**：起 **monorepo 骨架＋單一 origin 路由**——一個 repo、一個 Vercel project、`/`（大廳）＋ `/app/<slug>`（App）＋ `/api/*`；一條 `world_session` cookie；error boundary 令一個 App 壞唔拖死大廳。驗收見 [09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §8。**呢步唔做，之後每加一個 App 都會返返去「跳來跳去」。**
+
 **分段（B10，2026-12-04）**：
 - **M1a（做完先算過咗）**：下面 items 2–7、9 ＝ 帳戶 schema／owner bootstrap／負向測試／登入路由／active gate／單 session／白名單。
 - **M1b（跟手做，唔准拖落 M2）**：下面 items 1、8、10、11 ＝ 共用 UI shell／角色名牌＋名錄／快速編輯／Presence spike。
 
 **做乜**
 1. 先定並實作共用 UI system：Scout World shell／design tokens／共用元件（導航、按鈕、表單、角色名牌、loading／empty／error）；Apps 引用同一套，不各自複製造一套。World 大廳介面定案見 [06-WORLD-UI](06-WORLD-UI.md)（像素遊戲大廳、場景註冊契約；唔做 3D）。
+   - **同源 shell 契約**：shell 一次載入、路由換內容區、唔 reload（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §3）。
+   - **面板風格要用真面板試**：`BOOK` 出 3 個風格方案（純清晰／像素只做標題／像素全上），實機比對易讀性才定；判準＝正文 ≥16px、WCAG AA、像素字體唔用於正文（[01-DECISIONS §27](01-DECISIONS.md)）。未定前用「純清晰」。
 2. 建 World account／identity／registration request／memberships／sessions／audit schema（現有 `templates/supabase/member_gate_v1.1.sql` 是舊版範本，**未實測且不可直接代表新模型**）；用中央 World owner identity，所有後端 Apps 共用 World SSO／scope，不設重複 App-local 超管帳密。
 3. owner 身份對應／bootstrap selector 與 break-glass key 由 owner 在 central World service 的 server-side Vercel Environment Variables 設定；毋須手動改 SQL。帳號識別／密碼／PIN／key 不得寫入 Git、頁首、程式註解、README、URL、前端 bundle 或 API response；不在聊天收集密碼。
 4. 做管理權負向測試：普通用戶看不到超管帳號／入口；缺 session 或 scope 的直接 API 請求拒絕；owner action 有 audit；break-glass 僅按 docs/04-settings-super 設計且不可繞過 RLS。
@@ -75,6 +79,8 @@
 11. 做同場景即時共在的技術 spike：兩個獨立登入 session 進同一場景可見彼此虛擬角色；評估 Supabase Realtime Presence＋Broadcast（或等效服務），用 private channel／授權政策分場景；由 World backend 提供短效、可驗權的 user JWT，RLS 驗 channel 權限，service-role key 不得進瀏覽器；只傳必要角色狀態，不把每幀位置寫入 SQL。此 spike 只驗證基礎共在，不代表已選定大規模多人遊戲架構。
 
 **驗收（真機）**
+- [ ] **全程同一個 origin**：由大廳撳入任何 App，host 唔變；shell 唔 reload；上一頁返得大廳（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §8）。
+- [ ] **一條 `world_session` cookie** 全站通行；冇第二條 App cookie、冇 `#t=` 票（除外部深層進入）。
 - [ ] `/home` 與首批接入 App 使用同一 design tokens／共用元件；改一處元件可一致更新，不需複製貼上。
 - [ ] 首屏符合 `02-APP-SPEC` §2.1 體積預算；沒有 AI 式長篇自我介紹或不必要解說。
 - [ ] 你＋2 個測試帳戶（1 leader、1 member）登入到。
@@ -120,7 +126,7 @@
 **做乜**
 1. 讀通告 → 要登入（未登入 `anonymous` 只見到「請登入」，唔見標題）。
 2. Push 訂閱 → 綁 `account_id`（唔再係匿名 endpoint；圖書館舊 DB 只存 `account_id` 文字欄——[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）。
-3. 通知 link → 一律指 `PLAT-01` 深層連結（`?app=circulars&next=/notice/<id>`；統一格式見 [02-APP-SPEC](02-APP-SPEC.md) §5）。
+3. 通知 link → 一律指站內深層連結 `/app/circulars/notice/<id>`（統一格式見 [02-APP-SPEC](02-APP-SPEC.md) §5）。
 4. 為家長開多一批帳戶（M2 已開好通道）。
 
 **唔准動**（SG10-a）：現有 Push 訂閱流程、`start_url`、現有通告 URL 結構 → 只加不減。
@@ -256,6 +262,6 @@
 1. `member_gate_v1.1.sql` **未實測**（未跑過 migration）。
 2. CSV 嘅 layer／app_id ／合併去向**係由 repo 名推測**，L／M 信心嗰批未核實。
 3. 用戶已確認進度追蹤即 BADGE（`TRP-05`）；4 個舊 BADGE repo 嘅 code/schema 尚未檢視。
-4. 冇買網域 → 只可以軟閘、60 秒票、逐個 PWA 安裝（`00-OVERVIEW` §4）。
+4. ~~冇買網域 → 只可以軟閘、60 秒票、逐個 PWA 安裝~~ **2026-12-05 已推翻**：用同一個 `*.vercel.app`＋路徑分 App，即同源、一條 cookie、一個 PWA（[01-DECISIONS §27](01-DECISIONS.md)）。代價＝一次 deploy 影響全站。
 5. GEMINI 保護唔到（Canvas 分享即漏），除非重寫成有後端。
 6. 我未睇過 91 個 repo 嘅**代碼**，只睇過名／homepage／部署狀態。

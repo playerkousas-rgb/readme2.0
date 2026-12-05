@@ -8,8 +8,9 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: website
-url: https://playerkousas-rgb.github.io/website/   # 現況；2.0 部署位置待定（見 §13）
+url: /app/store         # 2.0 站內路徑（1.0 現況：playerkousas-rgb.github.io/website）
 gate: hard
+open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
 identity_mode: central
 backend_operator: platform
@@ -43,7 +44,7 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 | 2 | 目錄：按層／分類／搜尋 | M | 顯示所有已上架 App；不按個人 membership 篩掉 App |
 | 3 | 發票 `/api/ticket` | M | 60 秒有效、一次性、簽名 |
 | 4 | 自訂版面（擺位／分組／隱藏／置頂） | M | 存 `user_app_prefs`，換機登入照舊 |
-| 5 | 深層連結 `?app=<slug>` | M | 未登入 → 登入 → **回原目標**（唔係回首頁） |
+| 5 | 深層連結 `/app/<slug>` | M | 未登入 → 登入 → **回原目標**（唔係回首頁） |
 | 6 | 一鍵回報「打唔開」 | O | 寫入 `gate_audit`，ADMIN 睇到 |
 | 7 | App 狀態顯示（`live`/`paused`/`retired`） | M | `paused` 唔准開，寫一句原因 |
 | 8 | 雙語切換 | O | 2.0 只做中／英 |
@@ -68,10 +69,10 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 
 ## 5. 入口與路由
 - World 入口：`/login`（已批准 SCOUT ID 或成人 Email）→ `/home`；成員申請 `/apply/member`（SCOUT ID＋名冊姓名），成人申請 `/apply/adult`（Email＋姓名＋自設密碼）；均先 `pending`，不可登入或取 App 票。核對姓名不等於角色名稱，永不進公開 profile。
-- 路由：`/login`、`/apply`、`/home`、`/people`（World 成員名錄）、`/settings/profile`（角色名稱及額外資料公開設定）、`/contribute`（投稿中心）、`?app=<slug>`（App 啟動深層連結；統一格式見 [02-APP-SPEC](../02-APP-SPEC.md) §5）、旅團 `/space/<unit-id>`、`/quick-edit?app=<slug>`（該 App 前端快速編輯 PIN 模式）、`/api/ticket`、`/api/verify`。
-- 所有已上架 App 都由 `?app=<slug>` 深層連結發同一身份系統的短效票（`#t=` fragment），子 App 驗證後開自己的 session；不設 `local` 用戶免 World 身份或逐 App 登記例外。
-- 分享／QR：**一律本站深層連結** `?app=<slug>`；唔准子站網址（SG9）。旅團空間另由目標空間驗 active 狀態和 roster，不是 App Store per-user allowlist。
-- 每個 App copyright 附近的低調入口只進入該 App 的 `/quick-edit?app=<slug>` 前端快速編輯模式；它不連到真正的 `admin` 管理 App。
+- 路由：`/login`、`/apply`、`/home`、`/people`（World 成員名錄）、`/settings/profile`（角色名稱及額外資料公開設定）、`/contribute`（投稿中心）、`/app/<slug>`（App 路由；統一格式見 [02-APP-SPEC](../02-APP-SPEC.md) §5）、旅團 `/space/<unit-id>`、`/app/<slug>/quick-edit`（該 App 前端快速編輯 PIN 模式）、`/api/ticket`、`/api/verify`。
+- 所有已上架 App 都係同一 origin 的站內路徑 `/app/<slug>`，共用同一條 `world_session` cookie；**子 App 唔再自己開 session**；不設 `local` 用戶免 World 身份或逐 App 登記例外。
+- 分享／QR：**一律本站深層連結** `/app/<slug>`；唔准任何外部網址（SG9）。旅團空間另由目標空間驗 active 狀態和 roster，不是 App Store per-user allowlist。
+- 每個 App copyright 附近的低調入口只進入該 App 的 `/app/<slug>/quick-edit` 前端快速編輯模式；它不連到真正的 `admin` 管理 App。
 - 快速編輯 PIN 只允許改該 App 預先核准的短文案／排版欄位；由後端驗證，有限速、變更記錄、版本快照及一鍵還原；不接觸帳戶／回報／投稿／互動姓名／權限／secrets，也不接受任意 HTML／JS／外部 URL。
 - 真正的 `admin` 管理 App／repo 獨立部署、不列 App Store；管理入口／網址另行提供，只用 World SSO＋owner／App／unit scopes。Vercel 上的 URL 即使不宣傳仍能被直接訪問，所以後端必須驗權。
 - 共用操作元件提供回報／意見、安裝指引、like/favorite；作品／網站／教材只連去 `/contribute` 中央投稿中心。
@@ -93,7 +94,7 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 |---|---|---|
 | `PLAT-02` 身份 | 互通 | 同一 Supabase schema；`/login`、World directory/profile API、本人角色名稱與額外欄位設定由 identity service 提供 |
 | `PLAT-03` ADMIN（獨立 `admin` repo） | 發／收 | 接收共用回報／投稿／互動管理 API；只由獨立管理部署登入；Store 不列出此 App |
-| `PLAT-04` 通告 | 收 | 通告深層連結指向 `?app=circulars&next=/notice/<id>` |
+| `PLAT-04` 通告 | 收 | 通告深層連結指向 `/app/circulars/notice/<id>` |
 | Central identity Apps | 發 | 60 秒票（`#t=` fragment） |
 | Central identity Apps | 收 | `/api/verify` 驗票、`/api/health` 監控 |
 | 所有 L1／L2 apps（含 `CEN-01`／`TRP-01`） | 入口與短票 | World 帳戶可開啟；旅團空間另驗啟用狀態＋roster；2.0 共用 World Supabase，按資料域／RLS／scope 隔離 |
@@ -148,7 +149,7 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 
 ## 13. 未做／限制（誠實）
 - **部署位置未定**：現時 `website` 喺 GitHub Pages（`*.github.io`），但 2.0 要後端（發票／驗票／RLS）→ 需轉 Vercel 或 Supabase Edge Functions。**未實測**。
-- **唔買網域嘅後果**（`00-OVERVIEW` §4）：登入 cookie 只喺同一主網域生效 → **部署定案（A5，2026-12-04）**：一個 App 一個 Vercel project、各自 `*.vercel.app` 子網域，逐個驗票；**唔做** subpath 共用網域；PWA 要逐個裝；票只 60 秒。
+- **部署定案（2026-12-05 修訂，推翻 A5）**：一個 repo、一個 project、路徑 `/app/<slug>`，全部同源（[01-DECISIONS §27](../01-DECISIONS.md)、[09-MONOREPO-LAYOUT](../09-MONOREPO-LAYOUT.md)）。舊筆記（A5，2026-12-04）**已作廢：一 App 一子網域、逐個驗票、PWA 逐個裝。
 - 分享／QR 產生器 2.0 唔做（要穩定短網域）。
 - 我**未睇過** `website` 現有 `admin.js` 全部邏輯，只知有 `is_store_admin()`。
 
@@ -157,5 +158,5 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「L0＋硬閘＋新表」點寫） |
 | 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂身份／通行／名牌／快速編輯範圍 |
-| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：深層連結統一 `?app=<slug>`、票改 `#t=`、部署定案 A5（唔做 subpath）、PIN 統一 Store 後端驗證（A6）、`user_app_prefs` 主鍵 `account_id` |
+| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：深層連結統一格式、票改 fragment、PIN 統一 Store 後端驗證（A6）、`user_app_prefs` 主鍵 `account_id` |
 | 2026-12-04 | 規劃 v1.3 | 世界介面定案接入：Store 殼＝遊戲大廳（Town Square），道具店＝目錄場景（06-WORLD-UI）；加場景大廳功能行 |
