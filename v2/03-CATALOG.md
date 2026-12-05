@@ -218,8 +218,8 @@
 | `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G11](../docs/33-icon-standard.md)） |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
 | `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照留喺 [docs/62](../docs/62-one-control-plane-for-all-apps.md)）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
-| `open_mode` | `panel`／`scene`／`full` | 喺大廳點呈現（面板／內容區換頁／全屏場景；[06-WORLD-UI](06-WORLD-UI.md) §4） |
-| `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域 |
+| `open_mode` | `panel`／`scene`／`full`／`gas`／`canvas` | 喺大廳點呈現。前三個係站內呈現（[06-WORLD-UI](06-WORLD-UI.md) §4）；`gas`＝外部 GAS leaf，經 sig 直連（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a），**冇 route**；`canvas`＝Gemini Canvas artifact（§1b），**冇 route、冇部署** |
+| `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域。`open_mode=gas`／`canvas` 嘅 App **冇 route**，留空 |
 | `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |
 | `default_groups` | `["常用","訓練"]` | 預設分類 |
 | `default_visible` | `true` | 預設要唔要（用戶可改） |

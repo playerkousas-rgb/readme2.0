@@ -462,3 +462,48 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 6. 改 `03-CATALOG` §7（`apps` 表加 `route`）。
 7. 改 `04-BUILD-ORDER` M1（加 monorepo 骨架、路由、單 session）。
 8. 寫 `v2/09-MONOREPO-LAYOUT.md`（repo 結構、路由表、chunk 切分、deploy 流程）。
+
+---
+
+## 28. GAS leaf 接入與「中央可不可以入旅團」的界線（2026-12-05，按 1.0 實碼）
+
+**用戶提出嘅真問題**（原話意思）：「如果自動接駁，遊戲登入喺我手，對旅團有風險。」
+
+**1.0 實碼盤點結果**（`cubsbadge`／`troop-portal`／`member-portal`）：
+
+| 系統 | 密碼存喺邊 | 中央點入 | 入去有無痕跡 |
+|---|---|---|---|
+| `cubsbadge` | 旅團自己 Sheet `Users.password_hash`（PBKDF2＋salt） | `SUPER_KEY` → `/api/super` → `superLogin` | **零痕跡**（`SUPER_STORAGE_ID='APP_ADMIN'`）|
+| `troop-portal` | Sheet `Users.password`（**明文欄**） | `sheep`/`0728` **寫死喺碼** | 有 |
+| `member-portal`／區 | Sheet `Users.passwordHash`（SHA256＋salt） | `MASTER_EMAIL`「只可透過平台登入」 | 有 |
+
+**發現 1（最嚴重）**：1.0 嘅 GAS sig `{sub, role, ...}` **由簽名方決定 role**。而全港旅團嘅 `TROOP_<id>_APIKEY` 已存喺中央 Vercel env → 中央可以簽一張「我是旅長」嘅票，**等同任何旅團 root，而且唔留痕**。呢個唔係 2.0 引入，但 2.0 自動接駁會放大。
+
+**定案：簽名方向反轉**（細節見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a）
+
+| 項目 | 1.0 | 2.0 |
+|---|---|---|
+| 旅團交畀中央 | `API_KEY`（root 私鑰） | World **公開鑰** |
+| `role` 由邊個定 | 簽名方 | **旅團自己 Users 表** |
+| 中央可偽造 role | ✅ | ❌ |
+| 旅團可否單方面切斷 | ❌ | ✅ `ALLOW_WORLD_LOGIN=false` |
+
+**誠實邊界**：呢個將風險由「root 權限」降到「只可冒充身分報到，唔可自行升權」，但**唔係**「技術上不可能」。冇架構可以同時做到「統一登入」同「中央技術上入唔到」。要真正獨立 = 旅團閂咗 `ALLOW_WORLD_LOGIN`，用返 leaf 自己密碼。
+
+**用戶決定（2026-12-05）**：`SUPER_KEY` 緊急通道**維持零痕跡**（「全隱藏，免旅團過於緊張」）。但日常 sig 接駁嘅 `world_login` 紀錄**要寫落旅團自己個 Sheet**——兩條通道性質唔同：緊急 break-glass vs 日常登入。
+
+---
+
+## 29. 四類系統的接駁定位（2026-12-05，用戶親述分類）
+
+| # | 類別 | 代表 repo | 儲存 | 2.0 模式 | 有無密碼 |
+|---|---|---|---|---|---|
+| 1 | **旅團類** | 旅系統（未建）／支部系統（`vs_portal` 試作）／BADGE×4／BOOK×4 | GAS＋旅團自己 Google Sheet | **B**（sig 直連，唔搬 monorepo） | 有，存旅團 Sheet |
+| 2 | **區類** | `member-portal`＋`scout-district-portal`（管理）＋訓練班／專章（`dbs3.0`） | GAS＋區自己 Sheet；共用同一份 `Code.gs` | **B** | 有，存區 Sheet |
+| 3 | **Supabase 類** | `website`（APPSTORE）／`scout-circulars`（圖書館）／`scout-admin` | Supabase | **A**（搬入 World project） | APPSTORE 用 PIN→代理 Supabase 帳戶 |
+| 4 | **工具類** | `morse-beacon-app`、`voice_slide_web`、`knotmaster`… | 純前端／無 auth | **C**（同源包裝） | 無 |
+| 5 | **Gemini 類** | `drawtheroute/canvas-app.html` 等 | 無（Canvas 攔截 fetch） | **D**（Canvas 邀請制） | 無，用成員自己 Gmail |
+
+**用戶補充**：全系統只有**一個**方法可以繞過 Sheet 登入 = **超管**（帳戶經 GS，緊急救援／修復用），**只有 SHEEP 一人使用**；為免旅團緊張，**全隱藏**。
+
+---

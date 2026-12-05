@@ -33,6 +33,9 @@ version: v2.0.0               # App 自己版號（雙版號：檔名＋內文�
 repo: knotmaster              # 現有 repo 名／新 repo 名
 url: /app/knotmaster          # 2.0 一律係站內路徑（同一個 origin），唔再係獨立子網域
 open_mode: panel              # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
+                              # 另有兩個非站內模式（見 08-INTEGRATION-UX §1a/§1b）：
+                              #   gas    = 1.0 GAS leaf，經 sig 直連；冇 route、唔搬入 monorepo
+                              #   canvas = Gemini Canvas artifact；冇 route、冇部署
 gate: hard                    # hard（有後端驗 session）| none（純前端工具，但入口仍要 session）
 
 auth_required: true           # 需登入時 true；登入來源見 identity_mode

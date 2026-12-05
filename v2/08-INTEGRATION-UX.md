@@ -12,23 +12,86 @@
 
 ---
 
-## 1. 三種接入模式（新功能先揀邊種）
+## 1. 四種接入模式（新功能先揀邊種）
 
-> **2026-12-05 重大修訂**：全站已經係**同一個 origin**（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)）。所以「接入」唔再係「跨網域點連」，而係「放喺 `/app/<slug>` 定係包一層」。模式由三種收窄成兩種＋一種例外。
+> **2026-12-05 重大修訂（兩次）**：① 全站已經係**同一個 origin**（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)）；② 按 1.0 實碼盤點，接入唔止「網站」一種 — GAS leaf 同 Gemini Canvas 係兩種完全唔同嘅存在。
 
 | 模式 | 邊類系統 | 位置 | 用戶見到乜 | 限制 |
 |---|---|---|---|---|
-| **A．World App**（正式 2.0） | 新寫嘅 App；共用 World Supabase | `apps/<slug>/`，路由 `/app/<slug>` | 大廳建物卡撳入；內容區換頁／面板；同一件衫（共用 shell） | 要寫 spec（14 節）＋14 節驗收全綠 |
-| **B．包裝舊系統** | 1.0 有得用但唔重寫嘅工具（如果日後決定包） | `apps/<slug>/` 內一個 `iframe` 指向 1.0 網址 | 大廳卡標「舊版工具」；仍然喺同一個頁面內 | ⚠️ 跨網域 iframe：1.0 唔會帶 2.0 個 cookie；如果佢自己冇登入就用得，可以；要登入就**必須**重寫成 A |
-| **C．外部內容**（無保護） | GEMINI／Canvas 類、YouTube、地圖服務 | 包裝頁 `/app/external`，開新窗 | 標示「外部內容／輔助」 | 唔放任何「只畀某啲人睇」嘅嘢（[00-OVERVIEW](00-OVERVIEW.md) §5） |
+| **A．World App**（正式 2.0） | 新寫嘅 App；共用 World Supabase | `apps/<slug>/`，路由 `/app/<slug>` | 大廳建物卡撳入；內容區換頁／面板；共用 shell | 要寫 spec（14 節）＋驗收全綠 |
+| **B．GAS 直連**（見 §1a） | 1.0 GAS leaf（BADGE／BOOK／旅系統／區系統）：**有自己嘅 Sheet 同自己嘅密碼** | **唔搬入 monorepo**；大廳一張卡 → World 簽 sig → leaf 驗 | 大廳卡撳入即到自己旅團系統，**唔使再打密碼** | leaf 有總掣可單方面斷開；見 §1a 嘅權限設計 |
+| **C．包裝舊網站** | 1.0 有得用但唔重寫嘅靜態工具 | `apps/<slug>/` 內 `iframe` 指向 1.0 網址 | 大廳卡標「舊版工具」；同一頁面內 | ⚠️ 跨網域 iframe：1.0 唔會帶 2.0 cookie。只用於**完全唔需要身份**嘅工具（摩斯、解碼、圖鑑） |
+| **D．Canvas 邀請制**（見 §1b） | Gemini Canvas 類：`<canvas-app>.html` 貼入 `gemini.google.com` | **唔部署、唔路由**；repo 只存 HTML | 大廳卡 → 開 Gemini Canvas → 貼 / 用該 artifact | 只喺 `gemini.google.com` 內生存；**唔可以 iframe、唔可以 `/app/<slug>`**；用成員自己嘅 Gemini 額度 |
 
 **決策樹**
-1. 要唔要 World 登入／存個人資料？→ **要 = A（重寫）**。唔准用 B 扮接入。
-2. 唔使登入、1.0 版本已經好用？→ **B（包裝）**，但要接受冇 2.0 嘅 session。
-3. 本身係外部網站（唔受你控制）→ **C**。
-4. 揀唔定 → **A**（安全默認，而且長遠最省事）。
+1. 係 GAS leaf、有自己 Sheet 同密碼？→ **B**（唔准搬入 monorepo，見 §1a）。
+2. 係 Gemini Canvas HTML？→ **D**。
+3. 要 World 登入／存個人資料、又係網站？→ **A（重寫）**。唔准用 C 扮接入。
+4. 唔使登入、1.0 版本已經好用？→ **C（包裝）**。
+5. 揀唔定 → **A**（安全默認，而且長遠最省事）。
 
-> **B 嘅現實**：跨網域 iframe 喺 iOS Safari 會被 storage 分區／第三方 cookie 限制（1.0 技術分析喺 [舊真理倉 docs/50](https://github.com/playerkousas-rgb/readme/blob/41de503/docs/50-app-store-whitelist-and-shutdown.md)）。所以 B 只用於「完全唔需要身份」嘅工具，例如摩斯電碼、密碼解碼。
+---
+
+## 1a. B 模式：GAS leaf 接駁（按 1.0 實碼，2026-12-05）
+
+> ⚠️ **1.0 現行 sig 有一個必須修嘅問題**（見下），2.0 唔可以照抄。
+
+### 1.0 現行做法（`cubsbadge/docs/ECOSYSTEM.md` §2）
+
+```
+payload = { childId, sub, role, children, target, exp, jti }
+sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
+```
+
+- World／上游用**該旅團自己嘅 apikey** 簽票。
+- **問題**：`role` 由簽名方決定。持有該旅團 apikey ＝ 可以簽「我是旅長」＝ 等同該旅團 root。
+- **更嚴重**：1.0 已將全港旅團嘅 `TROOP_<id>_APIKEY` 放喺中央 Vercel env。即係中央今日已經技術上可以以任何旅長身分進入任何旅團，而且因為係用旅團自己嘅 key 簽，**連中性代號都不留**。
+
+### 2.0 定案：簽名方向反過來
+
+| | 1.0 | **2.0** |
+|---|---|---|
+| 旅團交畀中央嘅嘢 | `API_KEY`（＝root 私鑰） | **World 公開鑰**（公開值，可 commit） |
+| 邊個簽 sig | 中央用旅團 key 簽 | **World 用自己嘅發行私鑰簽**（它本來就要有） |
+| `role` 由邊個決定 | 簽名方（中央） | **旅團自己 `Users` 表**（簽名只帶 `sub`，唔帶 role） |
+| 中央可以偽造 role | ✅ 可以 | ❌ **不可以** |
+| 中央可以寫入旅團業務資料 | ✅ 可以 | ❌ 只可以「報到」，業務寫入要 leaf 自己按 role 判斷 |
+| 換 key | 三處同步 | 唔使換（公開鑰唔過期） |
+
+**新 sig payload**：`{ iss:"world", sub, iat, exp, jti }` — 只有身分，冇角色。leaf 收到後查自己 `Users` 表：搵到 `sub` → 用該行嘅 role／can_tick；搵唔到 → 拒絕（＝用戶講嘅「旅團有冇登記呢個 SCOUT ID」）。
+
+### 旅團側總掣（單方面切斷）
+
+| ScriptProperty | 效果 |
+|---|---|
+| `ALLOW_WORLD_LOGIN = true` | 接受 World sig（預設，但要旅團自己撳一次開） |
+| `ALLOW_WORLD_LOGIN = false` | **完全拒絕**任何 World 簽名；連你嘅 break-glass 都唔經呢條路 |
+
+旅團領袖喺自己 Sheet 選單一撳就切斷，**唔使換 key、唔使通知中央**。呢個係「單方面切斷」：中央無得阻止。
+
+### 每次經 World 入，旅團自己有紀錄
+
+寫入 leaf 自己嘅「操作紀錄」：`world_login | World 帳戶 ID | 時間 | 對應 YMIS`。**寫喺旅團自己個 Sheet，唔經中央。** 旅團管理員自己睇得到。
+
+### 誠實講清楚嘅極限
+
+- 身分驗證仍然由 **World 唯一嘅帳戶系統**決定。World 篡改「係邊個」係需要同時改 Supabase＋簽名服務，而且 leaf 嘅 `world_login` 紀錄會顯示一條對唔上嘅 YMIS。
+- 但要老實：呢個唔係「技術上不可能」，係「**留下不可否認嘅痕跡**」。冇架構可以同時做到「統一登入」同「中央技術上入唔到」。
+- 要真正獨立：旅團將 `ALLOW_WORLD_LOGIN` 設 `false`，成員用 leaf 自己嘅密碼登入（1.0 行為原封不動）。
+
+---
+
+## 1b. D 模式：Gemini Canvas 邀請制（按 `drawtheroute/canvas-app.html` 實碼）
+
+```js
+const apiKey=""; // 【唔好改】Canvas 會攔截呢個 fetch，用成員自己嘅 Gemini session
+```
+
+- 呢類 app **冇 key、冇登入、冇成本** — Gemini Canvas 攔截 `fetch`，用成員自己已登入嘅 Gmail／Gemini 額度。
+- 所以 **唔存在「API key 存哪裡」**：用戶自攜嘅係「佢嘅 Google 帳戶」，唔係一條 key。
+- 只喺 `gemini.google.com` 內生存 → **唔可以 iframe、唔可以 `/app/<slug>`、唔可以部署**。
+- 2.0 嘅處理：`apps/canvas/<slug>.html` 只存源碼；大廳一張卡標「AI 輔助（需要 Gemini）」；撳落去開 Gemini Canvas ＋畀「複製 HTML」掣。
+- **冇約束力**：貼出去嘅 artifact 用戶可以改到任何嘢；唔可以放任何機密、唔可以當佢係受保護介面。
 
 ---
 
@@ -49,9 +112,10 @@
 |---|---|---|---|---|
 | 舊 Supabase 應用 | 圖書館（`scout-circulars` 1.0） | A | 大廳「圖書館」卡→要登入→讀通告 | 舊 account；`account_id` 文字欄（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）；Push 遷移 |
 | 純靜態工具 | 繩結、摩斯、圖鑑類（`TOOL-*`） | B | 大廳／道具店卡→即開即用 | 離線唯讀寬限；冇防重放；唔存敏感資料 |
-| GAS 前端工具 | Google Apps Script 類（`TOOLS`／表格類） | B（或 A 重寫） | 同上；標示「工具」 | GAS 端點公開＝當 C 處理；要保護就重寫做 A |
+| **GAS leaf（旅團／區）** | `cubsbadge`、`troop-portal`、`member-portal`、`scout-district-portal` | **B**（§1a） | 大廳卡→World sig→即到自己旅團，唔使打第二次密碼 | leaf 有 `ALLOW_WORLD_LOGIN` 總掣；每次入寫 leaf 自己紀錄 |
+| GAS 前端工具 | Google Apps Script 類（`TOOLS`／表格類，無 Sheet 身份） | C（或 A 重寫） | 同上；標示「工具」 | GAS 端點公開＝當 C 處理；要保護就重寫做 A |
 | 相機／硬件類 | `troop-camera` | A（要登入存相） | 大廳卡→要登入→相片存用戶自己 storage | 未成年私隱：相片唔公開、保留期 M8 #11 |
-| GEMINI／Canvas | `AI-01` | C | 大廳「AI 輔助」卡→開新窗 | **分享即漏**；唔放機密；只做輔助 |
+| **GEMINI／Canvas** | `drawtheroute/canvas-app.html`（`AI-01`） | **D**（§1b） | 大廳「AI 輔助」卡→開 Gemini Canvas→貼／用 artifact | 用成員自己 Gemini 額度；**零 key、零成本**；分享即漏；唔放機密 |
 | 外部網站／影片 | YouTube、地圖服務 | C | 卡片→開新窗＋明顯「外部網站」標示 | 唔 iframe 外站（安全＋體驗）；記錄用途 |
 | 通知渠道 | Web Push（`PLAT-04`）、WhatsApp 人工通知 | — | 撳通知→`/app/<slug>/<sub>` 回原位 | 訂閱綁 `account_id`；模板唔帶敏感資料 |
 | 舊 GitHub Pages App | `website` 1.0、舊 portal | B→A 逐個重建 | 302 去新入口；舊網址保留 90 日 | 唔改 repo 名（壞連結） |
