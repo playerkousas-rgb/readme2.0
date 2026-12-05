@@ -45,6 +45,35 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 
 - World／上游用**該旅團自己嘅 apikey** 簽票。
 - **問題**：`role` 由簽名方決定。持有該旅團 apikey ＝ 可以簽「我是旅長」＝ 等同該旅團 root。
+
+### ⚠️ 實碼核實（2026-12-05）：比「簽一張旅長票」嚴重得多
+
+`cubsbadge` 嘅 `doPost` 有**兩條** sig 路徑，第二條完全唔經 `Users` 表：
+
+| | `ecSigLogin`（ECOSYSTEM §2） | **`verifyLinkSig` → `handleSignedRequest`** |
+|---|---|---|
+| 觸發位置 | `ecRoute` 分派 | `Code.gs:908`，喺 `ALLOW_LOCAL_LOGIN` 閘門**之前** |
+| 需要帳戶存在 | ✅ `getUser(sub)` | ❌ **唔需要** |
+| `role` 邊度嚟 | `payload.role`（簽名方填） | **`body.on_behalf_role`（請求自己填）** |
+| 可以叫嘅動作 | 只係登入換 token | **`updateUserRole`／`resetPassword`／`upsertUser`／`importUsers`／`setLocalLogin`…** |
+
+`Code.gs:3014` `linkManager()` **冇查任何 Sheet**，直接信請求聲明：
+
+```js
+const claimedRole = String((body&&body.on_behalf_role)||'');
+const role = (claimedRole==='super_admin'||VALID_ROLES.indexOf(claimedRole)>=0)
+               ? claimedRole : 'admin';   // ← 預設已經係 admin
+```
+
+而 `Code.gs:1659` 角色權限檢查對 `admin` **短路**（`&& manager.role!=='admin'` 永遠 false），所以 `on_behalf_role:'admin'` 可以設任何角色。
+
+**結論**：持有 `TROOP_<id>_APIKEY` ＝ 可以繞過整個 Users 表去改 Users 表（改角色、重設密碼、建帳戶），即係**等同 root**，而唔係「只可冒充身分報到」。
+
+**關於「密碼管控在 Sheet」**：呢點對 `ecSigLogin` 成立（簽票入唔到唔存在嘅帳戶），但對 `verifyLinkSig` **唔成立**——佢唔經密碼。
+
+**痕跡**：`writeAudit('upstream','link_signed_'+action, actor, ...)` 會寫入旅團自己嘅「操作紀錄」，但 `actor` 來自 `on_behalf`（請求自填）→ **有紀錄，無法歸因**。
+
+**`ALLOW_LOCAL_LOGIN` 唔係總掣**：`setLocalLogin` 本身喺 `LINK_SIG_WRITE_ACTIONS` 名單內，中央可以自己撳開返。
 - **更嚴重**：1.0 已將全港旅團嘅 `TROOP_<id>_APIKEY` 放喺中央 Vercel env。即係中央今日已經技術上可以以任何旅長身分進入任何旅團，而且因為係用旅團自己嘅 key 簽，**連中性代號都不留**。
 
 ### 2.0 定案：簽名方向反過來
@@ -60,14 +89,22 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 
 **新 sig payload**：`{ iss:"world", sub, iat, exp, jti }` — 只有身分，冇角色。leaf 收到後查自己 `Users` 表：搵到 `sub` → 用該行嘅 role／can_tick；搵唔到 → 拒絕（＝用戶講嘅「旅團有冇登記呢個 SCOUT ID」）。
 
-### 旅團側總掣（單方面切斷）
+### 旅團側總掣（單方面切斷）— 設計要求，唔可以照抄 1.0
+
+**必須同時滿足三個條件，否則唔算總掣：**
+
+1. 係**新** Script Property（唔可以重用 `ALLOW_LOCAL_LOGIN`）
+2. **唔喺** `LINK_SIG_WRITE_ACTIONS` 名單內（中央叫唔到）
+3. 檢查位置喺 `verifyLinkSig()` **之前**（唔止擋本地登入）
 
 | ScriptProperty | 效果 |
 |---|---|
-| `ALLOW_WORLD_LOGIN = true` | 接受 World sig（預設，但要旅團自己撳一次開） |
-| `ALLOW_WORLD_LOGIN = false` | **完全拒絕**任何 World 簽名；連你嘅 break-glass 都唔經呢條路 |
+| `ALLOW_WORLD_LOGIN = true` | 接受 World sig（預設關；旅團自己撳一次開） |
+| `ALLOW_WORLD_LOGIN = false` | **攔截所有 sig 請求**（包括 `verifyLinkSig`）；只保留 leaf 本地密碼登入同 `SUPER_KEY` break-glass |
 
-旅團領袖喺自己 Sheet 選單一撳就切斷，**唔使換 key、唔使通知中央**。呢個係「單方面切斷」：中央無得阻止。
+旅團領袖喺自己 Sheet 選單一撳就切斷，**唔使換 key、唔使通知中央、中央阻止唔到**。
+
+> ⚠️ 1.0 嘅 `ALLOW_LOCAL_LOGIN` **達唔到**呢個效果：① 佢喺 `verifyLinkSig` 之後才檢查；② `setLocalLogin` 係 sig 可呼叫動作。唔可以照搬。
 
 ### 每次經 World 入，旅團自己有紀錄
 
@@ -75,8 +112,9 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 
 ### 誠實講清楚嘅極限
 
-- 身分驗證仍然由 **World 唯一嘅帳戶系統**決定。World 篡改「係邊個」係需要同時改 Supabase＋簽名服務，而且 leaf 嘅 `world_login` 紀錄會顯示一條對唔上嘅 YMIS。
+- 身分驗證仍然由 **World 唯一嘅帳戶系統**決定。World 篡改「係邊個」需要同時改 Supabase＋簽名服務，而且 leaf 嘅 `world_login` 紀錄會顯示一條對唔上嘅 YMIS。
 - 但要老實：呢個唔係「技術上不可能」，係「**留下不可否認嘅痕跡**」。冇架構可以同時做到「統一登入」同「中央技術上入唔到」。
+- **2.0 新 sig 只可以帶身分，唔可以帶角色或動作。** 呢點係關鍵：1.0 之所以可以 root，係因為 sig 通道本身可以叫 `updateUserRole`／`resetPassword`。2.0 嘅 sig 通道**只准一個動作**（報到換 session），冇第二個。
 - 要真正獨立：旅團將 `ALLOW_WORLD_LOGIN` 設 `false`，成員用 leaf 自己嘅密碼登入（1.0 行為原封不動）。
 
 ---

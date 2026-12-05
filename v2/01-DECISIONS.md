@@ -474,10 +474,23 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 | 系統 | 密碼存喺邊 | 中央點入 | 入去有無痕跡 |
 |---|---|---|---|
 | `cubsbadge` | 旅團自己 Sheet `Users.password_hash`（PBKDF2＋salt） | `SUPER_KEY` → `/api/super` → `superLogin` | **零痕跡**（`SUPER_STORAGE_ID='APP_ADMIN'`）|
-| `troop-portal` | Sheet `Users.password`（**明文欄**） | `sheep`/`0728` **寫死喺碼** | 有 |
+| ~~`troop-portal`~~ | — | — | **舊版，已棄用（2026-12-05 用戶確認）**，唔修、唔計入 2.0 |
 | `member-portal`／區 | Sheet `Users.passwordHash`（SHA256＋salt） | `MASTER_EMAIL`「只可透過平台登入」 | 有 |
 
-**發現 1（最嚴重）**：1.0 嘅 GAS sig `{sub, role, ...}` **由簽名方決定 role**。而全港旅團嘅 `TROOP_<id>_APIKEY` 已存喺中央 Vercel env → 中央可以簽一張「我是旅長」嘅票，**等同任何旅團 root，而且唔留痕**。呢個唔係 2.0 引入，但 2.0 自動接駁會放大。
+**發現 1（最嚴重）**：1.0 嘅 `cubsbadge` 有**兩條** sig 路徑，第二條遠比「簽一張旅長票」嚴重：
+
+| | `ecSigLogin` | **`verifyLinkSig` → `handleSignedRequest`** |
+|---|---|---|
+| 要唔要帳戶存在 | 要（`getUser(sub)`）| **唔要** |
+| `role` 邊度嚟 | `payload.role` | **`body.on_behalf_role`（請求自填）** |
+| 可以做乜 | 只登入 | **改角色／重設密碼／建帳戶／開總掣** |
+| 位置 | `ecRoute` | `Code.gs:908`，喺 `ALLOW_LOCAL_LOGIN` **之前** |
+
+`linkManager()`（`Code.gs:3014`）唔查任何 Sheet，`on_behalf_role` 預設已經係 `admin`；`handleUpdateUserRole`（`Code.gs:1659`）對 `admin` 嘅角色檢查短路。
+
+→ **持有 `TROOP_<id>_APIKEY` ＝ 繞過整個 Users 表去改 Users 表 ＝ root**。而全港旅團嘅 `TROOP_<id>_APIKEY` 已存喺中央 Vercel env（`api/_lib/registry.js` 明寫）。
+
+**關於用戶提出嘅「密碼管控在 Sheet」**：呢點對 `ecSigLogin` 完全成立（唔存在嘅帳戶簽票都入唔到）；但對 `verifyLinkSig` 唔成立，因為佢唔經密碼、唔經 Users 表查核。兩條路要分開講。
 
 **定案：簽名方向反轉**（細節見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a）
 
@@ -485,8 +498,9 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 |---|---|---|
 | 旅團交畀中央 | `API_KEY`（root 私鑰） | World **公開鑰** |
 | `role` 由邊個定 | 簽名方 | **旅團自己 Users 表** |
-| 中央可偽造 role | ✅ | ❌ |
-| 旅團可否單方面切斷 | ❌ | ✅ `ALLOW_WORLD_LOGIN=false` |
+| sig 通道可以做乜 | 登入 **＋** 改角色／重設密碼／建帳戶 | **只可以報到換 session**（單一動作）|
+| 中央可偽造 role | ✅ | ❌（role 由旅團 Users 表定）|
+| 旅團可否單方面切斷 | ❌（1.0 `ALLOW_LOCAL_LOGIN` 擋唔到）| ✅ 新 `ALLOW_WORLD_LOGIN`，檢查喺 `verifyLinkSig` 之前、唔入 sig 動作名單 |
 
 **誠實邊界**：呢個將風險由「root 權限」降到「只可冒充身分報到，唔可自行升權」，但**唔係**「技術上不可能」。冇架構可以同時做到「統一登入」同「中央技術上入唔到」。要真正獨立 = 旅團閂咗 `ALLOW_WORLD_LOGIN`，用返 leaf 自己密碼。
 
