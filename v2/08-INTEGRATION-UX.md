@@ -46,35 +46,23 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 - World／上游用**該旅團自己嘅 apikey** 簽票。
 - **問題**：`role` 由簽名方決定。持有該旅團 apikey ＝ 可以簽「我是旅長」＝ 等同該旅團 root。
 
-### ⚠️ 實碼核實（2026-12-05）：比「簽一張旅長票」嚴重得多
+### 歷史記錄：1.0 有兩條 sig 路徑（已棄用，唔修，只作 2.0 設計依據）
 
-`cubsbadge` 嘅 `doPost` 有**兩條** sig 路徑，第二條完全唔經 `Users` 表：
+2026-12-05 按 `cubsbadge` 實碼核實，**只為避免 2.0 重犯**：
 
-| | `ecSigLogin`（ECOSYSTEM §2） | **`verifyLinkSig` → `handleSignedRequest`** |
+| | `ecSigLogin` | `verifyLinkSig` → `handleSignedRequest` |
 |---|---|---|
-| 觸發位置 | `ecRoute` 分派 | `Code.gs:908`，喺 `ALLOW_LOCAL_LOGIN` 閘門**之前** |
-| 需要帳戶存在 | ✅ `getUser(sub)` | ❌ **唔需要** |
-| `role` 邊度嚟 | `payload.role`（簽名方填） | **`body.on_behalf_role`（請求自己填）** |
-| 可以叫嘅動作 | 只係登入換 token | **`updateUserRole`／`resetPassword`／`upsertUser`／`importUsers`／`setLocalLogin`…** |
+| 要唔要帳戶存在 | 要（`getUser(sub)`）| 唔要 |
+| `role` 邊度嚟 | `payload.role` | `body.on_behalf_role`（請求自填）|
+| 可以做乜 | 只登入 | 改角色／重設密碼／建帳戶 |
+| 位置 | `ecRoute` | `Code.gs:908`，喺 `ALLOW_LOCAL_LOGIN` 之前 |
 
-`Code.gs:3014` `linkManager()` **冇查任何 Sheet**，直接信請求聲明：
+`linkManager()`（`Code.gs:3014`）唔查任何 Sheet、`on_behalf_role` 預設已係 `admin`。
 
-```js
-const claimedRole = String((body&&body.on_behalf_role)||'');
-const role = (claimedRole==='super_admin'||VALID_ROLES.indexOf(claimedRole)>=0)
-               ? claimedRole : 'admin';   // ← 預設已經係 admin
-```
+**1.0 三個共通教訓（已寫入 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) 鐵則 3／4）**：
+① 「冇帶憑證就放行」；② proxy 代匿名請求注入 key（混淆代理）；③ 信任請求自填嘅角色或動作。
 
-而 `Code.gs:1659` 角色權限檢查對 `admin` **短路**（`&& manager.role!=='admin'` 永遠 false），所以 `on_behalf_role:'admin'` 可以設任何角色。
-
-**結論**：持有 `TROOP_<id>_APIKEY` ＝ 可以繞過整個 Users 表去改 Users 表（改角色、重設密碼、建帳戶），即係**等同 root**，而唔係「只可冒充身分報到」。
-
-**關於「密碼管控在 Sheet」**：呢點對 `ecSigLogin` 成立（簽票入唔到唔存在嘅帳戶），但對 `verifyLinkSig` **唔成立**——佢唔經密碼。
-
-**痕跡**：`writeAudit('upstream','link_signed_'+action, actor, ...)` 會寫入旅團自己嘅「操作紀錄」，但 `actor` 來自 `on_behalf`（請求自填）→ **有紀錄，無法歸因**。
-
-**`ALLOW_LOCAL_LOGIN` 唔係總掣**：`setLocalLogin` 本身喺 `LINK_SIG_WRITE_ACTIONS` 名單內，中央可以自己撳開返。
-- **更嚴重**：1.0 已將全港旅團嘅 `TROOP_<id>_APIKEY` 放喺中央 Vercel env。即係中央今日已經技術上可以以任何旅長身分進入任何旅團，而且因為係用旅團自己嘅 key 簽，**連中性代號都不留**。
+**用戶已拍板**：1.0 唔修。所以以上只係 2.0 嘅「唔准重犯」清單，唔係待修項目。
 
 ### 2.0 定案：簽名方向反過來
 
@@ -104,7 +92,7 @@ const role = (claimedRole==='super_admin'||VALID_ROLES.indexOf(claimedRole)>=0)
 
 旅團領袖喺自己 Sheet 選單一撳就切斷，**唔使換 key、唔使通知中央、中央阻止唔到**。
 
-> ⚠️ 1.0 嘅 `ALLOW_LOCAL_LOGIN` **達唔到**呢個效果：① 佢喺 `verifyLinkSig` 之後才檢查；② `setLocalLogin` 係 sig 可呼叫動作。唔可以照搬。
+> ⚠️ 1.0 嘅 `ALLOW_LOCAL_LOGIN` **達唔到**呢個效果（檢查喺 `verifyLinkSig` 之後；而且 sig 可以呼叫 `setLocalLogin`）。2.0 唔准照搬。
 
 ### 每次經 World 入，旅團自己有紀錄
 

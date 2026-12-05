@@ -477,20 +477,18 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 | ~~`troop-portal`~~ | — | — | **舊版，已棄用（2026-12-05 用戶確認）**，唔修、唔計入 2.0 |
 | `member-portal`／區 | Sheet `Users.passwordHash`（SHA256＋salt） | `MASTER_EMAIL`「只可透過平台登入」 | 有 |
 
-**發現 1（最嚴重）**：1.0 嘅 `cubsbadge` 有**兩條** sig 路徑，第二條遠比「簽一張旅長票」嚴重：
+**發現 1（歷史記錄，1.0 唔修）**：1.0 `cubsbadge` 有兩條 sig 路徑——`ecSigLogin`（要 `getUser(sub)` 存在，即用戶所講「簽票入唔到唔存在嘅帳戶」）同 `verifyLinkSig → handleSignedRequest`（唔經 Users 表，`on_behalf_role` 由請求自填，可達 `resetPassword`／`updateUserRole`／`upsertUser`）。
 
-| | `ecSigLogin` | **`verifyLinkSig` → `handleSignedRequest`** |
-|---|---|---|
-| 要唔要帳戶存在 | 要（`getUser(sub)`）| **唔要** |
-| `role` 邊度嚟 | `payload.role` | **`body.on_behalf_role`（請求自填）** |
-| 可以做乜 | 只登入 | **改角色／重設密碼／建帳戶／開總掣** |
-| 位置 | `ecRoute` | `Code.gs:908`，喺 `ALLOW_LOCAL_LOGIN` **之前** |
+**用戶 threat model（2026-12-05 澄清）**：
+- **API KEY 目的＝防 AI**，唔係防 root 攻擊者；key 只存 Vercel env。
+- **Sheet 密碼目的＝防人**；密文本身睇唔出密碼。
+- 用戶拍板：**1.0 有問題唔修**，只作 2.0 設計依據。
 
-`linkManager()`（`Code.gs:3014`）唔查任何 Sheet，`on_behalf_role` 預設已經係 `admin`；`handleUpdateUserRole`（`Code.gs:1659`）對 `admin` 嘅角色檢查短路。
+**教訓 1（讀取）**：1.0 `doGet` 嘅 `load` 只在請求有帶 `apikey` 時才驗；冇帶就放行 → `handleLoad(null)` 回全旅名單／進度／履歷。
+**教訓 2（混淆代理）**：`/api/proxy` 嘅 `SENSITIVE_ACTIONS` 唔包 `load`，所以匿名請求會被注入 env key → 秘密冇漏，但代用得到。
+**教訓 3（請求自填角色）**：`linkManager()` 信 `body.on_behalf_role`。
 
-→ **持有 `TROOP_<id>_APIKEY` ＝ 繞過整個 Users 表去改 Users 表 ＝ root**。而全港旅團嘅 `TROOP_<id>_APIKEY` 已存喺中央 Vercel env（`api/_lib/registry.js` 明寫）。
-
-**關於用戶提出嘅「密碼管控在 Sheet」**：呢點對 `ecSigLogin` 完全成立（唔存在嘅帳戶簽票都入唔到）；但對 `verifyLinkSig` 唔成立，因為佢唔經密碼、唔經 Users 表查核。兩條路要分開講。
+→ 三條已成為 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) **鐵則 3／4**：冇憑證＝拒絕；代理永不代匿名請求使用憑證。
 
 **定案：簽名方向反轉**（細節見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a）
 

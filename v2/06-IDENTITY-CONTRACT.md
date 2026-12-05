@@ -6,10 +6,18 @@
 
 ---
 
-## 0. 兩條鐵則（2026-12-04 拍板，最高優先）
+## 0. 四條鐵則（最高優先）
 
 1. **票只證明身份（`sub`）**：任何 App 唔准拿票入面嘅 `scopes[]`／`units[]` claims 當權限判定；claims 最多用嚟控制顯示（撳唔到＝UX，唔係安全）。
 2. **權限一律後端／RLS 即時查**：每次讀寫驗 ①帳戶 `active` ②該 resource 所屬單位嘅有效 membership／role ③scope ④resource ownership。**撤銷即時生效**——唔等 8 小時 session 到期（推翻舊「子 App 只讀 claims」寫法）。
+3. **冇憑證＝拒絕，唔係放行**（2026-12-05 加，源於 1.0 實碼教訓）：任何讀取都要有 session；唔可以有「公開讀取」白名單。**唔可以**寫成「冇 apikey 就當通過」、「`load` 唔係敏感動作」呢類寫法。
+4. **後端代理永不代匿名請求使用憑證**（2026-12-05 加，混淆代理防線）：proxy／gateway 見到請求**冇有效 session**，就唔可以注入 server-side key 或 Any 憑證。憑證只可以**代表一個已驗證主體**使用，唔可以「代所有人」使用。
+
+> **鐵則 3／4 嘅來源（1.0 實碼，只作設計依據，唔修 1.0）**：1.0 `cubsbadge` 有三處會令「env var 保護秘密」失效——
+> ① GAS `doGet` 嘅 `load` 只在請求**有帶** `apikey` 時才驗，冇帶就放行；
+> ② `/api/proxy` 嘅 `SENSITIVE_ACTIONS` 唔包 `load`，所以匿名請求會被**注入** env key；
+> ③ `verifyLinkSig → handleSignedRequest`（`linkManager()`）信任請求自填嘅 `on_behalf_role`，可達 `resetPassword`／`updateUserRole`。
+> **共通點**：秘密冇漏，但代用得到。2.0 唔准重犯（詳見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a）。
 
 ---
 
