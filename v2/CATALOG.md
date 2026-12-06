@@ -145,7 +145,19 @@
 | `status` | `planned`／`building`／`pilot`／`live`／`paused`／`retired` | 狀態 |
 | `identity_mode` | `central`／`public_exception` | 身份來源 |
 | `backend_operator` | `platform`／`district`／`troop` | 資料域責任方 |
+| `backend_capability` | `[badge,book,portal]` | **後端有咩功能**。空 = 後端冇 → 唔顯示 |
+| `depends_on` | `troop:<troop_id>` | 依賴邊個旅團後端（第二類才填）|
 | `session_policy` | `central_single_device`／`none` | 單一活躍 session |
+
+**後端冇 → 唔開卡**：
+
+| `backend_capability` | 大廳 |
+|---|---|
+| 有 `book` | 開 `book` 卡位 |
+| 冇 `book` | **唔開**，唔顯示灰卡 |
+| 空 | 呢個旅團只有前端功能 |
+
+**一張後端，多個視圖。** 同一個旅團可能用全功能（badge＋book＋portal），隔籬只用 book。兩種都合法。
 
 **預設版面**：
 
