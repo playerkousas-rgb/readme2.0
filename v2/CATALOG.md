@@ -142,7 +142,7 @@
 
 | 編號 | 名稱 | 說明 |
 |:--:|---|---|
-| `AI-01` | GEMINI（統合輔助平台） | Canvas 類，**分享即漏**；唔做入口、唔放機密（[00-OVERVIEW](00-OVERVIEW.md) §5） |
+| `AI-01` | GEMINI（統合輔助平台） | Canvas 類，**分享即漏**；唔做入口、唔放機密（[00-OVERVIEW](WORLD.md) §5） |
 | `GOV-01` | 真理倉 `readme` | 2.0 規格包、模板、審計 |
 
 ---
@@ -208,18 +208,18 @@
 
 ## 7. APP STORE 目錄 metadata（驅動「用戶自訂版面」）
 
-`PLAT-01` 嘅 `apps` 表 2.0 欄位（每個 App 上架要填齊；`access_mode`／`apps.status` 等 enum 值清單統一見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12）：
+`PLAT-01` 嘅 `apps` 表 2.0 欄位（每個 App 上架要填齊；`access_mode`／`apps.status` 等 enum 值清單統一見 [WORLD](WORLD.md) §12）：
 
 | 欄 | 例 | 用途 |
 |---|---|---|
-| `slug` | `knotmaster` | 唯一鍵；路由 `/app/<slug>`（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §2） |
+| `slug` | `knotmaster` | 唯一鍵；路由 `/app/<slug>`（[WORLD](WORLD.md) §2） |
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語顯示 |
 | `layer`／`category` | L3／技能工具 | 分類、篩選 |
-| `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G11](10-STANDARDS.md#1-g-圖標全站一套)） |
+| `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G](WORLD.md#62-圖標g)） |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
-| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照已併入 [06-WORLD-UI](06-WORLD-UI.md) §6）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
-| `open_mode` | `panel`／`scene`／`full`／`external` | 喺大廳點呈現。前三個係同源（[06-WORLD-UI](06-WORLD-UI.md) §4）；`external`＝對方網域 iframe ＋ 第二重登入（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1）。**留意**：舊值 `gas`／`canvas` 已廢除——`gas` 併入 `external`，`canvas` 唔部署 |
+| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [WORLD](WORLD.md) §12；1.0 對照已併入 [WORLD](WORLD.md) §6）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
+| `open_mode` | `panel`／`scene`／`full`／`external` | 喺大廳點呈現。前三個係同源（[WORLD](WORLD.md) §4）；`external`＝對方網域 iframe ＋ 第二重登入（[08-INTEGRATION-UX](WORLD.md) §1）。**留意**：舊值 `gas`／`canvas` 已廢除——`gas` 併入 `external`，`canvas` 唔部署 |
 | `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域。`open_mode=external` 嘅 App 有 route（`/app/<slug>` 開 iframe 容器），但**內容唔屬 monorepo** |
 | `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |
 | `default_groups` | `["常用","訓練"]` | 預設分類 |
@@ -241,10 +241,10 @@
 ## 8. 新增一個 App 嘅流程（5 步，唔准跳）
 
 1. **分配編號**：喺本目錄攞下一個未用號（段位見 §2）；退役號唔重用。
-2. **寫 spec**：`v2/apps/<slug>.md` 用 [02-APP-SPEC](02-APP-SPEC.md) 模板，14 節填齊。
-3. **定 scope**：用 §4 對照表嘅寫法；新 scope 先入 `02-APP-SPEC` §4。
+2. **寫 spec**：`v2/apps/<slug>.md` 用 [APPS](APPS.md) 模板，14 節填齊。
+3. **定 scope**：用 §4 對照表嘅寫法；新 scope 先入 `SCOPE.md`。
 4. **上架設定**：`apps` 表填齊 §7 欄位；正式上架後不設逐人 `pilot_units` 門檻；若需封閉測試，另列臨時測試政策與退出日期。
-5. **驗收**：[02-APP-SPEC](02-APP-SPEC.md) §11 真機逐條 ＋ §5 自檢 11 條 ＋ 跑 `node scripts/spec_lint_v1.0.mjs` 同 `node scripts/link_lint_v1.0.mjs` 全綠（自動驗 scope／編號／支部代號／14 節／舊字眼回歸／內部連結）。
+5. **驗收**：[APPS](APPS.md) §11 真機逐條 ＋ §5 自檢 11 條 ＋ 跑 `node scripts/spec_lint_v1.0.mjs` 同 `node scripts/link_lint_v1.0.mjs` 全綠（自動驗 scope／編號／支部代號／14 節／舊字眼回歸／內部連結）。
 
 ---
 

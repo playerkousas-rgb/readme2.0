@@ -1,0 +1,687 @@
+# SCOUT WORLD 2.0
+
+> **呢份係真理。** 其他一切由呢份導出。
+> 有疑問 → 睇呢份。呢份冇寫 → 停手問。
+
+---
+
+# 一、世界
+
+91 個系統，一個遊戲。撳一撳入到。唔跳網址，唔打幾次密碼。
+
+## 1.1 大廳
+
+登入後＝大廳（Town Square）。場景係建物卡，撳即入。
+
+| 建物 | 功能 |
+|---|---|
+| 酒館 TAVERN | 社交 |
+| 公會 GUILD HALL | 旅團 |
+| 任務大廳 MISSION HALL | 任務／組隊 |
+| 試煉之塔 TRIAL TOWER | 進度／獎章 |
+| 我的部屋 MY ROOM | 個人面板（BOOK、徽章）|
+| 道具店 STORE | 目錄 |
+| 圖書館 LIBRARY | 通告 |
+
+**首版 7 卡。其餘二期。唔顯示灰卡。**
+
+## 1.2 五件
+
+| # | 部件 |
+|:--:|---|
+| 1 | 頂部名牌：角色名 ＋ 身份標籤（**唔顯示**姓名／Email／SCOUT ID）|
+| 2 | 場景大廳：建物卡 grid，≥44px 觸控 |
+| 3 | 在線好友欄 |
+| 4 | 底部導航 ＋ **信箱 icon 固定可達** |
+| 5 | 像素裝飾（`prefers-reduced-motion` 可關）|
+
+## 1.3 唔做
+
+❌ 3D ❌ 等角 3D ❌ 角色走動漫遊 ❌ 遊戲引擎
+
+**像素風用 CSS ＋ canvas。**
+
+## 1.4 遊戲化邊界
+
+LV／經驗／心心／寵物／冒險日誌 = **導航與表達**。
+
+唔影響權限、唔代表正式紀錄、唔換任何資格。
+
+正式紀錄只有 **BOOK／BADGE**。遊戲數據**唔准**混入童軍資料表。
+
+---
+
+# 二、三類系統
+
+**問一句：呢個系統嘅資料喺邊個手上？**
+
+| 資料喺邊 | 位置 | 登入 |
+|---|---|---|
+| **我哋**（Supabase）| `/app/<slug>` | 一條 session |
+| **對方**（自己有 Sheet／帳密）| 對方網域 iframe | 兩重 |
+| **冇資料**（純工具）| `/app/<slug>` | 一條 session |
+
+**冇第四類。**
+
+## 2.1 第一類（~60 個）
+
+大廳、Store、圖書館、信箱、好友、名牌、BOOK×4、服務平台、工具×46。
+
+## 2.2 第二類（~10 個）
+
+BADGE×4、支部 portal×5、區管理、旅系統。
+
+**兩重登入唔係技術問題，係信任問題。** 遊戲帳密全部喺 GM 手；如果 SCOUTGAME 可以代簽入旅團，旅團觀感上已失去控制權。
+
+## 2.3 第三類（46 個）
+
+繩結、摩斯、圖鑑、地圖、定向。零後端，可離線。
+
+---
+
+# 三、架構
+
+## 3.1 一個 origin
+
+一個 repo。一個 Vercel project。一個網域。
+
+```
+/app/<slug>        ← 所有同源 App
+/api/rpc/<name>    ← 所有外部系統端點
+```
+
+**由大廳撳入任何 App，host 唔變。**
+
+## 3.2 Repo
+
+```
+app/              大廳（PLAT-01）
+  lobby/          建物卡、場景註冊
+  shell/          名牌、導航、信箱
+  assets/         sprites、tokens
+apps/<slug>/      每個 App 一資料夾
+shared/           ui / panel / session / api-client
+api/              auth / session / rpc / apps
+db/
+  migrations/
+  policies/
+v2/               規格（唯讀）
+```
+
+**硬規矩**：
+
+1. `apps/<slug>/` 唔准 import 另一個 App 嘅檔。要共用 → `shared/`。
+2. `apps/<slug>/` 唔准自己寫登入／判角色 → 用 `shared/session`。
+3. `apps/<slug>/` CSS 唔准用全域選擇器（`body`、`:root` 除外）。
+4. 規格只在 `v2/apps/<slug>.md`；`apps/<slug>/SPEC.md` 只可以係連結。
+
+## 3.3 路由
+
+| 路徑 | 內容 |
+|---|---|
+| `/` | 大廳 |
+| `/login` | 遊戲式登入（title screen）|
+| `/apply/member`、`/apply/adult` | 申請 |
+| `/app/<slug>` | App |
+| `/app/<slug>/<sub>` | App 深層 |
+| `/people` | 角色名錄 |
+| `/mail` | 信箱 |
+| `/api/*` | 全部 API |
+
+**深層連結**：`/app/circulars/notice/<id>`。路徑係唯一標識，唔用 query。
+**舊格式** `?app=<slug>` → 308 去 `/app/<slug>`。
+
+## 3.4 同頁換 App
+
+大廳係一個 shell，只有內容區換：
+
+```
+┌────────────────────────┐
+│ 名牌 / 在線 / 信箱      │ ← 唔 reload
+├────────────────────────┤
+│   內容區：大廳 or App   │ ← 只有呢格換
+├────────────────────────┤
+│ Home 公會 酒館 任務 我房間│ ← 唔 reload
+└────────────────────────┘
+```
+
+- History API（`pushState`／`popstate`），唔用全頁跳。
+- 第一次入某 App 才 `import()` 佢個 chunk。
+- 上一頁／下一頁要 work。唔可以「撳返回就出咗遊戲」。
+
+## 3.5 三種呈現
+
+| 模式 | 用喺 |
+|---|---|
+| **面板** | 個人面板類（BOOK、我的部屋、信箱明細）—— 同源 iframe，關閉即 destroy |
+| **內容區換頁** | 多數 App |
+| **全屏** | 地圖、相片編輯、簡報 —— 仍然在遊戲內 |
+
+**面板開唔到 → 改用內容區換頁。功能唔可以因此用唔到。**
+
+## 3.6 體積
+
+| 目標 | 上限 |
+|---|---|
+| 大廳首屏（含 shell、名牌、7 卡）| **250KB gzip** |
+| 每個 App chunk | **200KB gzip** |
+| 任一 App 總下載 | **1MB** |
+| 共用 `shared/` 首載 | **120KB** |
+| 單張內容圖 | 120KB |
+| 圖標 9 檔 | 260KB |
+
+**大廳零第三方依賴。** 大廳壞 = 全站壞。
+
+## 3.7 壞一個 App 唔可以拖死全站
+
+| 風險 | 必須做 |
+|---|---|
+| App chunk 載入失敗 | `import()` 包 try/catch → 內容區顯示「暫時開唔到＋重試」；大廳照用 |
+| App throw | 每個 App 一個 error boundary；錯誤寫 `gate_audit` |
+| Deploy 出錯 | 上線前必跑：本地 build ＋ 真機走 7 張卡 |
+| 大廳壞 | 大廳零依賴、唔 import 任何 App |
+
+## 3.8 技術選型
+
+| 層 | 揀 |
+|---|---|
+| 大廳／shell | **零依賴**（原生 ES Modules ＋ CSS）|
+| 工具 App（細）| 原生 ES Modules |
+| 複雜 App | 可用框架，但必須 lazy load ＋ 符合 chunk 預算。**Preact 4KB／Svelte 2KB** |
+| 樣式 | CSS 變數 ＋ 原生 CSS |
+| 型別 | **TypeScript ＋ Zod** |
+| 資料 | **Supabase 直連 ＋ RLS** |
+| 3D／遊戲引擎 | ❌ 唔用 |
+
+**判斷方法**：計 chunk 預算 → 框架幾大 → 幫手 > 體積？
+
+---
+
+# 四、身份
+
+## 4.1 四條鐵則
+
+1. **票只證明身份。** 唔證明權限。
+2. **權限即時查。** 每次驗現值（status／membership／role），唔靠 cookie 內容。
+3. **冇憑證＝拒絕。** 唔係「冇憑證＝放行」。
+4. **代理永不代匿名請求用憑證。**
+
+## 4.2 認證：passkey-first
+
+| 次序 | 方式 | 用喺 |
+|:--:|---|---|
+| 1 | **Passkey（WebAuthn）** | 所有 |
+| 2 | 一次性啟用碼 | 成員首次登入 |
+| 3 | 密碼（fallback）| 舊裝置。**預設唔啟用** |
+
+**流程**：批准 → 產生一次性啟用碼（只存 hash、7 日、用一次即廢）→ 領袖線下交付 → 首次登入 → **強制註冊 passkey** → 啟用碼作廢。
+
+**唔准**：自己寫密碼 hash 邏輯、電郵 6 位驗證碼重設、管理員讀密碼。
+
+**遺失 passkey** → 領袖線下發新啟用碼。**唔係**電郵重設。
+
+## 4.3 Session
+
+- Cookie `world_session`，`HttpOnly; Secure; SameSite=Lax; Path=/`
+- 8 小時，滑動續期
+- **單活躍 session**：新登入踢舊（≤60 秒）
+- **一條 cookie 全站通行**。唔再逐 App 種 cookie、唔再跨 origin 換票
+- 被踢感知：shell 每 60 秒 `GET /api/session/status`
+- 改密碼／登出全部 → 撤銷全部 session
+
+## 4.4 帳戶
+
+| 身份 | 申請 | 批准後 |
+|---|---|---|
+| SCOUT ID 成員 | `/apply/member`：SCOUT ID ＋ 名冊姓名 | 一次性啟用碼 → passkey |
+| 成人（領袖／家長）| `/apply/adult`：Email ＋ 姓名 | 一次性啟用碼 → passkey |
+
+**批准前一律 `pending`，唔可以登入。**
+
+## 4.5 兩層資格
+
+1. **World 帳戶** 已批准
+2. **旅團 space** 已啟用 ＋ 帳戶在 roster
+
+兩者成立才入得旅團空間。**唔係第二次登入。**
+
+## 4.6 角色
+
+`owner`（GM＝用戶本人）｜`admin`｜`leader`｜`member`｜`parent`｜`temp_guest`
+
+**角色只由後端查表決定。永不讀請求欄位。**
+
+## 4.7 名牌與私隱
+
+| 顯示 | 唔顯示 |
+|---|---|
+| 角色名 | 核對姓名 |
+| 身份標籤 | Email |
+| 本人 opt-in 欄位 | SCOUT ID |
+
+在線列表只顯示角色名。點開資料卡才見 opt-in 欄位。清單唔公開俾未登入。
+
+## 4.8 外部系統接駁
+
+**2.0 冇 `/api/proxy`。冇轉發。**
+
+```
+第一類：前端 → Supabase（RLS）→ Postgres
+第二類：前端 → /api/rpc/<name>（型別端點）→ 對方系統
+```
+
+**冇「action 字串」→ 冇「白名單漏某字串」。**
+端點係檔案，唔存在 = 404（框架行為，唔需要自己寫）。
+
+三重限制（只用於 `/api/rpc/*`）：
+
+| 限制 | 值 |
+|---|---|
+| session | 冇 → 401，**零上游 fetch** |
+| schema | 多出欄位自動拒 |
+| 限流 | 20 次／10 分鐘／IP（公開寫入）|
+| body | ≤4.5MB |
+| timeout | 15 秒 |
+| 錯誤 | 只回 `{code:'UPSTREAM'}`，唔回原文 |
+
+## 4.9 型別驅動
+
+**一份 schema 出全部。**
+
+```ts
+// contracts/badge.ts —— 唯一真理
+export const LoadTroopProgressIn = z.object({
+  troopId: z.string().regex(/^\d{4}$/),
+});
+export const LoadTroopProgressOut = z.object({
+  members: z.array(z.object({ id: z.string(), name: z.string(), ymis: z.string() })),
+});
+```
+
+```ts
+// app/api/rpc/loadTroopProgress/route.ts
+export async function POST(req: Request) {
+  const session = await requireSession();                      // 鐵則 3
+  const input = LoadTroopProgressIn.parse(await req.json());   // 型別驗證
+  const out = await call(input, { actor: session.sub });       // 角色查表
+  return Response.json(LoadTroopProgressOut.parse(out));       // 回傳也驗
+}
+```
+
+```ts
+// 前端 —— 型別自動對上
+const data = await rpc.loadTroopProgress({ troopId: '0042' });
+//    ^? LoadTroopProgressOut
+```
+
+**同一份 schema 同時係**：server 驗證、client 型別、測試 fixture、API 文件。
+
+## 4.10 Break-glass
+
+`SUPER_KEY`：env-only、一次 60 秒 ticket、三樣權限（重設密碼／解鎖／唯讀診斷）。
+
+缺 env → **404**。**零痕跡**（用戶拍板）。
+
+> 日常路徑**要**寫紀錄。只有 break-glass 零痕跡。
+> **唔存在嘅路徑 → 零痕跡；存在嘅路徑 → 有紀錄。**
+
+---
+
+# 五、資料
+
+## 5.1 兩條鐵則
+
+1. **共用 project ≠ 共用權限。** 一庫多域，每域自己 RLS。
+2. **前端唔可信。** slug／role／unit 全部 server-side 判。
+
+## 5.2 雙 project
+
+| Project | 用途 | 資料 |
+|---|---|---|
+| `production` | 日常 | 真實 |
+| `testing` | 驗收 | **只准合成／去識別化** |
+
+Migration：`testing` 跑通 → review → `production`。每檔可獨立 rollback。
+
+## 5.3 資料域
+
+| 域 | 域主 |
+|---|---|
+| World 核心（身份）| platform |
+| World 目錄／營運 | platform |
+| 通告（圖書館）| platform |
+| 區方 | district |
+| 旅團 | troop |
+| 支部紀錄 | platform ＋ 支部領袖 |
+| 遊戲 | platform（**唔混入童軍表**）|
+| 場景／Presence | platform |
+
+**主鍵一律 `account_id`。** 唔用 `member_id`。
+`unit_id` = `<branch>-<旅號>` 或 `troop-<旅號>`。正式紀錄只軟刪。
+
+## 5.4 資料邊界
+
+**旅團類 ＋ 區類 → 換前端，資料唔搬。**
+
+SCOUTGAME Supabase 只存遊戲層（帳戶／角色名／好友／信箱／場景／Store／通告）。
+
+**唔存**：旅團名單、進度、履歷、密碼。
+
+**判準：資料跟邊個走，就由邊個做主。**
+
+## 5.5 同 1.0 共存
+
+- 2.0 完成前，**一個 1.0 用戶都唔搬**。
+- **長期並存**，共用資料後端，只差前端。
+- 唔設統一切換日。
+- 「唔鍾意 2.0」係**合法選擇**。
+- 唔准獨佔資料、唔准改 1.0 資料格式、唔准要求放棄 1.0 帳戶。
+
+---
+
+# 六、標準
+
+## 6.1 兩條原則
+
+**一、一個站，做一次。**
+
+| 屬全站 | 做一次 |
+|---|---|
+| favicon／圖標 | 1 套 9 個 |
+| 語言掣 | shell header 一個 |
+| 頁尾版權 | shell 一個 |
+| 設定層 | World 一層 |
+
+**二、一份資料，多種用途。**
+
+| 一份登記 | 同時決定 |
+|---|---|
+| `apps` 表 | 編號／路由／scope／入口／大廳有冇卡 |
+| Zod schema | server 驗證／client 型別／測試／文件 |
+| `SCHEMA` | 型別／預設／範圍／fail-closed |
+| `APP_META` | spec 版號／chunk 版號 |
+
+## 6.2 圖標（G）
+
+**全站一套 9 個，放 `/public/icons/`。**
+
+| 檔案 | 尺寸 |
+|---|---|
+| `favicon.ico` | 16／32／48 |
+| `favicon-16.png` | 16² |
+| `favicon-32.png` | 32² |
+| `apple-touch-icon.png` | 180² |
+| `icon-192.png` | 192² |
+| `icon-512.png` | 512² |
+| `icon-maskable-192.png` | 192² |
+| `icon-maskable-512.png` | 512² |
+| `og-image.png` | 1200×630 |
+
+**只用 PNG／ICO。** ❌ SVG ❌ AVIF ❌ WebP ❌ JPEG
+
+**設計**：有主角嘅風景、≥4 色、滿版（唔加白邊圓角）、主體中央 60–70%、純色平塗、16px 都認得出、主色同 `theme_color` 一致。
+
+**maskable**：中央 **66%** 安全區（80% 會被裁走）。
+
+**16×16 手繪**，唔准縮。
+
+**減色**：512 級 `-colors 48`；192 以下 `-colors 32`；og `-colors 64`。
+
+**`index.html` 必備**：5 條 link ＋ 4 條 meta。`sizes` 同 `type` 一定寫。`og:image` 必須絕對網址。
+
+**9 檔 ≤260KB。**
+
+> 數字係 1.0 `hkcamping` v1.12.1 實測（icons/ 244KB）。直接沿用。
+
+## 6.3 版號（V）
+
+| 層 | 喺邊 |
+|---|---|
+| 全站 | `shared/config/version.js` → `APP_VERSION` = semver |
+| 單一 App | `v2/apps/<slug>.md` 頁尾 ＋ `apps/<slug>/meta.js` `specVersion` |
+| 建置 | 自動 hash。**人手唔准改** |
+
+**四處同步**：`<meta app-version>`／`<title>`／頁尾／`console.info`（dev only）。
+
+**更新五步**：改 spec ＋ code → 兩個 version 一齊升 → 更新變更紀錄 → 影響全站就升 `APP_VERSION` → lint ＋ 測試 ＋ 真機。
+
+## 6.4 版權（W）
+
+**三處**：`<meta copyright>`／頁尾 `© SCOUT SYSTEM · v<APP_VERSION>`／檔頭註解。
+
+**頁尾由 shell 統一輸出。App 唔准重複加。**
+
+**水印**：只有出圖類 App 做。8×8 DCT 中頻、STEP=32、多數決、confidence >0.58。
+
+**誠實邊界**：頂到重壓／噪訊／部分裁切。頂唔到大幅縮放／旋轉／AI 重繪。
+
+**唔好講**「一定係我哋嘅」／「讀唔到＝假圖」。
+
+**RECORDS**：出圖類必做。append-only ＋ prev_hash 鏈。
+
+**關鍵**：API key 只喺 server env。前端零 key。缺 env → **503**。
+
+**PDPO**：水印只放單位代號（4 位）、日期、hash。唔放姓名／Email／電話／身份證。
+
+## 6.5 雙語（L）
+
+**全站一個掣，喺 shell header 右上角。**
+
+- 中文模式顯示 `EN`，英文模式顯示 `中文`（顯示**目標**語言）
+- 一個掣切換，唔做下拉
+- 唔可以收埋入設定頁
+- 列印時隱藏
+
+**切換三樣一齊改**：
+
+```js
+root.setAttribute('data-lang', lang);
+root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-Hant-HK');
+try { localStorage.setItem('scoutworld.lang', lang); } catch {}
+```
+
+**螢幕一次一種語言。** 唔准並排。（例外：列印／官方表格）
+
+**術語單一字典。** 同一詞全站一致。
+
+**英文模式冇英文 → fall back 中文，唔可以出空白。**
+
+**唔准引入 i18n 套件。**
+
+**字串閘 ≤300 條。** 超出要寫 `EXCEPTION`。
+
+## 6.6 瘦身（S）
+
+見 §3.6。
+
+**防止爆預算**：
+
+1. App 一律 lazy load
+2. shell 零第三方依賴
+3. 首屏只載 7 卡
+4. 圖片 `loading="lazy"`
+5. 唔准預載所有 App chunk
+
+## 6.7 設定層
+
+**四層**（低 → 高）：
+
+```
+① defaults（code，入 Git）
+② env（Vercel）—— secret 只可以喺呢層
+③ remote config（Supabase）—— 可公開嘅開關
+④ per-scope override —— 只可以收窄
+```
+
+**`getConfig()` 係唯一入口。**
+
+```js
+const SCHEMA = {
+  'feature.notices':    { type:'boolean', default:true,  failClosed:true },
+  'limit.upload.bytes': { type:'number',  default:5_000_000, min:1024, max:10_000_000 },
+  'session.expMinutes': { type:'number',  default:480, min:5, max:480 },
+};
+```
+
+**死規矩**：
+
+- secret 唔落 ③④。config 只存 env **名** reference。
+- ④ 只可以收窄：`effective = min(upper, lower)`。
+- 每次改動要 audit。
+
+**設定服務死咗** → last known good → 唯讀 → 頂欄警示 → **絕不** fallback 去全部開啟。
+
+## 6.8 嵌入政策
+
+| 層 | `frame-ancestors` |
+|---|---|
+| 公開（服務平台／通告／工具）| 開放（友好網域）|
+| 登入後（名牌／信箱／BOOK／`/api/*`）| 只准 `'self'` |
+
+**唔准用 `X-Frame-Options`**（`DENY`／`SAMEORIGIN` 冇白名單能力）。
+
+**外站一律開新窗 ＋ 標示「外部網站」。唔 iframe 外站。**
+
+---
+
+# 七、十條公式
+
+| # | 公式 |
+|:--:|---|
+| 1 | **冇憑證＝拒絕。** |
+| 2 | **角色只由後端查表。** |
+| 3 | **token 只由後端簽發。** |
+| 4 | **一份 schema 出全部。** |
+| 5 | **冇登記＝唔存在。回 404。** |
+| 6 | **權限喺 RLS。唔喺一段 JS。** |
+| 7 | **全站嘅嘢做一次。** |
+| 8 | **資料喺邊，決定位置。** |
+| 9 | **大廳 ≤250KB；App ≤200KB。** |
+| 10 | **手機 390px 完成全部。** |
+
+---
+
+# 八、禁區
+
+❌ 一個 App 一個 repo／project
+❌ `/api/proxy` 轉發
+❌ 自己存密碼 hash
+❌ 多過一份白名單表
+❌ 3D／遊戲引擎
+❌ 改現有 repo 名
+❌ 1.0 即刻退役
+❌ BADGE／管理系統搬入遊戲
+❌ iframe 做共存答案
+❌ 規格冇寫就自己發明
+❌ 開新 `docs/` 資料夾
+❌ 自創 App 編號或 scope
+❌ 未寫 spec 就寫 code
+❌ 手改建置 hash
+
+---
+
+# 九、施工
+
+## 9.1 三條總規則
+
+1. 每個 App 開工前要有 spec，冇 spec 唔開。
+2. 一次只推進一步。發現上層有錯 → 停手問。
+3. 每步都要可以回頭。冇回滾方法嘅改動唔准做。
+
+**第 0 條：1.0 唔准取代。**
+
+## 9.2 八個里程碑
+
+| 里程碑 | 做乜 |
+|:--:|---|
+| **M0** | 規格定稿 |
+| **M1a** | 帳戶／session |
+| **M1b** | shell ＋ 像素大廳 ＋ 面板 |
+| **M2** | ADMIN |
+| **M3** | 通告 |
+| **M4** | 中央生態（L1）|
+| **M5** | 旅團生態（L2，**先做 1 個支部**）|
+| **M6** | 工具（L3，46 個，**分批**）|
+| **M7** | AI（L6）|
+| **M8** | 營運 ＋ 一次上架 |
+
+**順序唯一邏輯：身份 → 管治 → 內容 → L1 → L2 → L3。**
+反過來做（先做工具）會出現「91 個 App 各自一套登入」。
+
+## 9.3 Deploy
+
+```
+改動 → build → lint ＋ 測試全綠
+     → push branch → Vercel preview（自己試 7 張卡）
+     → merge main → production
+     → 出事：promote 上一個 deployment（≤10 分鐘）
+```
+
+Preview 只開畀自己。Production branch 只有 `main`。
+
+## 9.4 M1 驗收
+
+- [ ] 全站一個 origin：由大廳撳入任何 App，host 唔變
+- [ ] 撳卡入 App，名牌／底部導航唔 reload
+- [ ] 上一頁由 App 返大廳，唔會離開遊戲
+- [ ] 任何 App chunk 404／throw，大廳仍然開得返
+- [ ] 大廳 ≤250KB；每 App chunk ≤200KB
+- [ ] 未登入打 `/app/<slug>` → `/login?next=…` → 登入後返到該 App
+- [ ] `?app=<slug>` → 308
+- [ ] 手機 390px，由大廳到目標 ≤2 下
+- [ ] lint ＋ 測試全綠
+
+## 9.5 開工自檢
+
+```
+[ ] v2/apps/<slug>.md 14 節全填
+[ ] id 喺 CATALOG 登記
+[ ] scope 喺 SCOPE 登記
+[ ] 屬三類中邊類
+[ ] 接 API → 有 Zod schema
+[ ] 存資料 → 有 RLS policy
+[ ] 冇第二份要人手同步嘅表
+[ ] 手機 390px 可用
+[ ] 符合 chunk 預算
+[ ] 公式 1–10 逐條對過
+[ ] lint 綠
+```
+
+---
+
+# 十、目錄
+
+| 檔案 | 內容 |
+|---|---|
+| **WORLD.md**（呢份）| 真理 |
+| [`CATALOG.md`](CATALOG.md) | 編號、91 repo 對照、新 App 流程 |
+| [`SCOPE.md`](SCOPE.md) | scope 對照表 |
+| [`APPS.md`](APPS.md) | App 規劃書 14 節模板 |
+| [`apps/<slug>.md`](apps/) | 逐個 App 規劃書 |
+
+**冇其他。** 需要新檔案 → 問，唔准自己開。
+
+---
+
+# 十一、成功標準
+
+| # | 標準 |
+|:--:|---|
+| 1 | 登入一次，所有 App 開得 |
+| 2 | 同一時間只有 1 部機 |
+| 3 | 旅團空間另驗 roster ＋ role |
+| 4 | 每個 App 都有 14 節 spec |
+| 5 | 入口全員通行、功能受角色控制 |
+| 6 | 出事 10 分鐘內回滾 |
+| 7 | 通告要登入，Push 仍然到 |
+| 8 | 全 App 共用 shell |
+| 9 | 全程唔跳網域 |
+| 10 | 管理後台同前端快速編輯分開 |
+
+---
+
+# 十二、變更紀錄
+
+| 日期 | 改乜 |
+|---|---|
+| 2026-12-06 | 由 14 份文件（3890 行）理順為一份。刪除重複編號、歷史檔、審計報告、決策紀錄長文。 |

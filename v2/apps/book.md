@@ -66,7 +66,7 @@ configs: [cubs, scout, vs, rs]
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `book:<branch>:read` | App 功能 scope；實際可讀記錄須再滿足有效 World 帳戶、space active、roster 和該記錄 policy | 後端逐筆判斷（票只證明 `sub`——[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md)） |
+| `book:<branch>:read` | App 功能 scope；實際可讀記錄須再滿足有效 World 帳戶、space active、roster 和該記錄 policy | 後端逐筆判斷（票只證明 `sub`——[WORLD](../WORLD.md)） |
 | `book:<branch>:write` | 該單位有效 leader membership，且有此項目簽核權限 | 寫／改／簽核 |
 
 > World 登入只可開 App，不代表可讀所有紀錄。成員只讀**自己**一列；領袖只讀／寫其有效 unit scope。平台 `owner`／通用 `admin` 不自動越過資料政策。跨支部另由雙方同意 grant 限定資料類別／接收支部；grant 不會自動授予整份 BOOK 或成員名單。
@@ -123,7 +123,7 @@ configs: [cubs, scout, vs, rs]
 - [ ] 第二部機登入 → 第一部 ≤60 秒被踢
 - [ ] 離線簽核 → 上線自動同步；衝突有提示
 - [ ] 加入主畫面 → 仍要驗票（MG7）
-- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
+- [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 - [ ] 用 member 帳戶直接打 REST 讀別人 `book_records` → 失敗（RLS）
 - [ ] 匯出 CSV 只包自己支部；有時間戳
 
@@ -133,7 +133,7 @@ configs: [cubs, scout, vs, rs]
 | 舊 App | `CUBSBOOK`、`SCOUTBOOK`、`VSBOOK`、`ROVERBOOK`（各自獨立，格式唔同） |
 | **schema 對照（開工前必做）** | 4 個 repo 逐個列：表名／欄位／型別／資料量／有無軟刪；輸出「差異表」入本節 |
 | 舊資料 | 逐 config 搬；**搬完抽 5 個樣本對數**（人／項目／日期） |
-| 舊網址 | 幾時退由你定；退時 302 → `/app/book`（[01-DECISIONS §27](../01-DECISIONS.md)） |
+| 舊網址 | 幾時退由你定；退時 302 → `/app/book`（[WORLD](../WORLD.md)） |
 | 切換 | 先 `cubs` config pilot（你主場）→ 其餘 3 個 |
 | 回滾 | 舊 4 個 deployment 保留 90 日；新表可獨立 drop |
 
@@ -154,5 +154,5 @@ configs: [cubs, scout, vs, rs]
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（**合併族示範**：4 repo → 1 App、config 差異、schema 對照未做） |
-| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂身份／通行／roster 授權措辭 |
+| 2026-11-28 | 規劃 v1.1 | 按當時決策紀錄修訂身份／通行／roster 授權措辭 |
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：scope `book:unit:*`→`book:<branch>:*`、支部代號 `rover`→`rs`、家長改 `parent`＋`guardian_links`、票改 `#t=`、部署定案 A5 |

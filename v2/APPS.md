@@ -1,8 +1,8 @@
-# v2.0 — App 規劃書規格（每個 App 一份，Agent 只讀自己嗰份）
+# APPS — App 規劃書模板（每個 App 一份，Agent 只讀自己嗰份）
 
 > **用途**：2.0 每個 App **開工之前**必須有 `v2/apps/<slug>.md`，用下面同一個格式。目的有三個：① 你一眼睇到個 App 做乜、幾時得；② Agent 唔會自己發明需求；③ 約 70 個 App 唔會各自一套。
 > **規則**：格式**唔准改**（可以加附錄，唔可以刪節）。14 節全部要填；唔適用就寫「不適用：原因」，**唔准留空**。
-> 分類代號／App 編號：見 [03-CATALOG](03-CATALOG.md)。重建次序：見 [04-BUILD-ORDER](04-BUILD-ORDER.md)。
+> 分類代號／App 編號：見 [03-CATALOG](CATALOG.md)。重建次序：見 [04-BUILD-ORDER](WORLD.md)。
 
 ---
 
@@ -69,7 +69,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 
 ## 4. 權限（scope → 睇得到／做得到）
 
-**身份／後端邊界（frontmatter 必填）**：每份 2.0 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除現有圖書館暫留於舊 Supabase account 外，2.0 Apps 共用新的 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。（完整身份契約只寫喺 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md)：**票只證明 `sub`，權限一律後端／RLS 即時查**。）只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
+**身份／後端邊界（frontmatter 必填）**：每份 2.0 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除現有圖書館暫留於舊 Supabase account 外，2.0 Apps 共用新的 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。（完整身份契約只寫喺 [WORLD](WORLD.md)：**票只證明 `sub`，權限一律後端／RLS 即時查**。）只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
 | Scope | 邊個有 | 影響 |
 |---|---|---|
 | `tool:knot:read` | 所有已登入 | 睇全部繩結 |
@@ -77,11 +77,11 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 > scope 命名：`<領域>:<對象>:<動作>`（read/write/admin）。**唔准自創**；新 scope 要喺本節列出並喺 03-CATALOG 登記。
 
 ## 5. 入口與路由
-- **唯一路徑：`/app/<slug>`**（全站同一個 origin；[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §2）。App 內子路由由自己定：`/app/<slug>/<sub>`，本節要寫清。
+- **唯一路徑：`/app/<slug>`**（全站同一個 origin；[WORLD](WORLD.md) §2）。App 內子路由由自己定：`/app/<slug>/<sub>`，本節要寫清。
 - 大廳撳建物卡 → 改路徑、內容區換頁；**shell（名牌／底部導航）唔 reload**。
 - 分享／QR：**一律 `/app/<slug>`**（同源，登入後回原位）。
-- **session**：一條 `world_session` cookie 全站通行（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §3）；App **唔另設登入、唔自己驗票、唔自己種 cookie**。
-- App 不得 import 其他 App 嘅內部檔；要共用就放 `shared/`（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md) §1）。
+- **session**：一條 `world_session` cookie 全站通行（[WORLD](WORLD.md) §3）；App **唔另設登入、唔自己驗票、唔自己種 cookie**。
+- App 不得 import 其他 App 嘅內部檔；要共用就放 `shared/`（[WORLD](WORLD.md) §1）。
 
 ## 6. 資料
 | 項 | 內容 |
@@ -121,9 +121,9 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 - [ ] 任一有效 World 帳戶可開所有已上架 App；不需逐 App 登記
 - [ ] `central_single_device`：第二部機登入同一帳戶 → 第一部 ≤60 秒被踢；所有 App 共用該 World 帳戶 session 政策
 - [ ] 離線（飛行模式）→ 開得到列表
-- [ ] 加入主畫面 → 開 icon 仍驗證 World session（MG7：唔准 standalone 放行；離線按 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §7 離線寬限＝唯讀）
+- [ ] 加入主畫面 → 開 icon 仍驗證 World session（MG7：唔准 standalone 放行；離線按 [WORLD](WORLD.md) §7 離線寬限＝唯讀）
 - [ ] 中英切換（L1–L6）
-- [ ] 圖標 9 檔（[G11](10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](10-STANDARDS.md#2-v-版號monorepo-版)）
+- [ ] 圖標 9 檔（[G](WORLD.md#62-圖標g)）、`© SCOUT SYSTEM`（[W](WORLD.md#64-版權w)）、雙版號（[V](WORLD.md#63-版號v)）
 - [ ] `noindex` 生效
 
 ## 12. 版號與遷移（1.0 → 2.0）
@@ -131,7 +131,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 |---|---|
 | 舊 App | `knotmaster`（1.0，公開直連） |
 | 舊資料 | 本機收藏 → 唔搬（低價值），或提供「匯出／匯入」 |
-| 切換 | **1.0 同 2.0 完全分開**：1.0 照獨立運作，幾時退由你逐個定；要退時舊網址 302 → `/app/knotmaster`（[01-DECISIONS §27](01-DECISIONS.md)） |
+| 切換 | **1.0 同 2.0 完全分開**：1.0 照獨立運作，幾時退由你逐個定；要退時舊網址 302 → `/app/knotmaster`（[01-DECISIONS §27](WORLD.md)） |
 | 回滾 | 保留舊 deployment 30 日 |
 
 ## 13. 未做／限制（誠實）
@@ -148,7 +148,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 ### 2.1 全 App 共用的體驗原則（每份 spec 預設適用）
 
 **一致**
-- 所有 App 共用 Scout World shell、design tokens、字體／色彩／間距、頂部身份名牌、導航、按鈕／表單／對話框及 loading／empty／error 元件；App 不自行發明第二套基礎 UI。（World 大廳介面定案見 [06-WORLD-UI](06-WORLD-UI.md)：2D 像素遊戲大廳，唔做 3D。）
+- 所有 App 共用 Scout World shell、design tokens、字體／色彩／間距、頂部身份名牌、導航、按鈕／表單／對話框及 loading／empty／error 元件；App 不自行發明第二套基礎 UI。（World 大廳介面定案見 [WORLD](WORLD.md)：2D 像素遊戲大廳，唔做 3D。）
 - 功能與資料樣式可按 App 需求變化，但相同操作必須有相同位置、名稱和回饋；共用元件維護一份，修正可一致套用。
 
 **輕量／易讀**
@@ -232,7 +232,7 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 > 自動檢查：提交前跑 `node scripts/spec_lint_v1.0.mjs`（零依賴；自動驗①scope 對照表 ②id／slug 對目錄 ③支部代號 ④14 節 ⑤舊字眼回歸）＋ `node scripts/link_lint_v1.0.mjs`（內部連結）。任何 FAIL 未清唔准提交。
 
 - [ ] 我讀嘅係 `v2/apps/<slug>.md`，**唔係**舊 repo 嘅 README
-- [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](03-CATALOG.md) 一致（唔准改名）
+- [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](CATALOG.md) 一致（唔准改名）
 - [ ] §3 每個 M 功能都有「驗收一句」
 - [ ] §4 用嘅 scope **全部**喺 §4 對照表出現過
 - [ ] §5 路徑係 `/app/<slug>`，**冇**獨立子網域；分享連結同一個 origin
@@ -242,7 +242,7 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 - [ ] UI 首頁直達主要任務；文案無 AI 式長篇介紹／冗餘解說；必要教學／安全資訊保留並放在合適位置
 - [ ] §11 真機清單包含：未登入被擋、第二部機被踢、離線、PWA、雙語、**由大廳撳入唔跳網域**
 - [ ] §13 有誠實限制（唔准寫「理論上應該 work」）
-- [ ] **E1–E10 逐條答「有冇重犯」**（清單見 [01-DECISIONS](01-DECISIONS.md) §31）：冇憑證放行／代理代匿名／黑名單／請求自填角色／多條認證路徑／kill switch 擋唔到自己／審計失敗照繼續／前端造 token／只為桌面設計／憑證寫死
+- [ ] **E1–E10 逐條答「有冇重犯」**（清單見 [01-DECISIONS](WORLD.md) §31）：冇憑證放行／代理代匿名／黑名單／請求自填角色／多條認證路徑／kill switch 擋唔到自己／審計失敗照繼續／前端造 token／只為桌面設計／憑證寫死
 - [ ] **手機主力驗收**：每個 M 功能都喺 390px 闊度完成過一次（唔止「睇到」，要「做得到」）
 
 ---
@@ -254,5 +254,5 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 | 1 | `v2/apps/<slug>.md` 更新（status → `pilot`／`live`，version 升） |
 | 2 | 截圖：390px（iPhone）、390px（Android）、離線狀態、被踢畫面 |
 | 3 | 真機驗收逐條剔（§11）＋實測日期／裝置型號 |
-| 4 | 舊 App 處置：**預設繼續運作**（[01-DECISIONS](01-DECISIONS.md) §30）；只有「新 App 驗收＋用戶自願」才談退役，唔准自動 302 |
+| 4 | 舊 App 處置：**預設繼續運作**（[01-DECISIONS](WORLD.md) §30）；只有「新 App 驗收＋用戶自願」才談退役，唔准自動 302 |
 | 5 | 資料搬遷對數（如有）：舊 vs 新，樣本 5 個 |

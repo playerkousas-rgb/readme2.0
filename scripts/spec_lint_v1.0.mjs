@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* v2 規格一致性檢查（SPEC LINT）——檢討報告 E 建議：每次改完 v2 spec 就跑一次，幾秒完成。
    檢查五樣：
-     ① SCOPE   ：v2/apps/*.md 用嘅 scope 必須喺 02-APP-SPEC §4 對照表登記（支援 <branch>/<slug> 通配）
-     ② ID/SLUG ：apps/<slug>.md 嘅 id 必須喺 03-CATALOG；檔名＝slug；名稱同目錄唔對就 WARN
+     ① SCOPE   ：v2/apps/*.md 用嘅 scope 必須喺 SCOPE.md 對照表登記（支援 <branch>/<slug> 通配）
+     ② ID/SLUG ：apps/<slug>.md 嘅 id 必須喺 CATALOG.md；檔名＝slug；名稱同目錄唔對就 WARN
      ③ BRANCH  ：configs／scope 中段支部代號只准 gh|cubs|scout|vs|rs
      ④ SECTIONS：每個 apps/*.md 有齊 ## 1. … ## 14.（14 節唔准缺）
      ⑤ REGRESS ：舊字眼唔准翻生（?t=／?app=／member_id／book:unit:／members:all:write／審計永久／rover 代號…）
@@ -30,19 +30,20 @@ export function lint(root) {
   const findings = [];
   const add = (level, id, file, line, detail) => findings.push({ level, id, file, line: line || 0, detail });
   const v2 = path.join(root, 'v2');
-  const specPath = path.join(v2, '02-APP-SPEC.md');
-  const catalogPath = path.join(v2, '03-CATALOG.md');
+  const specPath = path.join(v2, 'SCOPE.md');
+  const scopePath = specPath;
+  const catalogPath = path.join(v2, 'CATALOG.md');
   const appsDir = path.join(v2, 'apps');
 
   if (!existsSync(specPath) || !existsSync(catalogPath)) {
-    add('FAIL', 'X0-layout', 'v2/', 0, '搵唔到 v2/02-APP-SPEC.md 或 v2/03-CATALOG.md——呢個 script 只驗 v2 規格包');
+    add('FAIL', 'X0-layout', 'v2/', 0, '搵唔到 v2/SCOPE.md 或 v2/CATALOG.md——呢個 script 只驗 v2 規格包');
     return findings;
   }
-  const spec = read(specPath);
+  const spec = read(scopePath);
   const catalog = read(catalogPath);
 
-  /* ---- 對照表：02-APP-SPEC §4 入面嘅 scope patterns（用真 §4 標題搵，避開模板範例入面嘅「## 4.」）---- */
-  const sec4 = (spec.split(/\n## 4\. scope 對照表/)[1] || '').split('\n## 5. ')[0] || '';
+  /* ---- SCOPE.md 入面嘅 scope patterns（2026-12-06 由 02-APP-SPEC §4 抽出）---- */
+  const sec4 = spec;
   const allowed = (sec4.match(/`[a-z][^`]*`/g) || [])
     .map((t) => t.slice(1, -1))
     .filter((t) => SCOPE_TOKEN.test(t));
@@ -81,7 +82,7 @@ export function lint(root) {
       else if (slug !== base) add('FAIL', 'A2-file-slug', rel, 0, `檔名 '${base}' ≠ slug '${slug}'`);
     }
     if (!id) add('FAIL', 'A2-missing-id', rel, 0, 'frontmatter 冇 id');
-    else if (!knownIds.has(id)) add('FAIL', 'A2-id-unknown', rel, 0, `id '${id}' 唔喺 03-CATALOG（或簡寫清單）`);
+    else if (!knownIds.has(id)) add('FAIL', 'A2-id-unknown', rel, 0, `id '${id}' 唔喺 CATALOG.md（或簡寫清單）`);
     else {
       const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       // 目錄行＝行首要見到個 id（避開 §0 統計表之類嘅散落提及）
@@ -101,7 +102,7 @@ export function lint(root) {
       if (!used.includes(t)) used.push(t);
     for (const s of used) {
       if (!SCOPE_TOKEN.test(s)) add('FAIL', 'A1-scope-format', rel, 0, `scope '${s}' 唔合 <領域>:<對象>:<動作> 格式`);
-      else if (!scopeOk(s)) add('FAIL', 'A1-scope-unregistered', rel, 0, `scope '${s}' 唔喺 02-APP-SPEC §4 對照表`);
+      else if (!scopeOk(s)) add('FAIL', 'A1-scope-unregistered', rel, 0, `scope '${s}' 唔喺 SCOPE.md 對照表`);
     }
 
     // ③ configs 支部代號
@@ -112,7 +113,7 @@ export function lint(root) {
     const secs = new Set([...txt.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1])));
     const missing = [];
     for (let i = 1; i <= 14; i++) if (!secs.has(i)) missing.push(i);
-    if (missing.length) add('FAIL', 'A4-sections', rel, 0, `缺第 ${missing.join('、')} 節（14 節唔准缺——02-APP-SPEC 模板）`);
+    if (missing.length) add('FAIL', 'A4-sections', rel, 0, `缺第 ${missing.join('、')} 節（14 節唔准缺——APPS.md 模板）`);
   }
 
   /* ---- ③ 跨檔：configs 範例／scope 中段 ---- */
@@ -152,7 +153,7 @@ export function lint(root) {
     { id: 'R6-legacy-audit-forever', re: /審計永久/ },
     { id: 'R7-legacy-branch-code', re: /`rover`|`venture`/ },
   ];
-  const EXEMPT = new Set(['v2/06-IDENTITY-CONTRACT.md', 'v2/01a-HISTORY.md']);
+  const EXEMPT = new Set([]);
   // 豁免：講緊「舊格式／舊寫法」本身嘅句子（只描述歷史，唔係用緊）
   const OK_LINE = /→|棄用|唔用|唔再用|唔准|勿|舊名|反例|（例|例：|冇 `|歷史|舊格式|舊寫法|已作廢|改為/;
   for (const file of v2Files) {

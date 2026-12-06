@@ -2,18 +2,18 @@
 
 > 用法：**複製下面 `---` 之間嘅全部內容** → 改名為 `v2/apps/<slug>.md` → 逐節填。
 > 規則：14 節全填；唔適用寫「不適用：原因」；**唔准刪節、唔准留空、唔准改節名**。
-> 規範來源：[`../02-APP-SPEC.md`](../02-APP-SPEC.md)（所有 App 遵守 §2.1 統一體驗／輕量／精簡文案）｜編號：[`../03-CATALOG.md`](../03-CATALOG.md)｜次序：[`../04-BUILD-ORDER.md`](../04-BUILD-ORDER.md)
+> 規範來源：[`../APPS.md`](../APPS.md)（所有 App 遵守 §2.1 統一體驗／輕量／精簡文案）｜編號：[`../CATALOG.md`](../CATALOG.md)｜次序：[`../WORLD.md`](../WORLD.md)
 
 ---
 
 ```markdown
 ---
-id: TOOL-002                  # 由 03-CATALOG 分配；唔准自創
+id: TOOL-002                  # 由 CATALOG 分配；唔准自創
 slug: knotmaster              # = /app/<slug>；細楷 ASCII、a-z0-9-
 name_zh: 繩結大師
 name_en: Knot Master
 layer: L3                     # L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7
-category: 技能工具            # 見 03-CATALOG §2
+category: 技能工具            # 見 CATALOG
 status: planned               # planned | building | pilot | live | retired
 version: v2.0.0               # App 自己版號（雙版號：檔名＋內文）
 repo: knotmaster              # 現有 repo 名／新 repo 名
@@ -25,7 +25,7 @@ auth_required: true           # 2.0 App 預設需 Scout World 登入；公開例
 identity_mode: central        # central (Scout World；所有 2.0 App 預設) | public_exception（需批准）
 backend_operator: platform   # platform | district | troop | third_party
 session_policy: central_single_device # central_single_device | none（預設所有 World 帳戶單一活躍 session）
-scopes: [tool:knot:read]      # 見 02-APP-SPEC §4；唔准自創
+scopes: [tool:knot:read]      # 見 SCOPE.md；唔准自創
 storage: local                # none | local | supabase | gas
 offline: true
 pwa: true
@@ -51,11 +51,11 @@ configs: []                   # 合併族用：例 [cubs, scout, vs, rs]
 | 1 |  |  |  |
 
 ## 4. 權限（scope → 睇得到／做得到）
-身份來源：所有 2.0 App 預設使用 `central`（PLAT-02／Scout World）；不設逐 App 登記或本地登入例外。除圖書館外，2.0 Apps 共用新的 World Supabase production project；`backend_operator` 表示資料域責任方而非獨立 DB。管理權使用中央 World owner identity＋server-side scope；不得在 App header、repo、README、前端 bundle、URL 或 API response 曝光超管帳號／密碼／PIN／key。敏感資料／leader 功能由後端**即時查** memberships／role／scope 逐次驗權（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則：票只證明 `sub`，唔靠 claims 判權限）。
+身份來源：所有 2.0 App 預設使用 `central`（PLAT-02／Scout World）；不設逐 App 登記或本地登入例外。除圖書館外，2.0 Apps 共用新的 World Supabase production project；`backend_operator` 表示資料域責任方而非獨立 DB。管理權使用中央 World owner identity＋server-side scope；不得在 App header、repo、README、前端 bundle、URL 或 API response 曝光超管帳號／密碼／PIN／key。敏感資料／leader 功能由後端**即時查** memberships／role／scope 逐次驗權（[WORLD](../WORLD.md) 鐵則：票只證明 `sub`，唔靠 claims 判權限）。
 | Scope | 邊個有 | 影響 |
 |---|---|---|
 |  |  |  |
-> scope 命名：`<領域>:<對象>:<動作>`；新 scope 要先入 `02-APP-SPEC` §4 同 `03-CATALOG` 登記。
+> scope 命名：`<領域>:<對象>:<動作>`；新 scope 要先入 `SCOPE.md` 同 `CATALOG.md` 登記。
 
 ## 5. 入口與路由
 - 入口：Scout World 大廳／`/app/<slug>`；有效 World 帳戶可開所有已上架 App，不逐 App 登記。
@@ -101,9 +101,9 @@ configs: []                   # 合併族用：例 [cubs, scout, vs, rs]
 - [ ] `central_single_device`：第二部機登入同一帳戶 → 第一部 ≤60 秒被踢；驗收 session 到期／登出
 - [ ] 若屬旅團空間：未啟用或 account 不在 roster 時拒絕；不要求第二次登入
 - [ ] 離線（飛行模式）→ 開得到
-- [ ] 加入主畫面 → 開 icon 仍驗 World session（MG7 唔准 standalone 放行；離線按 [06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §7 離線寬限＝唯讀）
+- [ ] 加入主畫面 → 開 icon 仍驗 World session
 - [ ] 中英切換（L1–L6）
-- [ ] 圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）
+- [ ] 圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）
 - [ ] `noindex` 生效
 
 ## 12. 版號與遷移（1.0 → 2.0）
@@ -123,7 +123,7 @@ configs: []                   # 合併族用：例 [cubs, scout, vs, rs]
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿 |
-| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂身份／通行／roster／名牌欄位 |
+| 2026-11-28 | 規劃 v1.1 | 按當時決策紀錄修訂身份／通行／roster／名牌欄位 |
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：範例編號 TOOL-012→TOOL-002、票改 `#t=`、claims→後端即時查、支部代號 `rs`、離線寬限 |
 ```
 

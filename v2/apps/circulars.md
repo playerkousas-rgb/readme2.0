@@ -53,18 +53,18 @@ configs: []
 | `notice:read` | 所有有效 World 帳戶 | 睇全部通告 |
 | `notice:write` | 獲授權領袖／admin | 發佈／編輯／下架通告 |
 
-> 權限由後端即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；家長（`parent`）可讀通告，但讀唔到旅團名單。
+> 權限由後端即時查（[WORLD](../WORLD.md) 鐵則）；家長（`parent`）可讀通告，但讀唔到旅團名單。
 
 ## 5. 入口與路由
 - 入口：遊戲大廳「圖書館」建物卡（面板式）／`/app/circulars`；分享／QR 一律用呢條深層連結。
 - 路由：`/`（列表）、`/notice/<id>`（全文）、`/subscribe`。
-- 通知 link：`/app/circulars/notice/<id>`（統一格式見 [02-APP-SPEC](../02-APP-SPEC.md) §5）。
+- 通知 link：`/app/circulars/notice/<id>`（統一格式見 [APPS](../APPS.md) §5）。
 - 票：`#t=` 60 秒 → verify → 自己 cookie（8h）。
 
 ## 6. 資料
 | 項 | 內容 |
 |---|---|
-| 存放 | **舊 Supabase account**（短期唔搬——[01-DECISIONS](../01-DECISIONS.md) §21） |
+| 存放 | **舊 Supabase account**（短期唔搬——[WORLD](../WORLD.md) §21） |
 | 表 | 舊 notice 表（沿用）＋`push_subscriptions(account_id text, endpoint, keys, created_at)` |
 | 容量 | 通告 < 1000 行／年 |
 | 保留 | 通告永久；退訂記錄 90 日 |
@@ -73,7 +73,7 @@ configs: []
 ## 7. 與其他系統接口
 | 對象 | 方向 | 內容 |
 |---|---|---|
-| `PLAT-02` World identity | 收 | 票驗身份；舊 DB 只存 `account_id` 文字欄（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §9） |
+| `PLAT-02` World identity | 收 | 票驗身份；舊 DB 只存 `account_id` 文字欄（[WORLD](../WORLD.md) §9） |
 | `PLAT-01` | 收 | 深層連結／場景卡（「圖書館」） |
 | Web Push 服務 | 發 | 通知帶 `/app/circulars/notice/<id>` |
 | `PLAT-03` ADMIN | 收 | 發佈權限管理、審計 |
@@ -101,7 +101,7 @@ configs: []
 - [ ] `account_id` 綁定訂閱；退訂即停
 - [ ] 第二部機登入 → 第一部 ≤60 秒被踢
 - [ ] 離線（飛行模式）→ 已讀通告睇得到
-- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
+- [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
 ## 12. 版號與遷移
 | 項 | 內容 |
@@ -120,4 +120,4 @@ configs: []
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-12-04 | 規劃 v1 | 初稿（補 L0 第四件 spec：要登入、`account_id` 訂閱、深層連結、SG10-a 只加不減） |
-| 2026-12-05 | 規劃 v1.1 | 全站同源（[01-DECISIONS §27](../01-DECISIONS.md)）：深層連結改 `/app/circulars/notice/<id>`；大廳面板式開啟；舊寫法已作廢 |
+| 2026-12-05 | 規劃 v1.1 | 全站同源（[WORLD](../WORLD.md)）：深層連結改 `/app/circulars/notice/<id>`；大廳面板式開啟；舊寫法已作廢 |

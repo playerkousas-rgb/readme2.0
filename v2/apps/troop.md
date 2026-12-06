@@ -43,7 +43,7 @@ configs: []
 | 1 | World 身份＋`space.active`＋roster 二層 | M | 非 roster／未啟用 → 入唔到旅空間 |
 | 2 | 旅務管理（按職務 scope） | M | 旅長／副旅長／管理員各司其職，全部 audit |
 | 3 | 點名（`attendance:<branch>:write`） | M | 一次集會點完；成員見到自己紀錄 |
-| 4 | 跨支部授權中心 | M | 雙方同意 grant；撤回即停（[03-CATALOG](../03-CATALOG.md) §6.2） |
+| 4 | 跨支部授權中心 | M | 雙方同意 grant；撤回即停（[CATALOG](../CATALOG.md) §6.2） |
 | 5 | 旅團公告（旅內） | O | 只限旅內 roster 見到 |
 | 6 | 匯出（授權範圍） | M | 快照＋時間戳；唔包未授權資料 |
 
@@ -54,17 +54,17 @@ configs: []
 | `troop:write` | 旅長／副旅長／獲授權管理員 | 寫旅務；全部 audit |
 | `attendance:<branch>:write` | 該支部領袖 | 點名（限所屬支部） |
 
-> 後端／RLS 即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；`backend_operator: troop` 係資料域維護責任，唔係本地登入。
+> 後端／RLS 即時查（[WORLD](../WORLD.md) 鐵則）；`backend_operator: troop` 係資料域維護責任，唔係本地登入。
 
 ## 5. 入口與路由
-- 入口：大廳「公會」建物卡 `/app/troop`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
+- 入口：大廳「公會」建物卡 `/app/troop`（場景歸屬見 [WORLD](../WORLD.md) §3）。
 - 路由：`/`（旅務主頁）、`/attendance`（點名）、`/grants`（跨支部授權）、`/export`。
 - 票：`#t=` 60 秒 → verify → session（8h）。
 
 ## 6. 資料
 | 項 | 內容 |
 |---|---|
-| 存放 | 共用 World **production** project 嘅旅資料域（[07-DATA-CONTRACT](../07-DATA-CONTRACT.md) §2） |
+| 存放 | 共用 World **production** project 嘅旅資料域（[WORLD](../WORLD.md) §2） |
 | 表 | 旅務表＋點名表＋`branch_data_grants`（**舊表結構未盤點**；開工前 schema 對照） |
 | 容量 | 未核實（先按 < 5 萬行設計） |
 | 保留 | 點名紀錄長期（活動紀錄價值）；軟刪；audit 保留期待定 |
@@ -100,7 +100,7 @@ configs: []
 - [ ] 跨支部無 grant → 403＋audit；撤回 grant 後即 403
 - [ ] 旅長職務唔可以越到別旅
 - [ ] 用 member 帳戶直打 REST 讀點名表別人紀錄 → 失敗（RLS）
-- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
+- [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
 ## 12. 版號與遷移
 | 項 | 內容 |

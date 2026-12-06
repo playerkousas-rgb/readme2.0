@@ -94,7 +94,7 @@ i18n: [zh-Hant, en]
 | 系統 | 接口 |
 |---|---|
 | 遊戲信箱（`PLAT-01`）| 有人回覆 → 寫一封信箱訊息（`kind='system'`），撳入去跳 `/app/feedback/t/<code>` |
-| 錯誤邊界（[09-MONOREPO-LAYOUT](../09-MONOREPO-LAYOUT.md) §5）| `catch` 到 → 提供「回報呢個問題」，自動填 `route`／`err` |
+| 錯誤邊界（[WORLD](../WORLD.md) §5）| `catch` 到 → 提供「回報呢個問題」，自動填 `route`／`err` |
 | ADMIN（`PLAT-03`）| 批量處理介面重用；`feedback:manage` 由 ADMIN scope 借 |
 | 1.0 `scout-admin` | **資料遷移**：舊回報表分批匯入 `feedback_items`，`type` 對照，`status` 對照 |
 
@@ -114,9 +114,8 @@ i18n: [zh-Hant, en]
 | 查狀態失敗 | fail-soft：顯示快取＋「重試」 |
 | 未登入撳提交（`entry-gate`）| 去 `/login?next=/app/feedback` |
 
-## 10. 體積預算（§1a 四條防爆線）
-
-- 首屏 ≤200KB gzip／總 ≤1MB（[02-APP-SPEC](../02-APP-SPEC.md) §10）
+## 10. 體積預算
+- 首屏 ≤200KB gzip／總 ≤1MB
 - **零第三方依賴**：表單用原生 `<form>`；截圖壓縮用 `canvas.toBlob`
 - 截圖壓縮後 ≤2MB，上載前用 `createImageBitmap` + `toBlob('image/webp', 0.8)`
 
@@ -132,7 +131,7 @@ i18n: [zh-Hant, en]
 - [ ] 截圖 >2MB → 壓縮或拒絕，有清楚提示
 - [ ] 390px 表單唔爆版、鍵盤彈出唔遮輸入框
 - [ ] `node scripts/spec_lint_v1.0.mjs` 同 `link_lint` 全綠
-- [ ] 圖標（[10-STANDARDS](../10-STANDARDS.md#1-g-圖標全站一套)）／版號（§2）／版權（§3）／雙語（§4）／瘦身（§5）各條剔
+- [ ] 圖標（[WORLD](../WORLD.md)）／版號（§2）／版權（§3）／雙語（§4）／瘦身（§5）各條剔
 
 ## 12. 版號與遷移（1.0 → 2.0）
 

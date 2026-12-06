@@ -12,8 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fails = (r) => r.filter((f) => f.level === 'FAIL');
 const has = (r, id) => r.some((f) => f.id === id);
 
-const SPEC_MD = `# 02-APP-SPEC 模板
-## 4. scope 對照表（2.0 起手，唔准自創）
+const SPEC_MD = `# SCOPE — 權限對照表
+## scope 對照表
 | 領域 | Scope | 意思 |
 |---|---|---|
 | 平台 | \`apps:read\` | 睇目錄 |
@@ -22,7 +22,7 @@ const SPEC_MD = `# 02-APP-SPEC 模板
 ## 5. Agent 開工前自檢
 - [ ] ok
 `;
-const CATALOG_MD = `# 03-CATALOG
+const CATALOG_MD = `# CATALOG — 編號與合併
 ## 2. 段位
 | 001–009 | 童軍技能 | 繩結 | 001 航空圖鑑、002 繩結 |
 ## 4. L3
@@ -44,8 +44,8 @@ function withRepo(apps, specMd = SPEC_MD, fn) {
   const dir = mkdtempSync(path.join(tmpdir(), 'spec-lint-'));
   try {
     mkdirSync(path.join(dir, 'v2', 'apps'), { recursive: true });
-    writeFileSync(path.join(dir, 'v2', '02-APP-SPEC.md'), specMd);
-    writeFileSync(path.join(dir, 'v2', '03-CATALOG.md'), CATALOG_MD);
+    writeFileSync(path.join(dir, 'v2', 'SCOPE.md'), specMd);
+    writeFileSync(path.join(dir, 'v2', 'CATALOG.md'), CATALOG_MD);
     for (const [name, content] of Object.entries(apps))
       writeFileSync(path.join(dir, 'v2', 'apps', name), content);
     fn(lint(dir), dir);

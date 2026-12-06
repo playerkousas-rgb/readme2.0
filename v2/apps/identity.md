@@ -44,8 +44,8 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 | 2 | 申請、待審、批准／拒絕 | M | 成員填 SCOUT ID＋姓名；成人填 Email＋姓名＋自設密碼；兩者皆 `pending`，核實批准前不能登入 |
 | 3 | World 帳戶 1 個活躍 session | M | SCOUT ID 與成人 Email 帳戶一視同仁；所有 App 沿用 World identity，不另設本地登入例外；子 App 每 60 秒打 `/api/session/status` 感知被踢（B5） |
 | 4 | 60 秒票 | M | `/api/ticket` 簽 `sub`／`exp`／`jti`／`device_id`（units／scopes 只供顯示參考，唔係權限） |
-| 5 | 換票 `/api/verify` | M | 一次性（`jti` 用過即廢）、驗簽名、驗 `device_id`；票用 `#t=` fragment 傳遞、驗完 `replaceState` 清走（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §4） |
-| 6 | 服務端判角色 | M | 票只證明 `sub`；權限由後端／RLS **即時查**，唔靠 claims（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則） |
+| 5 | 換票 `/api/verify` | M | 一次性（`jti` 用過即廢）、驗簽名、驗 `device_id`；票用 `#t=` fragment 傳遞、驗完 `replaceState` 清走（[WORLD](../WORLD.md) §4） |
+| 6 | 服務端判角色 | M | 票只證明 `sub`；權限由後端／RLS **即時查**，唔靠 claims（[WORLD](../WORLD.md) 鐵則） |
 | 7 | 改密碼／登出全部裝置 | M | 改密碼 → 全部 session 撤銷（`revoked_reason='password'`） |
 | 8 | 鎖定政策 | M | 帳戶＋IP **逐步延遲**（cap 60s）＋同 IP 限速；唔做完全鎖死（B2；`gate_settings` 可調） |
 | 9 | 成人 Email＋姓名＋密碼申請（待管理員批准） | M | `pending` 申請不可登入；核實批准後轉 `active`；不使用 OTP／Magic Link／Google |
@@ -125,7 +125,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 | `PLAT-01` | 被呼叫 | `/login`、`/api/ticket` |
 | `PLAT-03` ADMIN | 被呼叫 | `approve_request()`／`reject_request()`、管理 SCOUT ID 預登記、分配 email/role/unit、`owner_reset_password()`、`owner_kick()`、`owner_block()`、`owner_delete()`；每項寫入 audit |
 | Central identity Apps | 發 | `#t=` 票（fragment） |
-| `PLAT-04` 通告 | 發 | Push 訂閱綁 `account_id`（文字欄對應——[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §9） |
+| `PLAT-04` 通告 | 發 | Push 訂閱綁 `account_id`（文字欄對應——[WORLD](../WORLD.md) §9） |
 
 ## 8. 離線與 PWA
 - 不適用：身份核心**唔可以離線**（離線驗票＝假閘）。
@@ -166,7 +166,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 ## 12. 版號與遷移
 | 項 | 內容 |
 |---|---|
-| 舊系統 | 現時 91 個 App 各自閘／部分無閘（[10-STANDARDS](../10-STANDARDS.md)：21 有閘、43 未接） |
+| 舊系統 | 現時 91 個 App 各自閘／部分無閘（[WORLD](../WORLD.md)：21 有閘、43 未接） |
 | 舊資料 | 現有帳戶是否連結 SCOUT ID／成人 Email、是否搬 memberships，需先盤點與去重；不得預設所有舊帳戶都作廢或自動合併 |
 | 切換 | 2.0 上線時舊系統仍在線；以批准申請／經核對的 SCOUT ID、Email 與 unit roster 分批遷移，提供回滾與人工對帳 |
 | 回滾 | 新增表可 drop；`members` 改動只加欄（`role` 值域擴張係向後兼容） |
@@ -183,5 +183,5 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「高敏感度＋後端判角色」點寫） |
-| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂：SCOUT ID／Email 申請審批、全 App 通行、旅團 space＋roster、名牌／個人資料 |
-| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：#6 改「後端即時查」、scope 用對照表名、`guest`→`temp_guest`／`anonymous`、加 `guardian_links`、票改 `#t=`、逐步延遲、啟用碼、`account_id`、審計保留期待定；詳見 [06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) |
+| 2026-11-28 | 規劃 v1.1 | 按當時決策紀錄修訂：SCOUT ID／Email 申請審批、全 App 通行、旅團 space＋roster、名牌／個人資料 |
+| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：#6 改「後端即時查」、scope 用對照表名、`guest`→`temp_guest`／`anonymous`、加 `guardian_links`、票改 `#t=`、逐步延遲、啟用碼、`account_id`、審計保留期待定；詳見 [WORLD](../WORLD.md) |

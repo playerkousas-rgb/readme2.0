@@ -1,102 +1,66 @@
 # readme2.0 — Scout World 2.0 真理倉
 
-> **呢個 repo 係 2.0 嘅唯一真相**：規則、契約、App 規劃書、檢查工具。
-> 1.0 真理倉（`playerkousas-rgb/readme`）**凍結保留**，唔再更新；根 `README.md`（1.0）留喺舊倉。
+> **呢個 repo 係 2.0 嘅唯一真相。**
+> 規格就係起點。唔需要讀 1.0，唔需要讀對話紀錄。
 
 ---
 
-## 0. Agent 開工 → 由呢度開始
+## 入口
 
-**👉 [`v2/START-HERE.md`](v2/START-HERE.md)** — 新 Agent 嘅唯一起點。讀完就開得工。
-
----
-
-## 1. 我而家要做乜 → 睇邊份
-
-| 我想… | 睇 |
-|---|---|
-| **開工建構遊戲底座（M1）** | [`v2/04-BUILD-ORDER.md`](v2/04-BUILD-ORDER.md) §3 → [`v2/09-MONOREPO-LAYOUT.md`](v2/09-MONOREPO-LAYOUT.md)（先起 monorepo＋路由）→ [`v2/06-WORLD-UI.md`](v2/06-WORLD-UI.md) |
-| 寫一個 App 嘅規劃書 | [`v2/02-APP-SPEC.md`](v2/02-APP-SPEC.md)（模板＋14 節）→ 抄 [`v2/apps/_template.md`](v2/apps/_template.md) |
-| 查一個 App 叫乜編號 | [`v2/03-CATALOG.md`](v2/03-CATALOG.md) |
-| 知身份／票／session 規則 | [`v2/06-IDENTITY-CONTRACT.md`](v2/06-IDENTITY-CONTRACT.md) |
-| 知資料庫／RLS／雙 project | [`v2/07-DATA-CONTRACT.md`](v2/07-DATA-CONTRACT.md) |
-| 知接駁其他系統點做 | [`v2/08-INTEGRATION-UX.md`](v2/08-INTEGRATION-UX.md) |
-| 睇所有決策 | [`v2/01-DECISIONS.md`](v2/01-DECISIONS.md)（歷史喺 [`01a-HISTORY`](v2/01a-HISTORY.md)） |
-| 查圖標／版號／版權／雙語規則 | [`v2/README.md`](v2/README.md) |
-| 查 91 個舊 repo 點分類 | [`v2/refs/repo-inventory.csv`](v2/refs/repo-inventory.csv) |
-
-**入口總覽**：[`v2/README.md`](v2/README.md)（讀嘅次序、現況睇板、三條鐵律、唔准做）。
+**👉 [`v2/WORLD.md`](v2/WORLD.md)** — 呢一份就係真理。
 
 ---
 
-## 1a. 2.0 係咩（三句話）
+## 倉結構
 
-1. 將 GitHub 內**所有應用統管進 1 個遊戲介面**。
-2. 用戶有**遊戲感**（大廳、場景、建物卡、名牌、信箱）。
-3. **檔案歸一、方便管理**（一個 repo、一個 project、一個 origin）。
+```
+v2/
+├── WORLD.md            真理（世界／架構／身份／資料／標準／公式／禁區／施工）
+├── CATALOG.md          編號、91 repo 對照、新 App 流程
+├── SCOPE.md            scope 對照表
+├── APPS.md             App 規劃書 14 節模板
+├── apps/<slug>.md      逐個 App 規劃書（8 份＋模板）
+└── refs/               世界介面參考圖、repo 對照 CSV
 
-**1.0 死因**：應用本身可用，但修修補補之後風格唔統一，亦整合唔到一個 App 內，**要用戶跳來跳去**。
-**2.0 解法**：一個 `*.vercel.app` 網域、路徑 `/app/<slug>` 分 App、一條 session cookie、一個 PWA——由大廳撳入任何 App，**host 唔變**。
+scripts/                檢查工具
+├── spec_lint_v1.0.mjs  scope／編號／支部／14 節／舊字眼
+└── link_lint_v1.0.mjs  內部連結
+```
 
-> 1.0 保留獨立可用（唔覆蓋、唔改 code）；2.0 完全重新做。詳見 [`v2/01-DECISIONS.md`](v2/01-DECISIONS.md) §27。
+**五份規格。冇其他。**
 
 ---
 
-## 2. 三條鐵律（貼喺最前，因為最易違反）
+## 十條公式
 
-1. **一個 App 一層、一份 spec、一個編號。**
-2. 每份 spec 明確寫 `identity_mode`：World 登入一次（一條 `world_session` cookie 全站通行）；旅團空間再驗空間啟用狀態及 roster；各 App 共用 World Supabase，按資料域及 RLS 驗 role／scope。
-3. **前端閘門唔等於安全邊界**；個人資料／權限／額度一定要所屬後端驗。
+| # | 公式 |
+|:--:|---|
+| 1 | 冇憑證＝拒絕。 |
+| 2 | 角色只由後端查表。 |
+| 3 | token 只由後端簽發。 |
+| 4 | 一份 schema 出全部。 |
+| 5 | 冇登記＝唔存在。回 404。 |
+| 6 | 權限喺 RLS。唔喺一段 JS。 |
+| 7 | 全站嘅嘢做一次。 |
+| 8 | 資料喺邊，決定位置。 |
+| 9 | 大廳 ≤250KB；App ≤200KB。 |
+| 10 | 手機 390px 完成全部。 |
 
 ---
 
-## 3. 提交前必跑
+## 每次改完都要跑
 
 ```bash
-node scripts/spec_lint_v1.0.mjs .   # scope／id-slug／支部代號／14 節／舊字眼回歸
-node scripts/link_lint_v1.0.mjs .   # v2/ 內部連結冇死
-node --test "scripts/*.test.mjs"   # 兩者嘅守護測試（15 條）
+node scripts/spec_lint_v1.0.mjs .
+node scripts/link_lint_v1.0.mjs .
+node --test "scripts/*.test.mjs"
 ```
 
-任何 FAIL 未清唔准提交。呢兩支 script 零第三方依賴，唔需要 `npm install`。
+**任何 FAIL 未清，唔准提交。**
 
 ---
 
-## 4. 倉結構
+## 1.0
 
-```
-v2/                     2.0 規格包（唯一真相）
-├── START-HERE.md       ★ 新 Agent 唯一起點（先讀呢份）
-├── README.md           規格包索引：讀嘅次序、現況、鐵律
-├── 00-OVERVIEW.md      八層、L0 四件、一次上架
-├── 01-DECISIONS.md     決策紀錄（現行）
-├── 01a-HISTORY.md      歷史決策（勿當規格）
-├── 02-APP-SPEC.md      App 規劃書格式（14 節）＋ scope 對照表
-├── 03-CATALOG.md       編號目錄、合併表、apps 表欄位
-├── 04-BUILD-ORDER.md   M0–M8 施工順序
-├── 05-ROLE-AUDIT.md    作者側多角色預審
-├── 06-IDENTITY-CONTRACT.md   身份／票／session／roster／scope／名牌
-├── 06-WORLD-UI.md      2D 像素遊戲大廳、場景註冊契約
-├── 07-DATA-CONTRACT.md 雙 project、資料域、RLS、備份
-├── 08-INTEGRATION-UX.md 接入模式、用戶旅程
-├── 09-MONOREPO-LAYOUT.md 一個 repo／一個 project／一個 origin（M1 必讀）
-├── 10-STANDARDS.md     G／V／W／L／S 全站標準（唯一標準來源）
-├── apps/               每個 App 一份規劃書（現有 7 份＋模板）
-└── refs/               世界介面參考圖 ＋ repo 對照 CSV
-
-scripts/                 檢查工具（唔屬規格）
-├── spec_lint_v1.0.mjs / .test.mjs   v2 規格一致性
-└── link_lint_v1.0.mjs / .test.mjs   內部連結
-```
-
----
-
-## 5. 唔准做（違反即打回）
-
-- ❌ 改 1.0 根 `README.md`（等 2.0 上線一次過改）
-- ❌ 未經批准就即時啟用的自由註冊、Email OTP／Magic Link／Google 登入、逐 App Store 登記、買網域、通告公開、GEMINI 做入口、68 合 monolith、逐個 App 推 2.0、為改名而改 repo 名；Scout ID 與成人 Email 申請須按 [`01-DECISIONS`](v2/01-DECISIONS.md) 審批後啟用。
-- ❌ 未寫 `v2/apps/<slug>.md` 就寫 code
-- ❌ 冇 schema 對照就合併舊 repo
-- ❌ 自創 App 編號或 scope
-- ❌ 一個 App 一個 Vercel project／子網域（A5 已推翻）；❌ 開新窗去另一個網域
-- ❌ 開新 `docs/` 資料夾（標準一律寫入 `v2/10-STANDARDS.md`）
+1.0 真理倉（`playerkousas-rgb/readme`）**凍結保留**，唔再更新、唔再維護。
+**2.0 唔需要佢。** 有效規則已經全部喺 `v2/`。

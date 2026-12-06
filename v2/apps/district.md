@@ -45,7 +45,7 @@ configs: []
 | 3 | 區徽章子模組（`CEN-01a`，原 `dbs3.0`） | M | 一個 App 內一個模組，唔另立門戶 |
 | 4 | 區方管理自己資料域（授權管理） | M | 只限區資料域；唔可以動 World 核心／別域 |
 | 5 | 公開資訊頁（如有） | O | 只限明確核准公開內容 |
-| 6 | 跨單位資料共享 | M（受控） | 雙方同意 grant 先可讀（[03-CATALOG](../03-CATALOG.md) §6.2） |
+| 6 | 跨單位資料共享 | M（受控） | 雙方同意 grant 先可讀（[CATALOG](../CATALOG.md) §6.2） |
 
 ## 4. 權限（scope → 睇得到／做得到）
 | Scope | 邊個有 | 影響 |
@@ -53,17 +53,17 @@ configs: []
 | `district:read` | 區職員＋獲授權領袖 | 讀區資料域授權範圍 |
 | `district:write` | 區職員（明確授予） | 寫區資料域；全部入 audit |
 
-> 後端／RLS 即時查（[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) 鐵則）；`backend_operator: district` 只係資料域維護責任，唔係獨立 DB／本地登入。
+> 後端／RLS 即時查（[WORLD](../WORLD.md) 鐵則）；`backend_operator: district` 只係資料域維護責任，唔係獨立 DB／本地登入。
 
 ## 5. 入口與路由
-- 入口：大廳「公會」相關建物／`/app/district`（場景歸屬見 [06-WORLD-UI](../06-WORLD-UI.md) §3）。
+- 入口：大廳「公會」相關建物／`/app/district`（場景歸屬見 [WORLD](../WORLD.md) §3）。
 - 路由：`/`（區務主頁）、`/badges`（區徽章模組）、`/admin`（授權管理）。
 - 票：`#t=` 60 秒 → verify → session（8h）。
 
 ## 6. 資料
 | 項 | 內容 |
 |---|---|
-| 存放 | 共用 World **production** project 嘅區資料域（[07-DATA-CONTRACT](../07-DATA-CONTRACT.md) §2） |
+| 存放 | 共用 World **production** project 嘅區資料域（[WORLD](../WORLD.md) §2） |
 | 表 | 區業務表＋區徽章表（**舊表結構未盤點**；開工前做 schema 對照） |
 | 容量 | 未核實（先按 < 5 萬行設計） |
 | 保留 | 跟區方政策；audit 保留期待定 |
@@ -97,7 +97,7 @@ configs: []
 - [ ] 用 member 帳戶直打 REST 讀區資料表 → 失敗（RLS）
 - [ ] 區徽章模組同主系統同一 App、同一登入
 - [ ] 跨單位無 grant → 403；有 grant → 只讀到 grant 範圍
-- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
+- [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
 ## 12. 版號與遷移
 | 項 | 內容 |
