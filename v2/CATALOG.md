@@ -145,19 +145,19 @@
 | `status` | `planned`／`building`／`pilot`／`live`／`paused`／`retired` | 狀態 |
 | `identity_mode` | `central`／`public_exception` | 身份來源 |
 | `backend_operator` | `platform`／`district`／`troop` | 資料域責任方 |
-| `backend_capability` | `[guildhall,badge,book,portal]` | **後端開咗邊幾樣**。冇嗰樣 → 唔顯示（唔係鎖住）|
+| `backend_capability` | `[guildhall,badge,book,portal]` | **後端開咗邊幾樣**。冇嗰樣 → **屋入面空**，卡照在（§1.1e）|
 | `depends_on` | `troop:<troop_id>` | 依賴邊個旅團後端（第二類才填）|
 | `session_policy` | `central_single_device`／`none` | 單一活躍 session |
 
 **後端冇 → 唔開卡**：
 
-| `backend_capability` | 大廳 |
+| `backend_capability` | 冒險工會入面 |
 |---|---|
-| 有 `guildhall` | 顯示冒險工會（未登記 = 鎖住）|
-| 冇 `guildhall` | **成座唔顯示** |
-| 有 `book` | 開 `book` 卡位 |
-| 冇 `book` | **唔開**，唔顯示灰卡 |
-| 空 | 呢個旅團只有前端功能 |
+| 有 `guildhall` | 見到你嘅旅團 |
+| 冇 `guildhall` | 「開設工會」（領袖）／「未開」|
+| 空 | 全空，寫原因 |
+
+**卡唔會因為 capability 而消失。** 8 座建物永遠 8 張卡。
 
 **一張後端，多個視圖。** 同一個旅團可能用全功能（badge＋book＋portal），隔籬只用 book。兩種都合法。
 

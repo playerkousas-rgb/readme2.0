@@ -146,6 +146,16 @@ export function lint(root) {
     if (missing.length) add('FAIL', 'A4-sections', rel, 0, `缺第 ${missing.join('、')} 節（14 節唔准缺——APPS.md 模板）`);
   }
 
+  /* ---- ②e apps 唔准講「大廳卡」 ---- */
+  for (const file of appFiles) {
+    const rel = path.relative(root, file).replace(/\\/g, '/');
+    if (rel.includes('_template')) continue;
+    const txt = read(file);
+    // 只捉「本 App 有自己張卡」嘅講法，唔捉「入口係某座建物卡」
+    if (/本\s*App[^\n]{0,10}(自己|獨立)[^\n]{0,6}卡|App\s*卡位|^\s*\|\s*show_card/m.test(txt))
+      add('FAIL', 'A7-app-card', rel, 0, 'App 冇自己張卡——卡係建物（WORLD §1.1a）。App spec 唔准講「大廳卡」');
+  }
+
   /* ---- ③ 跨檔：configs 範例／scope 中段 ---- */
   const v2Files = [];
   const grab = (dir) => {
@@ -213,7 +223,7 @@ if (isMain) {
     console.log(JSON.stringify({ version: VERSION, root, fails: fails.length, warns: warns.length, findings }, null, 2));
   } else {
     for (const f of findings) console.log(`${f.level} ${f.id} ${f.file}:${f.line} ${f.detail}`);
-    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／建物／後端能力／支部代號／14 節／回歸）`);
+    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／建物／後端能力／無卡／支部代號／14 節／回歸）`);
   }
   process.exit(fails.length ? 1 : 0);
 }

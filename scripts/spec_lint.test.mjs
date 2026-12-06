@@ -160,3 +160,17 @@ test('⑩ backend_capability：合法值 → PASS', () => {
     assert.equal(r.filter((f) => f.id === 'A6-capability').length, 0, JSON.stringify(r, null, 2));
   });
 });
+
+test('⑪ App 唔准講「自己張卡」→ FAIL', () => {
+  const md = appMd({}) + '\n本 App 有自己張卡。\n';
+  withRepo({ 'knotmaster.md': md }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A7-app-card'), JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑪ 講「入口係建物卡」→ PASS', () => {
+  const md = appMd({}) + '\n- 入口：遊戲大廳「圖書館」建物卡。\n';
+  withRepo({ 'knotmaster.md': md }, SPEC_MD, (r) => {
+    assert.equal(r.filter((f) => f.id === 'A7-app-card').length, 0, JSON.stringify(r, null, 2));
+  });
+});
