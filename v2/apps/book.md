@@ -23,11 +23,13 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: both
 data_sensitivity: high
-configs: [cubs, scout, vs, rs]
+configs: [cubs, scout, vs, rs]   # 四本並存；每個人同時只有一本（WORLD §1.1）
 ---
 
 ## 1. 一句目的
 我嘅角色面板：進度、里程碑、差幾多。**向內睇自己，唔係對外展示。**
+
+**一本書 ＝ 一個支部。** 每個人同時只有一本（同遊戲職業一樣，唔可能同時係童軍又係幼童軍）。轉支部＝舊書封存唯讀、新書由零開始。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
