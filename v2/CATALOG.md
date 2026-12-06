@@ -83,7 +83,7 @@
 |:--:|---|---|
 | `TRP-01` | 旅系統（含點名）| — |
 | `TRP-02` | 支部 portal | `gh`／`cubs`／`scout`／`vs`／`rs` |
-| `TRP-04` | 紀錄冊 BOOK | `cubs`／`scout`／`vs`／`rs` |
+| `TRP-04` | 角色面板 BOOK | `cubs`／`scout`／`vs`／`rs` |
 | `TRP-05` | BADGE／進度追蹤 | `cubs`／`scout`／`vs`／`rs` |
 
 **冇 `TRP-03`。** BADGE 就係進度追蹤，唔另設。

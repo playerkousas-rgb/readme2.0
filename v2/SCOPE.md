@@ -17,7 +17,7 @@
 | 投稿 | `content:submit` / `content:moderate` | 提交作品／網站／教材；授權管理者審核 |
 | 互動 | `engagement:write` / `engagement:read` | 自己按讚／收藏；授權管理者查看互動與身份 |
 | 後台 | app-specific admin scope | 管理指定 App；不得由隱藏入口或通用登入自動授權 |
-| BOOK | `book:<branch>:read`／`book:<branch>:write` | 睇／寫自己支部紀錄冊 |
+| BOOK | `book:<branch>:read`／`book:<branch>:write` | 睇／寫自己支部嘅角色面板紀錄 |
 | BADGE／進度 | `badge:<branch>:read`／`badge:<branch>:write` | 睇／寫 BADGE 及進度（同一功能，不另設 progress scope） |
 | 集會 | `meeting:<branch>:read`／`meeting:<branch>:write` | 睇／寫集會 |
 | 點名 | `attendance:<branch>:write` | 點名 |
