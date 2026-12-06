@@ -132,8 +132,9 @@
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語 |
 | `layer`／`category` | L3／技能工具 | 責任層 |
-| `building` | `library` | **邊座**：`tavern`／`guildhall`／`missionhall`／`trialtower`／`myroom`／`store`／`library` |
+| `building` | `library` | **邊座**：`gate`／`street`／`tavern`／`guildhall`／`missionhall`／`trialtower`／`myroom`／`store`／`library`（`gate`／`street` **唔出卡**）|
 | `furniture` | `bulletin` | **邊個位**：`bulletin`／`counter`／`shelf`／`table` |
+| `show_card` | `true` | 大廳有冇立面卡。`building` 係 `gate`／`street` → 一定 `false` |
 | `icon` | `/icons/icon-192.png` | 目錄卡 |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
 | `access_mode` | `entry-gate`／`open`／`closed` | 大廳有冇卡 |
@@ -177,7 +178,9 @@
 - ❌ 號碼重用
 - ❌ 未寫 spec 就寫 code
 - ❌ 未做 schema 對照就合併資料表
-- ❌ 加第九座建物
+- ❌ 加第十個位建物
+- ❌ `gate`／`street` 設 `show_card: true`
+- ❌ 同一 MAJOR 內改骨架
 - ❌ 一個 App 屬兩座建物
 - ❌ 答唔到三條就上架
 

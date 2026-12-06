@@ -5,6 +5,7 @@ name_zh: APP STORE 殼
 name_en: App Store Shell
 layer: L0
 building: store
+show_card: true
 furniture: shelf
 category: 平台
 status: planned

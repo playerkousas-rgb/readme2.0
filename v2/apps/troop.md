@@ -5,6 +5,7 @@ name_zh: 旅系統（含點名）
 name_en: Troop System
 layer: L2
 building: guildhall
+show_card: true
 furniture: counter
 category: 旅團生態
 status: planned

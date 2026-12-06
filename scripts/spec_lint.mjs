@@ -117,14 +117,19 @@ export function lint(root) {
 
     // ②b 建物／傢俱
     if (!base.startsWith('_')) {
-      const BUILDINGS = ['tavern', 'guildhall', 'missionhall', 'trialtower', 'myroom', 'store', 'library'];
+      const BUILDINGS = ['gate', 'street', 'tavern', 'guildhall', 'missionhall', 'trialtower', 'myroom', 'store', 'library'];
       const FURNITURE = ['bulletin', 'counter', 'shelf', 'table'];
       const b = field(txt, 'building');
       const fu = field(txt, 'furniture');
-      if (!b) add('FAIL', 'A5-missing-building', rel, 0, 'frontmatter 冇 building（WORLD §1.1 七座之一）');
-      else if (!BUILDINGS.includes(b)) add('FAIL', 'A5-building', rel, 0, `building '${b}' 唔係七座之一（tavern|guildhall|missionhall|trialtower|myroom|store|library）`);
+      if (!b) add('FAIL', 'A5-missing-building', rel, 0, 'frontmatter 冇 building（WORLD §1.1 九個位之一）');
+      else if (!BUILDINGS.includes(b)) add('FAIL', 'A5-building', rel, 0, `building '${b}' 唔喺九個位（gate|street|tavern|guildhall|missionhall|trialtower|myroom|store|library）`);
       if (!fu) add('FAIL', 'A5-missing-furniture', rel, 0, 'frontmatter 冇 furniture（WORLD §1.2 四位之一）');
       else if (!FURNITURE.includes(fu)) add('FAIL', 'A5-furniture', rel, 0, `furniture '${fu}' 唔係四位之一（bulletin|counter|shelf|table）`);
+      const sc = field(txt, 'show_card');
+      if (sc === null || sc === '') add('FAIL', 'A5-missing-show-card', rel, 0, 'frontmatter 冇 show_card（true|false）');
+      else if (!['true', 'false'].includes(sc)) add('FAIL', 'A5-show-card', rel, 0, `show_card '${sc}' 只可以 true|false`);
+      else if ((b === 'gate' || b === 'street') && sc !== 'false') add('FAIL', 'A5-card-off-grid', rel, 0, `building '${b}' 唔出卡 → show_card 一定要 false`);
+      else if (b && !['gate', 'street'].includes(b) && sc === 'false') add('WARN', 'A5-card-hidden', rel, 0, `building '${b}' 出卡但 show_card: false——大廳會少一座`);
     }
 
     // ③ configs 支部代號
