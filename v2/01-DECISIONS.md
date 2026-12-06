@@ -465,6 +465,141 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 
 ---
 
+## 27a. 旅團系統唔搬入 SCOUTGAME：保留自己網域＋iframe 嵌入（2026-12-06 拍板，**修訂 §27 一部分**）
+
+**用戶原話意思**：
+> 「那些不算離開，我們之前有討論過，只是他需要加多一重連接才能讀到。這才能讓旅團放心，因為遊戲的帳密全在我手，如不多加一重帳密，他們會覺得 GM 能偷他們資料。」
+
+### 27a.1 決定
+
+| 項目 | 定案 |
+|---|---|
+| SCOUTGAME（2.0） | 一個 monorepo、一個 origin（§27 照舊） |
+| **旅團類系統**（BADGE×4、支部 portal×5、區系統） | **繼續用自己嘅 Vercel project／網域**，唔搬入 monorepo |
+| 用戶體驗 | 大廳撳卡 → **同一個頁面內 iframe 嵌入**（唔開新窗、唔跳網域見到 URL 變）|
+| 登入 | **兩重**：① SCOUTGAME 帳密（你手）② 旅團自己帳密（旅團 Sheet 驗）|
+| 第二次登入保存 | ✅ 喺旅團自己網域嘅 `localStorage`，下次免打 |
+
+### 27a.2 理由：信任，唔只係技術
+
+用戶身邊嘅旅團領袖擔心「GM 能偷他們資料」。遊戲帳密全部喺 SHEEP 手上，如果 SCOUTGAME 可以自動代簽入旅團，**旅團喺觀感上已經失去控制權**，即使技術上有審計。
+
+**「加一重帳密」嘅作用**：
+
+| 效果 | 說明 |
+|---|---|
+| 旅團見到「有一道只有佢哋識開嘅門」 | 心理上嘅控制權 |
+| 日常 GM 都要打旅團密碼 | 同其他領袖一樣，冇特權 |
+| `SUPER_KEY` 緊急通道仍然存在 | 但性質係 break-glass，唔係日常 |
+
+### 27a.3 技術隔離（實測依據）
+
+**關鍵：跨網域 iframe ＝ `localStorage` 完全隔離。**
+
+```
+SCOUTGAME（scoutgame.vercel.app）
+├── localStorage：world_session（遊戲登入）
+│
+└── iframe → cubsbadge.vercel.app
+              └── localStorage：cubbadge_session_v2（旅團 token）
+
+SCOUTGAME 嘅 JS 無法讀取 iframe 內另一個 origin 嘅 storage（同源政策）。
+```
+
+**如果全部同源（原 §27）會出事**：兩套 token 喺同一個 `localStorage`，SCOUTGAME 一行 `localStorage.getItem('cubbadge_session_v2')` 就拿到旅團 token → 正正就係旅團擔心嘅事。
+
+**已核實現況**：
+- `cubsbadge` 嘅登入 token 存喺 `localStorage`（`index.html` `LS.session`），唔靠 cookie
+- 所以跨網域 iframe **唔受** iOS Safari 第三方 cookie 限制影響（因為冇用 cookie）
+- 需要改一個 header：`X-Frame-Options: SAMEORIGIN`（`vercel.json` `/(.*)`）→ 改為 `Content-Security-Policy: frame-ancestors` 白名單，只准 SCOUTGAME 嘅 origin
+
+### 27a.4 誠實邊界
+
+| 保證到 | 保證唔到 |
+|---|---|
+| 日常 GM 冇特權（要打密碼） | `SUPER_KEY` 仍然技術上入得（break-glass） |
+| SCOUTGAME 前端讀唔到旅團 token | 改 `frame-ancestors` 白名單嘅人（即你）可以再加網域 |
+| 旅團可以自己關站 | 你仍然持有 Vercel project 權限 |
+
+**一句總結**：呢個係「**令日常冇特權 ＋ 技術上隔離 storage**」，唔係「GM 永遠入唔到」。前者做得到，後者做唔到。
+
+### 27a.5 對 §27 嘅具體修訂
+
+| §27 原文 | 修訂 |
+|---|---|
+| 「全部 2.0 App 喺同一個 origin」 | **仍然成立**，但**只限 SCOUTGAME 自己寫嘅 App**（Store／圖書館／工具／BOOK） |
+| 「iframe 面板零限制」 | 站內 App ✅；**旅團類 ❌ 跨網域**，改用 `frame-ancestors` 白名單 |
+| 「一條 `world_session` cookie 全站通行」 | SCOUTGAME 內部 ✅；**唔會**帶入旅團系統（旅團自己一套） |
+
+### 27a.6 BOOK 唔受此限（2026-12-06 澄清）
+
+`CUBSBOOK` 經過實碼核實：**冇自己嘅 Sheet、冇帳號、冇密碼，資料存 `localStorage`**（`SCOPE.md` 明寫「零後端、零帳號、零網絡」，「上傳個人資料至中央資料庫」列為 Out of Scope）。
+
+所以 BOOK **搬入 SCOUTGAME**（同源），唔需要第二重登入。BOOK 屬「工具類」唔係「旅團類」。
+
+> 之前 §29 把 BOOK 歸入「旅團類」係錯嘅，已更正。
+
+---
+
+## 27b. 一體化原則：可以搬嘅搬入 SCOUTGAME（2026-12-06 最終拍板，**取代 §27a**）
+
+**用戶原話意思**：
+> 「1.0 是正常的。我現在開始製作 SCOUT WORLD 2.0，**盡可能把可以寫入去的寫進去一體化**。」
+
+### 27b.1 決策表（唯一判準）
+
+**判準：呢個系統嘅資料，係唔係要留喺「另一個負責人」手上？**
+
+| 系統 | 自己嘅 Sheet？ | 自己嘅帳號？ | 2.0 點處理 |
+|---|:--:|:--:|---|
+| 大廳／Store／信箱／好友／名牌 | ❌ | ❌ | ✅ **新寫，同源** |
+| 工具×46（繩結／摩斯／圖鑑／地圖…） | ❌ | ❌ | ✅ **搬入，同源** |
+| **BOOK×4** | ❌ | ❌（本機 localStorage）| ✅ **搬入，同源** |
+| **服務平台（`member-portal`）** | ❌（共用區 GS）| ❌（公開無登入）| ✅ **搬入，同源** |
+| 圖書館（`scout-circulars`） | ❌ | ❌ | ✅ **搬入，同源** |
+| **BADGE×4** | ✅ 旅團 Sheet | ✅ 旅團帳密 | 🔌 **iframe 跨網域＋第二重登入** |
+| 支部 portal×5 | ✅ | ✅ | 🔌 同上 |
+| 旅系統（未建） | ✅ | ✅ | 🔌 同上 |
+| 區管理系統（`scout-district-portal`）| ✅ | ✅ | 🔌 同上 |
+| Gemini Canvas 類 | — | — | 🔗 連結（只生存於 Gemini）|
+
+### 27b.2 所以絕大多數係「搬入」
+
+| 類別 | 數量 | 處理 |
+|---|---|---|
+| ✅ 搬入 SCOUTGAME | **約 60 個 App／工具** | 同源、遊戲感、一條 session |
+| 🔌 iframe 跨網域 | **約 10 個系統**（BADGE×4、portal×5、區管理、旅系統）| 第二重登入、storage 隔離 |
+| 🔗 連結 | Canvas 類 | 唔部署 |
+
+**即係「一體化」係常態，例外只有「有自己 Sheet 同帳密」嘅系統。**
+
+### 27b.3 服務平台特別說明（用戶澄清 2026-12-06）
+
+> 「我指無改過服務平台，但我想同 GS＝已經改左。全部都入到。1.0 是正常的。」
+
+- 服務平台（`member-portal`）**前端冇改過**，仍然正常。
+- 改嘅係**共用嘅 GAS（`Code.gs`）** —— 管理系統同服務平台共用同一份。
+- 所以 1.0 全部正常運作。
+- **服務平台冇自己嘅 Sheet、冇帳號** → 屬「✅ 搬入」類，可以一體化。
+
+### 27b.4 §27a 嘅下場
+
+§27a 寫「旅團類唔搬入 monorepo」**方向仍然正確**（BADGE／portal 有自己 Sheet 同帳密），但佢把「BOOK 唔屬此限」寫成例外，**而家整個原則反過來**：
+
+- §27a 原本：**例外**係 BOOK（搬入）
+- §27b 現在：**常態**係搬入（60 個），**例外**係有自己 Sheet 嘅（10 個）
+
+### 27b.5 唔變嘅鐵則
+
+搬入唔等於放鬆安全。以下照舊：
+
+- 冇憑證＝拒絕（[06](06-IDENTITY-CONTRACT.md) 鐵則 3）
+- 代理永不代匿名請求使用憑證（鐵則 4）
+- E1–E10 唔准重犯（§31）
+- 1.0 唔准取代，共存（§30）
+
+---
+
 ## 28. GAS leaf 接入與「中央可不可以入旅團」的界線（2026-12-05，按 1.0 實碼）
 
 **用戶提出嘅真問題**（原話意思）：「如果自動接駁，遊戲登入喺我手，對旅團有風險。」
@@ -510,20 +645,20 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 
 | # | 類別 | 代表 repo | 儲存 | 2.0 模式 | 有無密碼 |
 |---|---|---|---|---|---|
-| 1 | **旅團類** | 旅系統（未建）／支部系統（`vs_portal` 試作）／BADGE×4／BOOK×4 | GAS＋旅團自己 Google Sheet | **B**（sig 直連，唔搬 monorepo） | 有，存旅團 Sheet |
+| 1 | **旅團類** | 旅系統（未建）／支部系統（`vs_portal` 試作）／BADGE×4／支部 portal×5 | GAS＋旅團自己 Google Sheet | **B**（iframe 嵌入，保留自己網域＋第二重登入；§27a） | 有，存旅團 Sheet |
 | 2 | **區類** | `member-portal`＋`scout-district-portal`（管理）＋訓練班／專章（`dbs3.0`） | GAS＋區自己 Sheet；共用同一份 `Code.gs` | **B** | 有，存區 Sheet |
 | 3 | **Supabase 類** | `website`（APPSTORE）／`scout-circulars`（圖書館）／`scout-admin` | Supabase | **A**（搬入 World project） | APPSTORE 用 PIN→代理 Supabase 帳戶 |
-| 4 | **工具類** | `morse-beacon-app`、`voice_slide_web`、`knotmaster`… | 純前端／無 auth | **C**（同源包裝） | 無 |
+| 4 | **工具類** | **BOOK×4**（`CUBSBOOK` 等）、`morse-beacon-app`、`voice_slide_web`、`knotmaster`… | 純前端／無 auth | **C**（同源搬入 SCOUTGAME） | 無 |
 | 5 | **Gemini 類** | `drawtheroute/canvas-app.html` 等 | 無（Canvas 攔截 fetch） | **D**（Canvas 邀請制） | 無，用成員自己 Gmail |
 
 **2026-12-06 補充：1–2 類做「新前端」**（用戶拍板）
 
 | 類 | 1.0 現況 | 2.0 做法 | 資料住邊 |
 |---|---|---|---|
-| 1 旅團類 | 各自 GAS 前端 | **SCOUTGAME 做遊戲感新前端**，經 sig 讀寫同名 GAS | **旅團 Sheet（不搬）** |
+| 1 旅團類 | 各自 GAS 前端 | **iframe 嵌入大廳，保留自己網域＋第二重登入**（§27a） | **旅團 Sheet（不搬）** |
 | 2 區類 | 各自 GAS 前端 | 同上 | **區 Sheet（不搬）** |
 | 3 Supabase 類 | `website`／`circulars` | 搬入 SCOUTGAME 的 Supabase | SCOUTGAME Supabase |
-| 4 工具類 | 純前端 | 同源收納 | 無 |
+| 4 工具類 | 純前端 | 同源搬入 SCOUTGAME | 無（BOOK 在成員本機）|
 | 5 Gemini 類 | Canvas | 連結 | 無 |
 
 > 「SCOUTGAME」係用戶私下叫法；規格文件繼續寫 **Scout World 2.0**，唔改名。
