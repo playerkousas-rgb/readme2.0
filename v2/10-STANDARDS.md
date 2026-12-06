@@ -392,16 +392,46 @@ export function bi(lang, key) {
 | 單張圖片 | **≤120KB**，≤3 張首屏內 | 轉 WebP／AVIF（**內容圖**，唔係圖標）|
 | 圖標 9 檔 | **≤260KB** | §1.7 |
 
-### 5.1 硬性技術選型
+### 5.1 技術選型：按需要，唔係按教條
 
-| 用 | 唔用 |
+**原則：預算係硬嘅，工具係按需要揀。** 唔係「唔准用框架」，係「唔准為咗用框架而爆預算」。
+
+| 層 | 揀 | 理由 |
+|---|---|---|
+| **大廳／shell** | **零依賴**（原生 ES Modules ＋ CSS）| 首屏 250KB 硬預算；大廳壞 = 全站壞 |
+| **工具類 App**（46 個，細） | 原生 ES Modules | 每個 ≤200KB；引入框架即爆 |
+| **複雜 App**（BOOK／通告／區管理）| **可用框架**，但必須 lazy load ＋ 符合 chunk 預算 | 複雜狀態管理用框架合理 |
+| **樣式** | CSS 變數 ＋ 原生 CSS（可用 `@layer`／`@container`）| 現代 CSS 已經有 Tailwind 大部分能力 |
+| **型別／驗證** | **TypeScript ＋ Zod**（或 Valibot）| 一份 schema 推導全部（§10b）|
+| **資料** | **Supabase 直連 ＋ RLS** | 冇中間層可出錯（§10a）|
+| **圖表／地圖** | 按需要引入，但 lazy load | 唔入首屏 |
+| **3D／遊戲引擎** | 仍然唔用 | 「像素風 ≠ 遊戲引擎」（[06-WORLD-UI](06-WORLD-UI.md) §7）|
+
+**判斷方法**（唔係死清單）：
+
+```
+① 計 chunk 預算（≤200KB）
+② 框架 gzip 後幾大？
+   React+ReactDOM ≈ 45KB、Preact ≈ 4KB、Svelte ≈ 2KB、Solid ≈ 7KB
+③ 框架幫到手嘅複雜度 > 佢嘅體積？
+   係 → 用（但要 lazy load）
+   否 → 原生寫
+```
+
+**具體建議**：
+
+| 情況 | 揀 |
 |---|---|
-| 純 HTML ＋ CSS ＋ ES Modules | React／Vue／Next／Svelte／Angular |
-| 原生 `fetch` | axios／jQuery |
-| CSS 變數做 design tokens | Tailwind／CSS-in-JS |
-| 少量 canvas | Three.js／Phaser／Unity／PixiJS |
+| 大廳、shell、5 個以下狀態 | 原生 |
+| 表單為中心嘅 App（回報、通告）| 原生 ＋ Zod |
+| 複雜互動（BOOK 進度矩陣、區管理 30 欄）| **Preact**（4KB，React API）或 Svelte |
+| 真係要用 React | 可以，但**只喺該 App 嘅 chunk**，唔入大廳 |
 
-**理由**：大廳首屏 250KB 預算。引入任何框架直接爆。
+**唔准**：
+- ❌ 為咗「統一技術棧」而令大廳爆預算
+- ❌ 為咗「零依賴」而令複雜 App 難維護
+- ❌ 引入任何嘢入大廳首屏（除咗 shell 必需）
+- ❌ 用 Unity／Phaser／Three.js 做 2D 像素風（CSS＋canvas 夠）
 
 ### 5.2 防止爆預算嘅五條
 

@@ -40,22 +40,97 @@
 
 ---
 
-## 2. 帳戶：申請、批准、啟用、密碼（A14 前半＋B1）
+## 2. 帳戶：申請、批准、認證（2026-12-06 改為 passkey-first）
 
-| 身份 | 申請 | 批准後啟用 |
+### 2.1 認證方式優先次序
+
+| 次序 | 方式 | 適用 | 為什麼 |
+|:--:|---|---|---|
+| **1** | **Passkey（WebAuthn）** | 所有 | **冇密碼可以洩漏**；釣魚無效；唔需要記 |
+| 2 | 一次性啟用碼 | 成員首次登入 | 由領袖線下交付；用一次即廢 |
+| 3 | 密碼（fallback） | 舊裝置／無 passkey 支援 | 只作為後備，**預設唔啟用** |
+
+**2.0 預設行 passkey。** 成員第一次登入用啟用碼 → **即刻註冊 passkey** → 之後唔再需要密碼。
+
+### 2.2 為什麼唔再用「自己存密碼 hash」
+
+1.0（同我上一版）寫：
+```js
+password_hash = pbkdf2(password)   // 自己存
+```
+
+呢個係**自己造鎖**。問題：
+
+| 問題 | 後果 |
+|---|---|
+| 一定要有「重設密碼」流程 | 重設流程本身係最常被攻擊嘅一環 |
+| hash 洩漏 = 可以離線爆破 | 就算 PBKDF2 10 萬次，弱密碼一樣爆 |
+| 成員會重用密碼 | 一個站洩漏 → 其他站有事 |
+| 要自己處理「忘記密碼」 | 1.0 已經踩過：重設碼、電郵驗證、領袖代重設，一層層加 |
+
+**Passkey 冇以上任何一項**：冇密碼可洩、冇 hash 可爆、釣魚網站攞到嘅簽章用唔到（綁定 origin）。
+
+### 2.3 註冊流程
+
+| 身份 | 申請 | 批准後 |
 |---|---|---|
-| SCOUT ID 成員 | `/apply/member`：SCOUT ID＋名冊姓名 | **一次性啟用碼**流程（B1） |
-| 成人（領袖／家長） | `/apply/adult`：Email＋姓名＋自設密碼 | Email＋密碼登入；批准前一律 `pending` 唔登入 |
+| SCOUT ID 成員 | `/apply/member`：SCOUT ID ＋ 名冊姓名 | 一次性啟用碼 → 首次登入 → **註冊 passkey** |
+| 成人（領袖／家長）| `/apply/adult`：Email ＋ 姓名 | 一次性啟用碼 → 首次登入 → **註冊 passkey** |
 
-**成員啟用碼流程（B1，補足舊稿冇講「初始密碼點交」）**：
-1. 管理員批准 → 系統產生**一次性啟用碼**（只存 hash、有效期 7 日、用一次即廢）。
+**一次性啟用碼**：
+1. 批准時產生（只存 hash、7 日有效、用一次即廢）。
 2. 由所屬領袖／管理員**線下交付**（當面／家長渠道；唔經 URL、唔經 log）。
-3. 成員首次以 SCOUT ID＋啟用碼登入 → **強制設定密碼**（`must_change_pw`）→ 啟用碼作廢。
-4. 重設密碼同理（`owner_reset_password` → 新啟用碼 → 強制改密碼）。
+3. 首次以 SCOUT ID ＋ 啟用碼登入 → **強制註冊 passkey** → 啟用碼作廢 → session 建立。
 
-- 密碼只存 hash；唔准明文、唔寫 Git／env／聊天。
-- Email 所有權核實方式仍未定（見 [01-DECISIONS](01-DECISIONS.md) §14 待定）；未定前唔可聲稱 Email 已驗證。
-- 同一自然人 SCOUT ID＋Email 帳戶連結方式待定；暫唔可用 Email／姓名做人物鍵。
+### 2.4 Passkey 實作（Supabase Auth）
+
+```ts
+// 註冊：呼叫 Supabase 原生 WebAuthn
+const { data, error } = await supabase.auth.signUpWithWebAuthn({
+  email: scoutIdToEmail(scoutId),   // 內部映射，成員唔需要知
+});
+await supabase.auth.registerPasskey();   // 觸發瀏覽器 WebAuthn 對話框
+
+// 之後登入：一個掣
+await supabase.auth.signInWithWebAuthn();
+```
+
+- **Passkey 存喺 Supabase Auth**（`auth.webauthn_credentials`），2.0 唔自己存任何 key material。
+- 一個帳戶可以有多個 passkey（手機 ＋ 電腦），由用戶自己管理。
+- **Credential 綁定 origin**：釣魚網站嘅 origin 唔同 → 簽章驗證失敗 → 自動無效。
+
+### 2.5 密碼 fallback（只在必要時）
+
+| 情況 | 處理 |
+|---|---|
+| 裝置唔支援 passkey | 提供密碼路徑，但**登入後即刻提示註冊 passkey** |
+| 所有 passkey 都唔見（換機／遺失）| 由領袖**線下發新啟用碼**（唔係電郵重設）|
+| 成員未滿 16 歲 | **只准** passkey ＋ 啟用碼；唔提供密碼（防止弱密碼）|
+
+**密碼 fallback 生效時**：
+- 只存 `bcrypt`（cost ≥ 12）或 Argon2id，**唔准**自寫 PBKDF2 迭代數。
+- 連續 5 次失敗 → 15 分鐘鎖定（按帳戶＋IP）。
+- 提示一律「帳號或認證失敗」，唔透露帳戶存在。
+
+### 2.6 唔准做
+
+| ❌ | 為什麼 |
+|---|---|
+| 自己寫密碼 hash 邏輯 | 唔應該自己造鎖 |
+| 「忘記密碼」用電郵 6 位數驗證碼 | 電郵本身可以被入侵；1.0 已經證明要用領袖線下介入 |
+| 管理員可以讀密碼 | 根本冇密碼可讀 |
+| 用姓名／Email 做人物鍵 | 未定（[01-DECISIONS](01-DECISIONS.md) §14）；SW 用 `account_id` |
+| Email 當已驗證 | Email 所有權核實仍未定（同上）|
+
+### 2.7 驗收
+
+- [ ] 新帳戶首次登入 → 強制註冊 passkey
+- [ ] 已註冊 passkey 後 → 登入唔需要打密碼
+- [ ] 用錯誤 origin 測試 WebAuthn → 驗證失敗
+- [ ] 多個 passkey（手機＋電腦）都入得到
+- [ ] 移除 passkey 需要重新認證
+- [ ] 冇任何 table 存 `password_hash`（除非 fallback 啟用）
+- [ ] 領袖重設 = 發新啟用碼，**唔係**知曉舊密碼
 
 ---
 
@@ -151,135 +226,144 @@
 
 ---
 
-## 10a. 代理層契約（`/api/proxy`）— 2026-12-06，2.0 重寫（非 1.0 補丁）
+## 10a. 外部系統接駁（2026-12-06，**冇 proxy**）
 
-> **1.0 嘅演進係「出事 → 補一層」**：冇白名單 → 加 action 白名單 → 加參數白名單 → 加 POST 白名單 → 加欄位白名單。四張表要人手同步；加咗 action 但漏喺另一張表登記，就再爆一次。`scout-district-portal` v4.39.0 嘅註解自己都寫明呢個風險。
->
-> **2.0 唔承接呢條補丁鏈。** 一個 action 一個登記；登記入面已經寫明它係咩、收咩、回咩。冇「第二張表要記得同步」。
+### 10a.1 首先：2.0 內部根本唔需要 proxy
 
-### 10a.1 一句話
+`/api/proxy` 呢個概念係 1.0 遺留——因為 1.0 嘅資料喺 **Google Apps Script**，前端唔可以直接打（key 會露），所以要一個 server 側中轉。
 
-**代理層唔係「轉發器」，係「唯一出入口」。** 未登記嘅 action 唔存在——唔係「被擋」，係**根本冇呢條路**（404，唔係 403／401）。
+**2.0 嘅資料喺 Supabase。前端直接呼叫。**
 
-### 10a.2 單一登記表
-
-```js
-// server/registry.js — 唯一真理。一個 action ＝ 一筆登記。
-export const ACTIONS = {
-  // ── 公開讀取（匿名可呼叫；只准目錄式，禁一切個人資料）──
-  getSystem: {
-    method: 'GET', auth: 'none',
-    params: [],                       // 收咩（白名單，唔喺名單＝丟棄）
-    returns: ['locked', 'lockMessage'], // 回咩（多出嘅上游欄位一律剔除）
-  },
-  listDistrictTroops: {
-    method: 'GET', auth: 'none',
-    params: ['districtCode'],
-    returns: ['troop', 'label', 'organizer', 'sectionCounts', 'units'],
-  },
-
-  // ── 要憑證（session／sig）。auth 一寫，憑證閘自動生效 ──
-  load: {
-    method: 'GET', auth: 'session',
-    params: ['troopId'],
-    returns: ['me', 'members', 'badges', 'logs'],
-  },
-  saveProgress: {
-    method: 'POST', auth: 'session',
-    params: ['troopId', 'memberId', 'items', 'date'],
-    returns: ['written', 'skipped'],
-  },
-
-  // ── 公開提交（匿名可寫，但逐欄位過濾＋限流）──
-  submitFeedback: {
-    method: 'POST', auth: 'none',
-    submit: true,                      // 標記為公開寫入 → 自動套用限流＋body 上限
-    params: ['type', 'title', 'body', 'contact'],
-    returns: ['code'],
-  },
-};
+```
+1.0：前端 → /api/proxy（server 側加 GAS key）→ GAS → Sheet
+2.0：前端 → Supabase client → Postgres ＋ RLS
 ```
 
-**一筆登記同時決定五件事**——唔可能漏：
+**冇轉發，就冇「轉發層漏白名單」呢種漏洞。** 權限由 RLS 喺資料庫層執行，唔係由一段 JS 決定。
 
-| 由登記自動推出 | 點嚟 |
+| 1.0 嘅問題 | 2.0 點解冇 |
 |---|---|
-| 條路存在唔存在 | 有登記＝有；冇登記＝404 |
-| 要唔要憑證 | `auth: 'none' \| 'session' \| 'sig'` |
-| 收咩參數 | `params`（其餘丟棄）|
-| 回咩欄位 | `returns`（其餘剔除）|
-| 要唔要限流 | `submit: true` 自動套用 |
+| proxy 漏咗 `load` 喺白名單 → 洩 14 人 | 冇 proxy。RLS 按 `auth.uid()` 過濾，匿名叫用根本冇 row |
+| proxy 注入 server key 代匿名者 | 前端用 anon key，權限受 RLS 限制，唔存在「代簽」 |
+| 4 張表要人手同步 | 冇表。權限寫喺 RLS policy，跟 table 一齊改名 |
+| 錯誤回傳洩 key | 前端從來冇見過 service key |
 
-> 呢個就係「進步」：1.0 係**四張表互相對照**，2.0 係**一份資料四種用途**。加 action 只改一個地方。
+### 10a.2 咁「外部系統」點接？（BADGE／區管理／旅團系統）
 
-### 10a.3 憑證閘：喺 handler 之前
+呢批**仍然要經一層 server**，但唔係「proxy」——係**有型別嘅 RPC 端點**，用同一套型別推導（見 §10b）。
+
+| 對象 | 點接 | 為什麼 |
+|---|---|---|
+| Supabase（2.0 自家資料）| **前端直連** ＋ RLS | 冇中間層可出錯 |
+| BADGE／旅團系統／區管理（GAS）| `POST /api/rpc/<name>`，**request／response 都由 schema 生成** | GAS key 只喺 server env；端點存在與否由 schema 決定 |
+| Gemini Canvas | 連結（唔部署）| 唔關資料事 |
+
+**關鍵分別**：
 
 ```js
-export async function handle(action, ctx) {
-  const spec = ACTIONS[action];
-  if (!spec) return notFound();                  // 404，唔洩漏存在
+// ❌ 1.0 思維：proxy 收一個 action 字串，switch 去唔同上游
+POST /api/proxy  { action:'load', troopId:'0042' }
 
-  if (spec.auth !== 'none') {
-    const ok = await verifyCredential(ctx, spec.auth);
-    if (!ok) return unauthorized();              // ← 零上游 fetch
-  }
-  if (spec.submit && !(await rateLimit(ctx.ip))) return tooMany();
-  if (ctx.bodyBytes > MB(4.5)) return tooLarge();
+// ✅ 2.0：每個能力係一個具名、有型別嘅端點
+POST /api/rpc/loadTroopProgress  { troopId: '0042' }   // 型別驗證，schema 決定收咩
+```
 
-  const clean = pick(ctx.input, spec.params);    // 丟棄未登記參數
-  const raw = await callUpstream(action, clean); // 呢一步之前，一切都已驗完
-  return pick(raw, spec.returns);                // 剔除未登記回傳欄位
+- **冇「action 字串」**→ 冇「白名單漏咗某個字串」呢種漏洞。
+- 端點係檔案，唔存在 = 404（Next.js 路由本身行為，唔需要自己寫）。
+- 輸入由 schema 驗（§10b），唔需要人手 `pick()`。
+
+### 10a.3 三重限制（仍然要，但唔再靠人手同步）
+
+```ts
+// app/api/rpc/loadTroopProgress/route.ts
+import { LoadTroopProgressIn, LoadTroopProgressOut } from '@/contracts/badge';
+
+export async function POST(req: Request) {
+  const session = await requireSession();          // ① 冇 session → 401，零上游 fetch
+  const input = LoadTroopProgressIn.parse(await req.json());  // ② 型別驗證，多出欄位自動拒
+  const out = await callBadge(input, { actor: session.sub }); // ③ 審計帶真實 actor
+  return Response.json(LoadTroopProgressOut.parse(out));      // ④ 回傳也驗，多出欄位自動剔
 }
 ```
 
-**順序寫死**：`存在 → 憑證 → 限流 → 大小 → 過濾入 → 呼叫 → 過濾出`。
-任何一步唔過就**唔會**行到下一步。呢個順序唔可以改。
+**四步用同一份 schema**：`LoadTroopProgressIn`／`Out` 就係真理，唔存在「另一張表要記得改」。
 
-### 10a.4 三條不可違反（由 1.0 實測得出）
+### 10a.4 仍然要嘅防護（但只喺 `/api/rpc/*`）
 
-| # | 規則 | 1.0 真實反例 |
-|:--:|---|---|
-| 1 | **冇登記＝冇呢條路** | 舊 `proxDebug` 任何人 GET 到就讀到 key 頭 6 字元 |
-| 2 | **冇憑證＝拒絕，零上游 fetch** | `cubsbadge` 匿名請求借用 server key 讀走 14 名成員 |
-| 3 | **入同出都要過濾** | 前端自填 `role:'owner'` 直接生效（E4）|
+| 防護 | 值 |
+|---|---|
+| 限流 | 20 次／10 分鐘／IP（公開寫入端點）|
+| body 上限 | 4.5MB |
+| 上游 timeout | 15 秒 |
+| 錯誤遮蔽 | 只回 `{ code:'UPSTREAM' }`，唔回上游原文 |
 
-### 10a.5 錯誤回應：一律唔講內部
+### 10a.5 驗收
 
-```js
-const notFound   = () => ({ ok:false, error:'找不到', code:'NOT_FOUND' });
-const unauthorized = () => ({ ok:false, error:'需要登入', code:'NO_CREDENTIALS' });
-const tooMany    = () => ({ ok:false, error:'太頻繁，請稍後', code:'RATE_LIMIT' });
-const tooLarge   = () => ({ ok:false, error:'內容過大', code:'PAYLOAD_TOO_LARGE' });
-const upstreamFail = () => ({ ok:false, error:'服務暫時無法回應', code:'UPSTREAM' });
-```
-
-- **永遠唔回傳**上游 `message`／URL／key（上游錯誤可能含 key）。
-- 內部 log 可以有詳情，**回應唔可以**。
-
-### 10a.6 每個代理嘅驗收（實測，唔係推論）
-
-- [ ] `ACTIONS` 係唯一登記表；`grep` 唔應該搵到第二份 action 清單
-- [ ] 未登記 action → **404**（唔係 403／401）
-- [ ] 匿名打 `?action=load&troopId=0042` → **401**
-- [ ] 匿名打 `?action=getAllUsers` → **404**（根本冇登記）
-- [ ] 登記咗但冇帶參數（例缺 `districtCode`）→ **400**
-- [ ] 前端多送未登記參數 → 上游收唔到（用上游 log 核實）
-- [ ] 上游多回未登記欄位 → 前端收唔到
-- [ ] body >4.5MB → 413；30 次／10 分鐘 → 第 21 次 429
-- [ ] 上游出錯 → 回應只有 `UPSTREAM`，冇 key／URL
-
-### 10a.7 新加 action 嘅流程（三步，唔會漏）
-
-```
-① 喺 server/registry.js 加一筆（method／auth／params／returns）
-② 喺前端 lib/api.ts 加 caller
-③ 加一條測試：匿名呼叫 → 預期 401 或 404
-```
-
-**冇第 4 步。** 唔需要記住「仲有邊張表要改」。
+- [ ] `grep -r 'api/proxy'` 為空（2.0 唔應該有呢個字）
+- [ ] Supabase 直連；每個 table 都有 RLS policy
+- [ ] 匿名 `select` 敏感 table → 0 row（實測）
+- [ ] `/api/rpc/*` 冇 session → 401
+- [ ] `/api/rpc/*` 多送未定義欄位 → 400（schema 拒）
+- [ ] 上游出錯 → 回應只有 `code`，冇 key／URL
 
 ---
 
+## 10b. 型別驅動（一份 schema，全域推導）
+
+### 10b.1 原則
+
+**唔准有「兩份要人手保持同步嘅嘢」。** 2.0 嘅做法：**schema 係唯一真理，其他全部自動生成。**
+
+```ts
+// contracts/badge.ts — 唯一真理
+import { z } from 'zod';
+
+export const LoadTroopProgressIn = z.object({
+  troopId: z.string().regex(/^\d{4}$/),
+});
+
+export const LoadTroopProgressOut = z.object({
+  members: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    ymis: z.string(),
+    unit: z.string(),
+  })),
+});
+```
+
+**由呢一份自動得到**：
+
+| 用途 | 點嚟 |
+|---|---|
+| Server 驗證 | `LoadTroopProgressIn.parse()` |
+| Client 型別 | `z.infer<typeof LoadTroopProgressOut>` |
+| 前端 fetch 函數 | 由 codegen 產生，型別自動對上 |
+| 測試 fixture | 由 schema 產生合法／非法樣本 |
+| OpenAPI 文件 | 由 schema 產生 |
+
+**冇人手寫第二份。**
+
+### 10b.2 呢個就係「唔用 C++」嘅意思
+
+| 舊（1.0／C++ 思維）| 新（2.0）|
+|---|---|
+| 人手寫 4 張白名單表 | 一份 schema，四個用途 |
+| 前端同後端各自寫一次型別 | 一份 |
+| 文件靠人寫，跟唔上 code | 由 schema 生成，永遠同步 |
+| 漏改其中一處就爆 | 只有一處，唔存在漏 |
+
+### 10b.3 適用範圍
+
+| 用 schema | 唔用（直接寫）|
+|---|---|
+| 所有 `/api/rpc/*` 嘅 request／response | 靜態頁面 |
+| 所有 Supabase table 嘅 row 型別 | CSS／樣式 |
+| 所有表單輸入 | 遊戲裝飾動畫 |
+
+**唔准**為咗「快」而跳過 schema——跳過就係回到 1.0。
+
+---
 
 ## 11. 名牌與個人資料
 

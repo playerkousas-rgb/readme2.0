@@ -625,7 +625,7 @@ SCOUTGAME 嘅 JS 無法讀取 iframe 內另一個 origin 嘅 storage（同源政
 
 → 三條已成為 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) **鐵則 3／4**：冇憑證＝拒絕；代理永不代匿名請求使用憑證。
 
-**定案：簽名方向反轉**（細節見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a）
+**定案：簽名方向反轉**（細節見 [08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a「② 類：外部系統接駁」）
 
 | 項目 | 1.0 | 2.0 |
 |---|---|---|

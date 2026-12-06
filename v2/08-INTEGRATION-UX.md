@@ -12,27 +12,60 @@
 
 ---
 
-## 1. 四種接入模式（新功能先揀邊種）
+## 1. 接入模式：由「資料喺邊」推導（唔係四種模式任揀）
 
-> **2026-12-05 重大修訂（兩次）**：① 全站已經係**同一個 origin**（[09-MONOREPO-LAYOUT](09-MONOREPO-LAYOUT.md)）；② 按 1.0 實碼盤點，接入唔止「網站」一種 — GAS leaf 同 Gemini Canvas 係兩種完全唔同嘅存在。
+> 2.0 唔再用「A／B／C／D 四種模式」呢種分類。分類應該由**一個事實**推出：**呢個系統嘅資料喺邊個手上？**
 
-| 模式 | 邊類系統 | 位置 | 用戶見到乜 | 限制 |
-|---|---|---|---|---|
-| **A．World App**（正式 2.0） | 新寫嘅 App；共用 World Supabase | `apps/<slug>/`，路由 `/app/<slug>` | 大廳建物卡撳入；內容區換頁／面板；共用 shell | 要寫 spec（14 節）＋驗收全綠 |
-| **B．GAS 直連**（見 §1a） | 1.0 GAS leaf（BADGE／BOOK／旅系統／區系統）：**有自己嘅 Sheet 同自己嘅密碼** | **唔搬入 monorepo**；大廳一張卡 → World 簽 sig → leaf 驗 | 大廳卡撳入即到自己旅團系統，**唔使再打密碼** | leaf 有總掣可單方面斷開；見 §1a 嘅權限設計 |
-| **C．包裝舊網站** | 1.0 有得用但唔重寫嘅靜態工具 | `apps/<slug>/` 內 `iframe` 指向 1.0 網址 | 大廳卡標「舊版工具」；同一頁面內 | ⚠️ 跨網域 iframe：1.0 唔會帶 2.0 cookie。只用於**完全唔需要身份**嘅工具（摩斯、解碼、圖鑑） |
-| **D．Canvas 邀請制**（見 §1b） | Gemini Canvas 類：`<canvas-app>.html` 貼入 `gemini.google.com` | **唔部署、唔路由**；repo 只存 HTML | 大廳卡 → 開 Gemini Canvas → 貼 / 用該 artifact | 只喺 `gemini.google.com` 內生存；**唔可以 iframe、唔可以 `/app/<slug>`**；用成員自己嘅 Gemini 額度 |
+### 1.1 唯一判斷
 
-**決策樹**
-1. 係 GAS leaf、有自己 Sheet 同密碼？→ **B**（唔准搬入 monorepo，見 §1a）。
-2. 係 Gemini Canvas HTML？→ **D**。
-3. 要 World 登入／存個人資料、又係網站？→ **A（重寫）**。唔准用 C 扮接入。
-4. 唔使登入、1.0 版本已經好用？→ **C（包裝）**。
-5. 揀唔定 → **A**（安全默認，而且長遠最省事）。
+```
+資料係我哋嘅 Supabase？
+├── 係 → 同源 App：/app/<slug>，直接寫，冇中間層
+└── 唔係
+     ├── 資料喺對方嘅 Sheet／系統（有對方嘅帳密）
+     │    → 跨網域：iframe ＋ 第二重登入（對方驗證）
+     └── 完全冇資料（純運算／工具）
+          → 同源 App：/app/<slug>，零後端
+```
+
+**結果只有三種**：
+
+| 判斷結果 | 位置 | 例子 | 數量 |
+|---|---|---|---|
+| **① 我哋嘅資料** | `/app/<slug>`，Supabase 直連 | 大廳、Store、圖書館、信箱、好友、BOOK、服務平台 | **~60** |
+| **② 對方嘅資料** | 自己網域 ＋ iframe ＋ 第二重登入 | BADGE×4、portal×5、區管理、旅系統 | **~10** |
+| **③ 冇資料** | `/app/<slug>`，零後端 | 工具×46（繩結、摩斯、圖鑑）| 其中 46 個 |
+
+### 1.2 咁「包裝舊網站」呢？
+
+**冇呢個模式。** 1.0 有，因為當時唔想重寫。
+
+2.0 嘅選擇只有兩個：
+- **搬入**（重寫，同源）
+- **iframe**（保留 1.0，但要第二重登入）
+
+**「用 iframe 但唔要第二重登入」唔存在**——因為 iframe 跨網域就讀唔到 1.0 嘅 localStorage，用戶一樣要登入。既然要登入，佢就係 ② 類，唔係「包裝」。
+
+### 1.3 咁 Gemini Canvas 呢？
+
+**唔係接入模式，係「唔部署」。**
+
+Canvas 只喺 `gemini.google.com` 內生存，我哋連 iframe 都做唔到。所以佢係**外部連結**，唔屬任何一類。大廳可以有一張卡寫「開 Gemini Canvas」，但撳落去係開新窗去 Gemini（[§1d](#1d-嵌入政策邊個可以嵌我哋frame-ancestors) 已講外站一律開新窗）。
+
+### 1.4 決策唔需要「揀」
+
+以前要 Agent「揀 A／B／C／D」。而家**答案由事實決定**：
+
+| 問題 | 答案 |
+|---|---|
+| 資料存喺邊？ | → 直接得出位置同登入要求 |
+| 對方係邊個？ | → 直接得出邊個驗第二重登入 |
+
+**Agent 唔可以「揀」錯模式，因為冇模式可揀。**
 
 ---
 
-## 1a. B 模式：GAS leaf 接駁（按 1.0 實碼，2026-12-05）
+## 1a. ② 類：外部系統接駁（按 1.0 實碼，2026-12-05）
 
 > ⚠️ **1.0 現行 sig 有一個必須修嘅問題**（見下），2.0 唔可以照抄。
 
@@ -137,7 +170,7 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 
 ---
 
-## 1b. D 模式：Gemini Canvas 邀請制（按 `drawtheroute/canvas-app.html` 實碼）
+## 1b. Gemini Canvas（唔屬任何類；唔部署）
 
 ```js
 const apiKey=""; // 【唔好改】Canvas 會攔截呢個 fetch，用成員自己嘅 Gemini session
@@ -237,19 +270,26 @@ const EMBED_INTERNAL = "'self'";
 
 ---
 
-## 3. 系統／工具對接矩陣（接入前填一行；初稿已列現有類型）
+## 3. 對接矩陣（接入前填一行）
 
-| 系統／工具類型 | 例子（現有 repo） | 模式 | 用戶旅程重點 | 限制／備註 |
-|---|---|---|---|---|
-| 舊 Supabase 應用 | 圖書館（`scout-circulars` 1.0） | A | 大廳「圖書館」卡→要登入→讀通告 | 舊 account；`account_id` 文字欄（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）；Push 遷移 |
-| 純靜態工具 | 繩結、摩斯、圖鑑類（`TOOL-*`） | B | 大廳／道具店卡→即開即用 | 離線唯讀寬限；冇防重放；唔存敏感資料 |
-| **GAS leaf（旅團／區）** | `cubsbadge`、`troop-portal`、`member-portal`、`scout-district-portal` | **B**（§1a） | 大廳卡→World sig→即到自己旅團，唔使打第二次密碼 | leaf 有 `ALLOW_WORLD_LOGIN` 總掣；每次入寫 leaf 自己紀錄 |
-| GAS 前端工具 | Google Apps Script 類（`TOOLS`／表格類，無 Sheet 身份） | C（或 A 重寫） | 同上；標示「工具」 | GAS 端點公開＝當 C 處理；要保護就重寫做 A |
-| 相機／硬件類 | `troop-camera` | A（要登入存相） | 大廳卡→要登入→相片存用戶自己 storage | 未成年私隱：相片唔公開、保留期 M8 #11 |
-| **GEMINI／Canvas** | `drawtheroute/canvas-app.html`（`AI-01`） | **D**（§1b） | 大廳「AI 輔助」卡→開 Gemini Canvas→貼／用 artifact | 用成員自己 Gemini 額度；**零 key、零成本**；分享即漏；唔放機密 |
-| 外部網站／影片 | YouTube、地圖服務 | C | 卡片→開新窗＋明顯「外部網站」標示 | 唔 iframe 外站（安全＋體驗）；記錄用途 |
-| 通知渠道 | Web Push（`PLAT-04`）、WhatsApp 人工通知 | — | 撳通知→`/app/<slug>/<sub>` 回原位 | 訂閱綁 `account_id`；模板唔帶敏感資料 |
-| 舊 GitHub Pages App | `website` 1.0、舊 portal | B→A 逐個重建 | 302 去新入口；舊網址保留 90 日 | 唔改 repo 名（壞連結） |
+三類由「資料喺邊」決定（§1.1），冇得揀：
+
+| 類 | 例子 | 位置 | 用戶旅程 | 限制 |
+|:--:|---|---|---|---|
+| **① 我哋嘅資料** | 大廳、Store、圖書館、信箱、好友、BOOK、服務平台 | `/app/<slug>` | 撳卡即入，同源換頁 | 寫 spec 14 節 |
+| **② 對方嘅資料** | BADGE×4、portal×5、區管理、旅系統 | 對方網域 iframe | 撳卡 → 第二重登入（對方驗）| 對方可以單方面關站 |
+| **③ 冇資料** | 繩結、摩斯、圖鑑（46 個工具）| `/app/<slug>` | 撳卡即用，離線可用 | 唔存敏感資料 |
+
+**特殊情況**：
+
+| 情況 | 處理 |
+|---|---|
+| Google Apps Script 前端工具（無 Sheet 身份）| 歸 ③，重寫成靜態（唔好留 GAS 端點公開）|
+| 相機／硬件類（`troop-camera`）| 歸 ①，相片存 Supabase private bucket |
+| Gemini Canvas | **唔屬任何類**：唔部署、開新窗去 Gemini（[§1.3](#13-咁-gemini-canvas-呢)）|
+| 外部網站／影片（YouTube、地圖）| 開新窗＋「外部網站」標示，唔 iframe（[§1d](#1d-嵌入政策邊個可以嵌我哋frame-ancestors)）|
+| 通知渠道（Web Push）| 撳通知 → `/app/<slug>/<sub>` 回原位；模板唔帶敏感資料 |
+| 舊 GitHub Pages App | 逐個重建（①）或退役；舊網址 302 90 日 |
 
 ---
 
