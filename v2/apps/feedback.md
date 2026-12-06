@@ -4,7 +4,7 @@ slug: feedback
 name_zh: 回報與意見
 name_en: Feedback
 layer: L0
-building: street
+building: mailbox
 furniture: counter
 category: 平台功能
 status: planned

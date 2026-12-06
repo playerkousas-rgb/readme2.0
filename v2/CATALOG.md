@@ -132,7 +132,7 @@
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語 |
 | `layer`／`category` | L3／技能工具 | 責任層 |
-| `building` | `library` | **邊座**：`gate`／`street`／`tavern`／`guildhall`／`missionhall`／`trialtower`／`badgehouse`／`store`／`portal`／`library`（`gate`／`street` **唔出卡**）|
+| `building` | `library` | **邊座**：`gate`／`mailbox`／`tavern`／`guildhall`／`missionhall`／`badgehouse`／`store`／`portal`／`library`（`gate` **唔出卡**）|
 | `furniture` | `bulletin` | **邊個位**：`bulletin`／`counter`／`shelf`／`table` |
 | `icon` | `/icons/icon-192.png` | 目錄卡 |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |

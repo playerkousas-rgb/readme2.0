@@ -117,12 +117,12 @@ export function lint(root) {
 
     // ②b 建物／傢俱
     if (!base.startsWith('_')) {
-      const BUILDINGS = ['gate', 'street', 'tavern', 'guildhall', 'missionhall', 'trialtower', 'badgehouse', 'store', 'portal', 'library'];
+      const BUILDINGS = ['gate', 'mailbox', 'tavern', 'guildhall', 'missionhall', 'badgehouse', 'store', 'portal', 'library'];
       const FURNITURE = ['bulletin', 'counter', 'shelf', 'table'];
       const b = field(txt, 'building');
       const fu = field(txt, 'furniture');
-      if (!b) add('FAIL', 'A5-missing-building', rel, 0, 'frontmatter 冇 building（WORLD §1.1 十個位之一）');
-      else if (!BUILDINGS.includes(b)) add('FAIL', 'A5-building', rel, 0, `building '${b}' 唔喺十個位（gate|street|tavern|guildhall|missionhall|trialtower|badgehouse|store|portal|library）`);
+      if (!b) add('FAIL', 'A5-missing-building', rel, 0, 'frontmatter 冇 building（WORLD §1.1 九個位之一）');
+      else if (!BUILDINGS.includes(b)) add('FAIL', 'A5-building', rel, 0, `building '${b}' 唔喺九個位（gate|mailbox|tavern|guildhall|missionhall|badgehouse|store|portal|library）`);
       if (!fu) add('FAIL', 'A5-missing-furniture', rel, 0, 'frontmatter 冇 furniture（WORLD §1.2 四位之一）');
       else if (!FURNITURE.includes(fu)) add('FAIL', 'A5-furniture', rel, 0, `furniture '${fu}' 唔係四位之一（bulletin|counter|shelf|table）`);
     }

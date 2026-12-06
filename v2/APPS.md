@@ -27,7 +27,7 @@ slug: knotmaster              # = /app/<slug>；細楷 ASCII
 name_zh: 繩結大師
 name_en: Knot Master
 layer: L3                     # L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7
-building: store               # gate | street | tavern | guildhall | missionhall | trialtower | badgehouse | store | portal | library
+building: store               # gate | mailbox | tavern | guildhall | missionhall | badgehouse | store | portal | library
 furniture: shelf              # bulletin | counter | shelf | table
 category: 技能工具            # 見 03-CATALOG §2 分類表
 status: planned               # planned | building | pilot | live | retired

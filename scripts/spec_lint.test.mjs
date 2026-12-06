@@ -136,3 +136,15 @@ test('⑨ 建物：亂填傢俱位 → FAIL', () => {
     assert.ok(fails(r).some((f) => f.id === 'A5-furniture'), JSON.stringify(r, null, 2));
   });
 });
+
+test('⑨ 郵箱：合法建物', () => {
+  withRepo({ 'knotmaster.md': appMd({ building: 'mailbox' }) }, SPEC_MD, (r) => {
+    assert.equal(r.filter((f) => f.id.startsWith('A5-') && f.level === 'FAIL').length, 0, JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑨ 試煉之塔已刪：trialtower → FAIL', () => {
+  withRepo({ 'knotmaster.md': appMd({ building: 'trialtower' }) }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A5-building'), JSON.stringify(r, null, 2));
+  });
+});
