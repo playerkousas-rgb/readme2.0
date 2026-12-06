@@ -4,6 +4,8 @@ slug: troop
 name_zh: 旅系統（含點名）
 name_en: Troop System
 layer: L2
+building: guildhall
+furniture: counter
 category: 旅團生態
 status: planned
 version: v2.0.0

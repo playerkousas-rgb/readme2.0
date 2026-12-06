@@ -4,6 +4,8 @@ slug: district
 name_zh: 區系統
 name_en: District System
 layer: L1
+building: guildhall
+furniture: counter
 category: 中央生態
 status: planned
 version: v2.0.0

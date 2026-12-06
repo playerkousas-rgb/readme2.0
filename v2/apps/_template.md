@@ -13,6 +13,8 @@ slug: knotmaster              # = /app/<slug>；細楷 ASCII、a-z0-9-
 name_zh: 繩結大師
 name_en: Knot Master
 layer: L3                     # L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7
+building: store               # tavern | guildhall | missionhall | trialtower | myroom | store | library
+furniture: shelf              # bulletin | counter | shelf | table
 category: 技能工具            # 見 CATALOG
 status: planned               # planned | building | pilot | live | retired
 version: v2.0.0               # App 自己版號（雙版號：檔名＋內文）

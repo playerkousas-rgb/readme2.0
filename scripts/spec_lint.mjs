@@ -5,6 +5,7 @@
      ② ID/SLUG ：apps/<slug>.md 嘅 id 必須喺 CATALOG.md；檔名＝slug；名稱同目錄唔對就 WARN
      ③ BRANCH  ：configs／scope 中段支部代號只准 gh|cubs|scout|vs|rs
      ④ SECTIONS：每個 apps/*.md 有齊 ## 1. … ## 14.（14 節唔准缺）
+     ⑤ BUILDING：每個 app 要填 building ＋ furniture，值唔准出七座／四位範圍
      ⑤ REGRESS ：舊字眼唔准翻生（?t=／?app=／member_id／book:unit:／members:all:write／審計永久／rover 代號…）
    用法： node scripts/spec_lint.mjs [repo-path] [--json]
    任何 FAIL -> exit 1；WARN 唔阻塞。零第三方依賴。
@@ -114,6 +115,18 @@ export function lint(root) {
       else if (!scopeOk(s)) add('FAIL', 'A1-scope-unregistered', rel, 0, `scope '${s}' 唔喺 SCOPE.md 對照表`);
     }
 
+    // ②b 建物／傢俱
+    if (!base.startsWith('_')) {
+      const BUILDINGS = ['tavern', 'guildhall', 'missionhall', 'trialtower', 'myroom', 'store', 'library'];
+      const FURNITURE = ['bulletin', 'counter', 'shelf', 'table'];
+      const b = field(txt, 'building');
+      const fu = field(txt, 'furniture');
+      if (!b) add('FAIL', 'A5-missing-building', rel, 0, 'frontmatter 冇 building（WORLD §1.1 七座之一）');
+      else if (!BUILDINGS.includes(b)) add('FAIL', 'A5-building', rel, 0, `building '${b}' 唔係七座之一（tavern|guildhall|missionhall|trialtower|myroom|store|library）`);
+      if (!fu) add('FAIL', 'A5-missing-furniture', rel, 0, 'frontmatter 冇 furniture（WORLD §1.2 四位之一）');
+      else if (!FURNITURE.includes(fu)) add('FAIL', 'A5-furniture', rel, 0, `furniture '${fu}' 唔係四位之一（bulletin|counter|shelf|table）`);
+    }
+
     // ③ configs 支部代號
     for (const c of listField(txt, 'configs'))
       if (!BRANCHES.has(c)) add('FAIL', 'A3-branch', rel, 0, `config '${c}' 唔係指定支部代號（gh|cubs|scout|vs|rs）`);
@@ -192,7 +205,7 @@ if (isMain) {
     console.log(JSON.stringify({ version: VERSION, root, fails: fails.length, warns: warns.length, findings }, null, 2));
   } else {
     for (const f of findings) console.log(`${f.level} ${f.id} ${f.file}:${f.line} ${f.detail}`);
-    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／支部代號／14 節／回歸）`);
+    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／建物／支部代號／14 節／回歸）`);
   }
   process.exit(fails.length ? 1 : 0);
 }

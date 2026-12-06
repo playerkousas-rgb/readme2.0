@@ -37,6 +37,10 @@
 | **L6** | AI | GEMINI | 領袖 |
 | **L7** | 治理 | 規格、版號、審計、私隱 | — |
 
+**層 ≠ 建物。** 層講「邊個負責」（平台／中央／旅團／工具／內容／基建／AI／治理）；建物講「擺邊」（[WORLD](WORLD.md) §1）。
+
+**一個 App 上架要兩樣都答**：幾層（責任）＋邊座（位置）。
+
 **三鐵律**：
 
 1. 一個 App 只屬一層。
@@ -127,7 +131,9 @@
 | `slug` | `knotmaster` | 唯一鍵；路由 `/app/<slug>` |
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語 |
-| `layer`／`category` | L3／技能工具 | 篩選 |
+| `layer`／`category` | L3／技能工具 | 責任層 |
+| `building` | `library` | **邊座**：`tavern`／`guildhall`／`missionhall`／`trialtower`／`myroom`／`store`／`library` |
+| `furniture` | `bulletin` | **邊個位**：`bulletin`／`counter`／`shelf`／`table` |
 | `icon` | `/icons/icon-192.png` | 目錄卡 |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
 | `access_mode` | `entry-gate`／`open`／`closed` | 大廳有冇卡 |
@@ -151,13 +157,15 @@
 
 ---
 
-## 9. 加一個 App（5 步）
+## 9. 加一個 App（7 步）
 
+0. **定位** — 答 [WORLD](WORLD.md) §1.3 三條（動詞／邊個／形狀）。**答唔到就停。**
 1. **攞號** — 喺本目錄攞下一個未用號。退役號唔重用。
 2. **寫 spec** — `apps/<slug>.md` 用 [`APPS.md`](APPS.md) 模板，14 節填齊。
 3. **定 scope** — 用 [`SCOPE.md`](SCOPE.md)；新 scope 先入表。
 4. **上架設定** — `apps` 表填齊 §8。
 5. **驗收** — `APPS.md` §11 真機逐條 ＋ §5 自檢 ＋ 跑 lint 全綠。
+6. **記錄** — 喺 `../CHANGELOG.md` 加一行。
 
 ---
 
@@ -169,6 +177,9 @@
 - ❌ 號碼重用
 - ❌ 未寫 spec 就寫 code
 - ❌ 未做 schema 對照就合併資料表
+- ❌ 加第九座建物
+- ❌ 一個 App 屬兩座建物
+- ❌ 答唔到三條就上架
 
 ---
 

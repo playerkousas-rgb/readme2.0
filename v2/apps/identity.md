@@ -4,6 +4,8 @@ slug: identity
 name_zh: 身份核心
 name_en: Identity Core
 layer: L0
+building: myroom
+furniture: counter
 category: 平台
 status: planned
 version: v2.0.0
@@ -164,7 +166,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 ## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 上游系統 | 現時 91 個 App 各自閘／部分無閘（[WORLD](../WORLD.md)：21 有閘、43 未接） |
+| 上游系統 | 現行系統各自閘／部分無閘 |
 | 上游資料 | 現有帳戶是否連結 SCOUT ID／成人 Email、是否搬 memberships，需先盤點與去重；不得預設所有舊帳戶都作廢或自動合併 |
 | 切換 | 新系統上線時舊系統仍在線；以批准申請／經核對的 SCOUT ID、Email 與 unit roster 分批遷移，提供回滾與人工對帳 |
 | 回滾 | 新增表可 drop；`members` 改動只加欄（`role` 值域擴張係向後兼容） |

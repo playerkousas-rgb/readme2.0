@@ -4,6 +4,8 @@ slug: store
 name_zh: APP STORE 殼
 name_en: App Store Shell
 layer: L0
+building: store
+furniture: shelf
 category: 平台
 status: planned
 version: v2.0.0

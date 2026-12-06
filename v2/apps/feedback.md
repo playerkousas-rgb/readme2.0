@@ -4,6 +4,8 @@ slug: feedback
 name_zh: 回報與意見
 name_en: Feedback
 layer: L0
+building: tavern
+furniture: counter
 category: 平台功能
 status: planned
 version: v2.0.0

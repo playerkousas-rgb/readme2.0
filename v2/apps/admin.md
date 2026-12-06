@@ -4,6 +4,8 @@ slug: admin
 name_zh: ADMIN 管理台
 name_en: Admin Console
 layer: L0
+building: guildhall
+furniture: counter
 category: 平台
 status: planned
 version: v2.0.0

@@ -34,6 +34,8 @@ const appMd = (over = {}) => `---
 id: ${over.id ?? 'TOOL-002'}
 slug: ${over.slug ?? 'knotmaster'}
 name_zh: ${over.name_zh ?? '繩結大師'}
+building: ${over.building ?? 'store'}
+furniture: ${over.furniture ?? 'shelf'}
 configs: ${over.configs ?? '[]'}
 scopes: ${over.scopes ?? '[tool:knot:read]'}
 ---
@@ -112,4 +114,25 @@ test('⑤ R3：已作廢深層連結 `?app=` 會被捉', () => {
 test('真 v2 規格包：0 FAIL（每次改完 spec 都要綠）', () => {
   const r = lint(ROOT);
   assert.equal(fails(r).length, 0, JSON.stringify(fails(r), null, 2));
+});
+
+test('⑨ 建物：冇 building／furniture → FAIL', () => {
+  const md = appMd({}).replace(/^building:.*\n/m, '').replace(/^furniture:.*\n/m, '');
+  withRepo({ 'knotmaster.md': md }, SPEC_MD, (r) => {
+    const codes = fails(r).map((f) => f.id);
+    assert.ok(codes.includes('A5-missing-building'), JSON.stringify(r, null, 2));
+    assert.ok(codes.includes('A5-missing-furniture'), JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑨ 建物：第九座 → FAIL', () => {
+  withRepo({ 'knotmaster.md': appMd({ building: 'castle' }) }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A5-building'), JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑨ 建物：亂填傢俱位 → FAIL', () => {
+  withRepo({ 'knotmaster.md': appMd({ furniture: 'carpet' }) }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A5-furniture'), JSON.stringify(r, null, 2));
+  });
 });
