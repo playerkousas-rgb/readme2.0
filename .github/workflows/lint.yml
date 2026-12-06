@@ -1,0 +1,25 @@
+name: lint
+
+# 2.0 真理倉自查：每次 push／PR 都跑（零依賴，唔使 npm install）
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: 規格一致性（scope／id-slug／支部代號／14 節／舊字眼回歸）
+        run: node scripts/spec_lint_v1.0.mjs .
+      - name: 內部連結（v2/ + docs/）
+        run: node scripts/link_lint_v1.0.mjs .
+      - name: 守護測試
+        run: node --test "scripts/*.test.mjs"

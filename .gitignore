@@ -1,0 +1,40 @@
+# 純文件倉 — 極簡（唔好變肥）
+# 本機編輯器 / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# 垃圾檔
+*.log
+*.bak
+*.tmp
+*.old
+*.orig
+*.swp
+
+# 萬一有人喺度試 build（呢個倉只應該有 MD + 檢查腳本）
+node_modules/
+dist/
+build/
+out/
+.vercel/
+.cache/
+coverage/
+
+# Secret：只可以有 .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+credentials*.json
+
+# 大檔 / binary
+*.zip
+*.tar.gz
+*.psd
+*.mp4
+*.mov
