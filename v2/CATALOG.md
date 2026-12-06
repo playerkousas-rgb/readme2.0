@@ -82,13 +82,13 @@
 | 編號 | 名稱 | config |
 |:--:|---|---|
 | `TRP-01` | 旅系統（含點名）| — |
-| `TRP-02` | 支部 portal | `gh`／`cubs`／`scout`／`vs`／`rs` |
-| `TRP-04` | 個人面板 BOOK 區塊 | `cubs`／`scout`／`vs`／`rs` |
+| `TRP-02` | 支部 portal | `cubs`／`scout`／`vs`／`rs` |
+| `TRP-04` | **個人面板**（含 BOOK 區塊、五大職業、展示櫃）| `cubs`／`scout`／`vs`／`rs`／`staff` |
 | `TRP-05` | BADGE／進度追蹤 | `cubs`／`scout`／`vs`／`rs` |
 
 **冇 `TRP-03`。** BADGE 就係進度追蹤，唔另設。
 
-小童軍（`gh`）冇 BADGE／進度系統；年資徽章記錄留喺 `TRP-02` 支部 portal 內。
+**冇小童軍（`gh`）。** 小朋友唔用程式（冇手機）。四個支部，四個 config。
 
 ---
 
@@ -195,6 +195,9 @@
 - ❌ 同一 MAJOR 內改骨架
 - ❌ 一個 App 屬兩座建物
 - ❌ 答唔到三條就上架
+- ❌ 開小童軍（`gh`）
+- ❌ 兩個 enum 用同名值
+- ❌ 職業寫死喺我方（職業係旅團嘅）
 
 ---
 

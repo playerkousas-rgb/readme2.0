@@ -181,7 +181,7 @@ data_sensitivity: low         # low | medium | high；high 唔准用 Canvas／�
 ```yaml
 id: TRP-04
 slug: book
-configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
+configs: [cubs, scout, vs, rs]     # 四個支部；冇小童軍（gh）
 ```
 
 | 節 | 合併族要額外寫 |

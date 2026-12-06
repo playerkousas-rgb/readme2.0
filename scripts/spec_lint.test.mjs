@@ -174,3 +174,9 @@ test('⑪ 講「入口係建物卡」→ PASS', () => {
     assert.equal(r.filter((f) => f.id === 'A7-app-card').length, 0, JSON.stringify(r, null, 2));
   });
 });
+
+test('⑫ 冇小童軍：config gh → FAIL', () => {
+  withRepo({ 'knotmaster.md': appMd({ configs: '[gh]' }) }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A3-branch'), JSON.stringify(r, null, 2));
+  });
+});

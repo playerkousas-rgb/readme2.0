@@ -1,7 +1,7 @@
 ---
 id: TRP-04
 slug: book
-name_zh: 個人面板（BOOK 區塊）
+name_zh: 個人面板
 name_en: Character Panel
 layer: L2
 building: badgehouse
@@ -35,7 +35,7 @@ configs: [cubs, scout, vs, rs]   # 四本並存；每個人同時只有一本（
 
 | 職業 | BOOK |
 |---|:--:|
-| `gh` 小童軍 | ❌（成長面板）|
+
 | `cubs`／`scout`／`vs`／`rs` | ✅ |
 | `leader` | ❌（管理面板）|
 
@@ -48,7 +48,7 @@ configs: [cubs, scout, vs, rs]   # 四本並存；每個人同時只有一本（
 | 童軍成員 | 考完章 | 1 分鐘 | 見到自己進度、知差幾多 |
 | 家長（`parent`，經 `guardian_links`） | 偶爾 | 1 分鐘 | 只讀自己小朋友 |
 | 獲授權旅團管理者 | 換屆 | 30 分鐘 | 只匯出明確獲授權範圍內的資料；平台 owner 身份本身不授予全旅紀錄存取 |
-| 小童軍 `gh` | — | — | **不適用**：小童軍冇 BOOK，只有支部 portal 嘅「年資記錄」頁（`00-OVERVIEW` §3） |
+
 
 ## 3. 功能（M／O／X）
 ### 3.1 共通功能
@@ -155,7 +155,7 @@ configs: [cubs, scout, vs, rs]   # 四本並存；每個人同時只有一本（
 |---|---|
 | 有 4 個 repo，名對應 4 個支部 | 4 個 repo 嘅**實際資料表結構**（未睇 code） |
 | 都要「記人 × 記項目 × 記日期」 | 各支部嘅**分類清單**有冇官方標準（你可能有紙本） |
-| 小童軍冇 BOOK | `cubs` 同 `scout` 嘅**考核項目**差異幾大 |
+| 冇小童軍 | `cubs` 同 `scout` 嘅**考核項目**差異幾大 |
 
 ## 13. 未做／限制（誠實）
 - 未做：相片／附件、家長簽核、列印 PDF。

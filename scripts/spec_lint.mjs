@@ -15,7 +15,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const VERSION = '1';
-const BRANCHES = new Set(['gh', 'cubs', 'scout', 'vs', 'rs']); // 01-DECISIONS §1；樂行＝rs（2026-12-04 拍板）
+// 四個支部。冇 gh（小童軍）——小朋友唔用程式（WORLD §1.1）
+const BRANCHES = new Set(['cubs', 'scout', 'vs', 'rs']);
 const SCOPE_TOKEN = /^[a-z][a-z0-9_-]*(?::[a-z0-9<>{}|*_-]+){1,2}$/;
 const ID_SHORTHAND = /\b(?:PLAT|CEN|TRP|TOOL|CONTENT|INFRA|AI|GOV)-\d{2,3}a?(?:\/\d{2,3}a?)*\b/g;
 
@@ -137,7 +138,7 @@ export function lint(root) {
 
     // ③ configs 支部代號
     for (const c of listField(txt, 'configs'))
-      if (!BRANCHES.has(c)) add('FAIL', 'A3-branch', rel, 0, `config '${c}' 唔係指定支部代號（gh|cubs|scout|vs|rs）`);
+      if (!BRANCHES.has(c)) add('FAIL', 'A3-branch', rel, 0, `config '${c}' 唔係指定支部代號（cubs|scout|vs|rs）`);
 
     // ④ 14 節
     const secs = new Set([...txt.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1])));
