@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* 內部連結檢查（LINK LINT）——docs/、v2/ 之間搬檔、改路徑之後最容易靜靜死連結。
+/* 內部連結檢查（LINK LINT）——v2/ 內部搬檔、改路徑之後最容易靜靜死連結。
+   2026-12-06：1.0 docs/ 已刪，掃描範圍只剩 v2/。
    檢查：
      ① 相對連結目標存在（.md／.csv／圖片／目錄）
      ② 錨點（#section）目標檔入面真係有對應標題（只驗同 repo 內檔案）
@@ -13,7 +14,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const VERSION = 'v1.0';
-const SCAN_DIRS = ['v2', 'docs'];
+const SCAN_DIRS = ['v2'];
 const read = (p) => { try { return readFileSync(p, 'utf8'); } catch { return ''; } };
 
 /* GitHub 式錨點：細楷、去標點、空格轉 '-'；中文保留 */
@@ -101,7 +102,7 @@ if (isMain) {
     console.log(JSON.stringify({ version: VERSION, root, fails: fails.length, warns: warns.length, findings }, null, 2));
   } else {
     for (const f of findings) console.log(`${f.level} ${f.id} ${f.file}:${f.line} ${f.detail}`);
-    console.log(`\nLINK LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2/ + docs/ 內部連結）`);
+    console.log(`\nLINK LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2/ 內部連結）`);
   }
   process.exit(fails.length ? 1 : 0);
 }

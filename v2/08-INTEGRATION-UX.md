@@ -165,6 +165,67 @@ const apiKey=""; // 【唔好改】Canvas 會攔截呢個 fetch，用成員自�
 
 ---
 
+## 1d. 嵌入政策：邊個可以嵌我哋（`frame-ancestors`）
+
+> **用戶 2026-12-06 指示**：「有人想嵌佢咪仲好，D 帳密都係我度但有人想幫手推廣」。
+> 方向正確，但要**分兩層**——公開頁面開放嵌入係推廣；登入頁面開放嵌入係 clickjacking。
+
+### 1d.1 兩層
+
+| 層 | 內容 | `frame-ancestors` | 理由 |
+|---|---|---|---|
+| **公開層** | 服務平台（`/app/district`）、通告列表（`/app/circulars` 公開部分）、工具 App、Store 目錄 | **開放**（指定友好網域或 `*`）| 本來就公開；多一個推廣渠道 |
+| **登入後層** | 名牌、信箱、BOOK、Store 收藏、`/app/feedback`、任何 `/api/*` | **只准 `'self'`** | 用戶已登入 → 有人誘導撳掣 = clickjacking |
+
+### 1d.2 Clickjacking 點解係真風險（唔需要知帳密）
+
+```
+攻擊者網站：<h1>🎉 童軍優惠！撳呢度領取！</h1>
+             <iframe src="…" style="opacity:0.01; position:absolute; top:0">
+```
+
+用戶已登入 → iframe 內係**已登入嘅畫面**。用戶撳「領取」→ 實際撳到 iframe 內嘅「確認」。
+
+- **`window.confirm()` 會顯示**，所以唔係完全無防線。
+- 但用戶會以為「確認」係優惠嘅一部分。
+- 1.0 `scoutbadge` 實測有 **16 個 `confirm()`**（重設密碼／停用帳號／匯入），全部係可被誘導嘅操作。
+
+### 1d.3 正確實作（`next.config.js` 或 `vercel.json`）
+
+```js
+const EMBED_PUBLIC   = "'self' https://www.skwscout.org.hk https://skwscout.org.hk";
+const EMBED_INTERNAL = "'self'";
+
+// 公開路徑
+{ source: '/app/district/:path*',  headers:[{key:'Content-Security-Policy', value:`frame-ancestors ${EMBED_PUBLIC}`}] }
+{ source: '/app/circulars/:path*', headers:[{key:'Content-Security-Policy', value:`frame-ancestors ${EMBED_PUBLIC}`}] }
+
+// 登入路徑
+{ source: '/app/:path*',  headers:[{key:'Content-Security-Policy', value:`frame-ancestors ${EMBED_INTERNAL}`}] }
+{ source: '/api/:path*',  headers:[{key:'Content-Security-Policy', value:`frame-ancestors 'none'`}] }
+```
+
+**鐵則**：
+
+- ❌ **唔准**用 `X-Frame-Options`——`DENY`／`SAMEORIGIN` 只會直接封死嵌入，冇白名單能力。`frame-ancestors` 係唯一正確做法。
+- ⚠️ **順序重要**：`/app/:path*` 嘅 `'self'` 要**喺**公開路徑**之後**，或者公開路徑要更精確（Next.js 由上而下匹配）。
+- ⚠️ **同源 App 之間嘅 iframe 面板唔受影響**（`'self'`）。
+
+### 1d.4 我哋嵌人哋：一律唔嵌
+
+- 真正嘅**外站**（YouTube、地圖、第三方）一律**開新窗**＋標示「外部網站」。唔 iframe 外站（安全＋體驗＋對方 CSP 未必准）。
+- 1.0 遗留問題：`cubsbadge` `vercel.json` 有 `X-Frame-Options: SAMEORIGIN`，而 `scoutbadge` **完全冇** `frame-ancestors`（可以被任何人嵌）。**兩者都要喺退役前修**，但唔屬於 2.0 範圍。
+
+### 1d.5 驗收
+
+- [ ] `/app/district` 由區官網 iframe → **載入成功**
+- [ ] `/app/book` 由外部網站 iframe → **被瀏覽器攔截**（console 有 `frame-ancestors` 錯誤）
+- [ ] `/api/*` 冇任何 `frame-ancestors` 漏洞
+- [ ] 冇任何地方用 `X-Frame-Options`
+- [ ] 對外連結全部開新窗＋「外部網站」標示
+
+---
+
 ## 2. 統一用戶旅程（三種模式共用骨架）
 
 1. **入**：大廳建物卡／道具店卡／深層連結 `/app/<slug>` →（未登入先走登入 → **回原目標**，唔係回首頁）。

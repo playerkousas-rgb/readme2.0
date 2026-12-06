@@ -141,7 +141,7 @@
 **影響**：
 - 每個 App 開工前**必須**有一份 [02-APP-SPEC](02-APP-SPEC.md) 規劃書（唔准「邊做邊想」）。
 - 每個 App 用同一套：分類代號、目錄位置、驗票方式、設計 token、圖標、雙語、版號。
-- 舊 App 喺新 App **驗收通過 + 資料搬完**之後才退役（1.0 接閘現況：21 已接／43 未接，摘要見 [docs/51](../docs/51-whitelist-rollout-list.md)）。
+- 舊 App 喺新 App **驗收通過 + 資料搬完**之後才退役（1.0 接閘現況：21 已接／43 未接，摘要見 [10-STANDARDS](10-STANDARDS.md)）。
 **跟進**：`v2/apps/<slug>.md` 一個 App 一份，Agent 只讀自己嗰份＋[02-APP-SPEC](02-APP-SPEC.md)。
 
 ---
@@ -184,7 +184,7 @@
 | 4 | 通告公開（兩層方案） | 2026-11-26 | 通告要登入才能用 |
 | 5 | 中央身份 owner 2 部機例外 | 2026-11-26 | 中央 World 帳戶一律沿用單活躍 session；舊文所述 CEN-01／TRP-01 local account 例外已由 §15–16 的 World 身份／旅團 roster 模式取代 |
 | 6 | GEMINI 做入口 | 2026-11-26 | Canvas 類分享即漏 |
-| 7 | 約 70 個 App 合成一個 monolith | 2026-11-26 | 見 [docs/63](../docs/63-system-blueprint-six-parts.md) §6 |
+| 7 | 約 70 個 App 合成一個 monolith | 2026-11-26 | 見 [00-OVERVIEW](00-OVERVIEW.md) §6 |
 | 8 | 逐個 App 推出 2.0 | 2026-11-26 | 一次過全部上架 |
 | 9 | 3D 世界／可走動 3D 元宇宙做 World 介面 | 2026-12-04 | 用戶定案改用 2D 像素風遊戲大廳、點擊進入（§24） |
 
@@ -315,7 +315,7 @@
 
 - 使用一個由 World identity 管理的中央 owner 帳戶／role；伺服器端按 World session＋不可由使用者自行修改的 account ID／`owner` scope 授權，不在每個 App 建立同名本地超管帳戶或重複密碼。純靜態、無後端的工具不設本地超管登入。
 - `creator` 是私下的帳號代號偏好，不是密碼或授權憑證；不在 App 標題／頁首、原始碼註解、README、前端 bundle、URL、API response、名冊或面向一般用戶的介面出現。owner 身份對應／bootstrap 設定與 break-glass secret 以 server-side Vercel Environment Variables 管理，毋須 owner 手動改 SQL；確切變數名與初始化流程建置時再定。World Auth／Supabase 在後台儲存身份與審計資料，不等於要求用戶直接操作 SQL。實際密碼、PIN、key 不寫入 Git 或前端；World 登入密碼不以明文環境變數取代正常身份驗證。**不要要求用戶在聊天提供密碼。**
-- UI、名冊及一般 API 不顯示／列出超管帳號；不在頁首放 `SUPER ADMIN`、帳號或 `PW`。若需管理入口，使用既有的 World SSO＋scope；隱藏 break-glass key 僅按 [docs/04-settings-super](../docs/04-settings-super.md) 的 server-side、限速、單次授權及 audit 規則，不能成為繞過 RLS 的常規後門。
+- UI、名冊及一般 API 不顯示／列出超管帳號；不在頁首放 `SUPER ADMIN`、帳號或 `PW`。若需管理入口，使用既有的 World SSO＋scope；隱藏 break-glass key 僅按 [10-STANDARDS §6](10-STANDARDS.md#6-設定層break-glass世界級) 的 server-side、單次授權規則；**用戶拍板：`SUPER_KEY` 零痕跡，唔寫 audit**，不能成為繞過 RLS 的常規後門。
 - 所有管理操作仍按 least privilege、逐次驗權及 audit；不因指定 owner 帳戶而把密碼硬編碼到每個 App。
 - 上線前驗收：production／testing 均以私下建立的測試 owner identity 測試；掃描 repo、前端 bundle、頁首及 API response，確認無帳號／密碼／PIN／key 洩漏；測試用憑證只在測試環境使用並按流程輪替。
 - **2026-12-04 用戶確認**：全系統一個終極管理角色——**管理員＝GM＝超管＝owner＝SHEEP（用戶本人）**。內部帳號標籤由 `creator` 更新為 **SHEEP**（同一個人／帳戶）；「GM」係遊戲內職銜稱謂。SHEEP 標籤照以上保密規則（唔入 UI／頁首／前端 bundle／Git）；權限照舊 `owner` scope＋後端逐次驗，唔因 SHEEP 而有任何硬編碼特權。遊戲內各 GM 面板（[06-WORLD-UI](06-WORLD-UI.md) §4）都係呢同一個 owner 身份操作。

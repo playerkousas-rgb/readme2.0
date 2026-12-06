@@ -108,7 +108,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 ### 6.1 v1.1 → 2.0 必做遷移（**未寫**）
 | # | 改動 | 為何 |
 |:--:|---|---|
-| 1 | `members.role` 只有 `member`/`owner` → 加 `admin`/`leader`（或**完全改用 `memberships` 判角色**，`members.role` 只留 `owner`） | 一個 user 一個 role 唔夠（docs/64 §3.1） |
+| 1 | `members.role` 只有 `member`/`owner` → 加 `admin`/`leader`（或**完全改用 `memberships` 判角色**，`members.role` 只留 `owner`） | 一個 user 一個 role 唔夠（1.0 `docs/64` §3.1，已刪） |
 | 2 | `members.unit_name text` → 正規化成 `memberships` 多對多 | 一個人可同時係領袖＋家長 |
 | 3 | 新增 `ticket_jti` 表 | 票一次性，防重放 |
 | 4 | `login_world_account()` 要回 `account_id`、identity kind、active memberships/scopes | 票只帶 `sub` 身份證明；權限由後端即時查 |
@@ -166,7 +166,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 ## 12. 版號與遷移
 | 項 | 內容 |
 |---|---|
-| 舊系統 | 現時 91 個 App 各自閘／部分無閘（[docs/51](../../docs/51-whitelist-rollout-list.md)：21 有閘、43 未接） |
+| 舊系統 | 現時 91 個 App 各自閘／部分無閘（[10-STANDARDS](../10-STANDARDS.md)：21 有閘、43 未接） |
 | 舊資料 | 現有帳戶是否連結 SCOUT ID／成人 Email、是否搬 memberships，需先盤點與去重；不得預設所有舊帳戶都作廢或自動合併 |
 | 切換 | 2.0 上線時舊系統仍在線；以批准申請／經核對的 SCOUT ID、Email 與 unit roster 分批遷移，提供回滾與人工對帳 |
 | 回滾 | 新增表可 drop；`members` 改動只加欄（`role` 值域擴張係向後兼容） |

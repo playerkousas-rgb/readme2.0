@@ -16,8 +16,8 @@
 | 知資料庫／RLS／雙 project | [`v2/07-DATA-CONTRACT.md`](v2/07-DATA-CONTRACT.md) |
 | 知接駁其他系統點做 | [`v2/08-INTEGRATION-UX.md`](v2/08-INTEGRATION-UX.md) |
 | 睇所有決策 | [`v2/01-DECISIONS.md`](v2/01-DECISIONS.md)（歷史喺 [`01a-HISTORY`](v2/01a-HISTORY.md)） |
-| 查圖標／版號／版權／雙語規則 | [`docs/README.md`](docs/README.md) |
-| 查 91 個舊 repo 點分類 | [`docs/readme-2.0-inventory.csv`](docs/readme-2.0-inventory.csv) |
+| 查圖標／版號／版權／雙語規則 | [`v2/README.md`](v2/README.md) |
+| 查 91 個舊 repo 點分類 | [`v2/refs/repo-inventory.csv`](v2/refs/repo-inventory.csv) |
 
 **入口總覽**：[`v2/README.md`](v2/README.md)（讀嘅次序、現況睇板、三條鐵律、唔准做）。
 
@@ -48,7 +48,7 @@
 
 ```bash
 node scripts/spec_lint_v1.0.mjs .   # scope／id-slug／支部代號／14 節／舊字眼回歸
-node scripts/link_lint_v1.0.mjs .   # v2/ + docs/ 內部連結冇死
+node scripts/link_lint_v1.0.mjs .   # v2/ 內部連結冇死
 node --test "scripts/*.test.mjs"   # 兩者嘅守護測試（15 條）
 ```
 
@@ -73,20 +73,11 @@ v2/                     2.0 規格包（唯一真相）
 ├── 07-DATA-CONTRACT.md 雙 project、資料域、RLS、備份
 ├── 08-INTEGRATION-UX.md 接入模式、用戶旅程
 ├── 09-MONOREPO-LAYOUT.md 一個 repo／一個 project／一個 origin（M1 必讀）
+├── 10-STANDARDS.md     G／V／W／L／S 全站標準（唯一標準來源）
 ├── apps/               每個 App 一份規劃書（現有 7 份＋模板）
-└── refs/               世界介面參考圖
+└── refs/               世界介面參考圖 ＋ repo 對照 CSV
 
-docs/                   2.0 仍然有效、但 v2 冇寫嘅規則（＋1.0 指針）
-├── README.md           索引：邊份係規則、邊份係指針
-├── 33-icon-standard.md G11 圖標 9 檔
-├── 13-versioning.md    V1–V6 雙版號
-├── 12-copyright-scout-system.md  W1–W8 版權／水印
-├── 44-bilingual-ui.md  L1–L6 雙語
-├── 04-settings-super.md 設定層＋hidden super admin
-├── 51／61／62／63     1.0 指針頁（已被 2.0 取代）
-└── readme-2.0-inventory.csv  91 repo 對照（現役數據）
-
-scripts/
+scripts/                 檢查工具（唔屬規格）
 ├── spec_lint_v1.0.mjs / .test.mjs   v2 規格一致性
 └── link_lint_v1.0.mjs / .test.mjs   內部連結
 ```
@@ -101,4 +92,4 @@ scripts/
 - ❌ 冇 schema 對照就合併舊 repo
 - ❌ 自創 App 編號或 scope
 - ❌ 一個 App 一個 Vercel project／子網域（A5 已推翻）；❌ 開新窗去另一個網域
-- ❌ 喺 `docs/` 重寫 `v2/` 已有嘅規則（有就寫指針）
+- ❌ 開新 `docs/` 資料夾（標準一律寫入 `v2/10-STANDARDS.md`）

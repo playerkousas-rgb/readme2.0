@@ -76,7 +76,7 @@ test('外鏈唔上網驗（唔會因網絡失敗）', () => {
   withRepo({ 'v2/README.md': '# R\n- [外](https://example.com/nope)\n' }, (r) => assert.equal(r.length, 0));
 });
 
-test('真 repo：v2/ + docs/ 0 FAIL（搬檔後必綠）', () => {
+test('真 repo：v2/ 0 FAIL（搬檔後必綠）', () => {
   const r = lint(ROOT);
   assert.equal(fails(r).length, 0, JSON.stringify(fails(r), null, 2));
 });

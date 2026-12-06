@@ -100,7 +100,7 @@ configs: []
 - [ ] 跨支部無 grant → 403＋audit；撤回 grant 後即 403
 - [ ] 旅長職務唔可以越到別旅
 - [ ] 用 member 帳戶直打 REST 讀點名表別人紀錄 → 失敗（RLS）
-- [ ] 中英切換（[L1–L6](../../docs/44-bilingual-ui.md)）、圖標 9 檔（[G11](../../docs/33-icon-standard.md)）、`© SCOUT SYSTEM`（[W1](../../docs/12-copyright-scout-system.md)）、雙版號（[V1](../../docs/13-versioning.md)）、`noindex`
+- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
 
 ## 12. 版號與遷移
 | 項 | 內容 |

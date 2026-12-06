@@ -1,7 +1,7 @@
 # v2.0 — 分類目錄（App 編號、合併去向、待確認）
 
 > **呢份係 2.0 嘅「貨架」**：每個 App 有固定編號，你同 Agent 都用同一個號講嘢。
-> **逐個 repo 對照（可篩可排）**：[`../docs/readme-2.0-inventory.csv`](../docs/readme-2.0-inventory.csv)
+> **逐個 repo 對照（可篩可排）**：[`refs/repo-inventory.csv`](refs/repo-inventory.csv)
 > **一頁數字**：91 個 public repo → **約 70 個 2.0 App**（27–28 個 repo 合併成 9 個合併目標＝7 個 App＋2 個子模組併入、1 個退役）＋ 2 個全新（身份核心、ADMIN）。
 
 ---
@@ -89,6 +89,7 @@
 | `PLAT-02` | 中央身份核心（開戶、登入、票、1 部機；只管 central apps） | — | **新增** | 寄生 `PLAT-01` 的 `/login`、`/api/ticket` |
 | `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `scout-admin`（REPO ADMIN；**用戶 2026-12-04 指明**：原本做登記＋回報） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
 | `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `account_id`；通知 link 指站內深層連結（`/app/circulars/notice/<id>`） |
+| `PLAT-05` | 回報與意見（任何畫面撳得到；錯誤畫面自動帶入）| `scout-admin`（回報部分）| 重建 | **2026-12-06 新增**：1.0 只有 `feedback_items` 表、冇入口；大廳固定入口＋錯誤邊界自動提交；見 [`apps/feedback.md`](apps/feedback.md) |
 
 ### L1 中央生態（5 個系統；子模組唔另立門戶）
 
@@ -215,9 +216,9 @@
 | `app_id` | `TOOL-002` | 對應本目錄 |
 | `name_zh`／`name_en` | 繩結／Knots | 雙語顯示 |
 | `layer`／`category` | L3／技能工具 | 分類、篩選 |
-| `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G11](../docs/33-icon-standard.md)） |
+| `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G11](10-STANDARDS.md#1-g-圖標全站一套)） |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
-| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照留喺 [docs/62](../docs/62-one-control-plane-for-all-apps.md)）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
+| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §12；1.0 對照已併入 [06-WORLD-UI](06-WORLD-UI.md) §6）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
 | `open_mode` | `panel`／`scene`／`full`／`gas`／`canvas` | 喺大廳點呈現。前三個係站內呈現（[06-WORLD-UI](06-WORLD-UI.md) §4）；`gas`＝外部 GAS leaf，經 sig 直連（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §1a），**冇 route**；`canvas`＝Gemini Canvas artifact（§1b），**冇 route、冇部署** |
 | `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域。`open_mode=gas`／`canvas` 嘅 App **冇 route**，留空 |
 | `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |

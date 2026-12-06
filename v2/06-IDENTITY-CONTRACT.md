@@ -151,6 +151,104 @@
 
 ---
 
+## 10a. 代理層契約（`/api/proxy`）— 2026-12-06 加，源於 1.0 實測
+
+> **背景**：1.0 三個系統嘅 `/api/proxy` 質素差天共地。`member-portal`（服務平台）同 `scoutbadge` 本身正確；`cubsbadge` 曾經用黑名單，漏咗 `load`／`getConfig`／`getAllUsers`，導致**匿名請求借 server-side API key 讀走 14 名真成員姓名／YMIS／小隊**。
+>
+> **2.0 嘅代理層一律照本節做。** 呢節嘅每一條都係由實測得出，唔係理論。
+
+### 10a.1 三條不可違反
+
+| # | 規則 | 反例（1.0 真實發生過）|
+|:--:|---|---|
+| 1 | **白名單，唔係黑名單** | `SENSITIVE_ACTIONS` 漏咗 `load` → 全旅資料外洩 |
+| 2 | **冇憑證＝拒絕，零上游 fetch** | 匿名請求仍會 `fetch` 上游 GAS，借 server 嘅 key |
+| 3 | **逐欄位白名單，唔係整個 payload 轉發** | 前端自填 `role:'owner'` 直接生效（E4）|
+
+### 10a.2 GET 白名單（只准列舉式讀取）
+
+```js
+const PUBLIC_GET = new Set([
+  'getConfig', 'getSystem', 'getPublicInfo',
+  'listCourseLinks', 'listVenues', 'listItems',
+  'listAnnouncements', 'listDistrictTroops', 'listPublicWarrants',
+]);
+```
+
+- **只准 `list*`／`getPublic*`／`getSystem` 呢類「目錄式」讀取**。
+- **一律禁止**：`load`／`getMembers`／`getAllUsers`／`getConfig`（如含敏感欄）／`exportAll`／任何回傳個人資料嘅 action。
+
+> 呢個清單直接抄 `member-portal`（實測正確）：`getAllUsers` 會被擋，`listDistrictTroops` 會放行。
+
+### 10a.3 POST：逐欄位白名單
+
+```js
+// 正確：逐個 action 明列允許嘅欄位
+const POST_SCHEMA = {
+  venue:        ['date', 'timeSlot', 'purpose', 'contact', 'note'],
+  stock:        ['itemId', 'qty', 'purpose'],
+  stockBatch:   ['items', 'purpose'],
+  activityNotice:['troop', 'activity', 'date', 'contact'],
+  feedback:     ['subject', 'body', 'contact'],
+  visit:        ['date', 'purpose', 'contact'],
+  courseReg:    ['courseId', 'name', 'unit', 'contact'],
+};
+```
+
+- **唔准** `{ ...payload }` 直接轉發。
+- 未列入 schema 嘅欄位 → **丟棄**（唔係報錯，避免洩漏 schema）。
+- 伺服器**再驗**：`getSystem().locked` 為真 → 拒所有寫入。
+
+### 10a.4 五條硬性防護
+
+| 防護 | 值 | 理由 |
+|---|---|---|
+| **限流** | 20 次／10 分鐘／IP | 防灌爆 GAS quota |
+| **body 上限** | ≤4.5MB | Vercel 硬限 4.5MB；提早回 413 |
+| **上游 timeout** | 15 秒 | 唔好令用戶等到無了期 |
+| **錯誤遮蔽** | 唔回傳上游原文 | 上游錯誤可能含 key／URL |
+| **回傳 sanitize** | 逐欄位剔除 | 上游多咗欄位都唔會漏 |
+
+```js
+function safeUpstreamError(e) {
+  // 永遠唔回傳 e.message（可能含 key）
+  return { ok:false, error:'上游暫時無法回應', code:'UPSTREAM' };
+}
+```
+
+### 10a.5 `districtCode`／`troopId` 必需
+
+- 缺 `districtCode` → **400**（係設計，唔係漏洞）。呢個防止「唔知問邊個區」嘅請求到達上游。
+- `troopId` 同理；未知旅團 → **404**（唔改錯誤碼合約）。
+
+### 10a.6 三種憑證（`scoutbadge` 實測範本）
+
+```js
+const hasToken       = typeof payload.token === 'string' && payload.token.length > 0;
+const hasUpstreamSig = !!(payload.sig && payload.sig_ts && payload.sig_nonce);
+const isPortalSig    = !!(payload.childId && payload.sub && payload.scope && payload.exp && payload.sig);
+
+if (!PUBLIC_ACTIONS.has(action) && !hasToken && !hasUpstreamSig && !isPortalSig) {
+  logResult({ troopId, action, status: 401 });
+  return fail(res, 401, '需要登入', 'NO_CREDENTIALS');   // ← 零上游 fetch
+}
+```
+
+**關鍵**：檢查喺 `sanitizeForwardPayload()` **之前**。即係話匿名請求**連上游都唔會打**。
+
+### 10a.7 驗收（每個代理都要逐條做）
+
+- [ ] 白名單制（`grep PUBLIC_ACTIONS`／`PUBLIC_GET` 係 Set，唔係 `Array.includes` 黑名單）
+- [ ] 匿名請求 `?action=getAllUsers` → **401**（實測，唔係推論）
+- [ ] 匿名請求 `?action=load&troopId=0042` → **401**
+- [ ] 缺 `districtCode`／`troopId` → 400／404
+- [ ] body >4.5MB → 413
+- [ ] 連打 30 次 → 第 21 次起 429
+- [ ] 上游錯誤回傳**唔含** key／URL
+- [ ] 回傳欄位同 schema 完全一致（多出嘅已剔除）
+
+---
+
 ## 11. 名牌與個人資料
 
 規則喺 [01-DECISIONS](01-DECISIONS.md) §17–18（角色名牌、opt-in 額外欄位、`world`／`unit`／`private` audience、未成年自決）。**唔喺度重寫**；實作 API 過濾一律 server-side。

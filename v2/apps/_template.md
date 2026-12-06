@@ -103,7 +103,7 @@ configs: []                   # 合併族用：例 [cubs, scout, vs, rs]
 - [ ] 離線（飛行模式）→ 開得到
 - [ ] 加入主畫面 → 開 icon 仍驗 World session（MG7 唔准 standalone 放行；離線按 [06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md) §7 離線寬限＝唯讀）
 - [ ] 中英切換（L1–L6）
-- [ ] 圖標 9 檔（[G11](../../docs/33-icon-standard.md)）、`© SCOUT SYSTEM`（[W1](../../docs/12-copyright-scout-system.md)）、雙版號（[V1](../../docs/13-versioning.md)）
+- [ ] 圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）
 - [ ] `noindex` 生效
 
 ## 12. 版號與遷移（1.0 → 2.0）

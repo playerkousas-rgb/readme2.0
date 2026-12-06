@@ -60,8 +60,7 @@ scout-world/                    ← 2.0 唯一 repo（新 repo，唔改 1.0）
 │   ├── migrations/             每個 migration 可獨立 rollback
 │   └── policies/               RLS 政策（逐資料域一個檔）
 │
-├── v2/                         ← 規格（由真理倉同步，唯讀）
-├── docs/                       ← 規則（同上）
+├── v2/                         ← 規格（由真理倉同步，唯讀；10-STANDARDS 就喺度）
 └── scripts/                    ← spec_lint / link_lint / 檢查工具
 ```
 

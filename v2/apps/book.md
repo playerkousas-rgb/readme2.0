@@ -123,7 +123,7 @@ configs: [cubs, scout, vs, rs]
 - [ ] 第二部機登入 → 第一部 ≤60 秒被踢
 - [ ] 離線簽核 → 上線自動同步；衝突有提示
 - [ ] 加入主畫面 → 仍要驗票（MG7）
-- [ ] 中英切換（[L1–L6](../../docs/44-bilingual-ui.md)）、圖標 9 檔（[G11](../../docs/33-icon-standard.md)）、`© SCOUT SYSTEM`（[W1](../../docs/12-copyright-scout-system.md)）、雙版號（[V1](../../docs/13-versioning.md)）、`noindex`
+- [ ] 中英切換（[L1–L6](../10-STANDARDS.md#4-l-雙語全站一個掣)）、圖標 9 檔（[G11](../10-STANDARDS.md#1-g-圖標全站一套)）、`© SCOUT SYSTEM`（[W1](../10-STANDARDS.md#3-w-版權-scout-system)）、雙版號（[V1](../10-STANDARDS.md#2-v-版號monorepo-版)）、`noindex`
 - [ ] 用 member 帳戶直接打 REST 讀別人 `book_records` → 失敗（RLS）
 - [ ] 匯出 CSV 只包自己支部；有時間戳
 

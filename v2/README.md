@@ -24,28 +24,31 @@
 - [`07-DATA-CONTRACT.md`](07-DATA-CONTRACT.md)：**共用資料契約**（雙 project、資料域／RLS、遷移／備份、跨 App API 契約、`CEN-01`／`TRP-01` 高層邊界）。
 - [`08-INTEGRATION-UX.md`](08-INTEGRATION-UX.md)：**接駁其他系統／工具**（接入模式、統一用戶旅程、方便用戶八原則）。
 - [`09-MONOREPO-LAYOUT.md`](09-MONOREPO-LAYOUT.md)：**repo 結構／路由／chunk／deploy**（一個 repo、一個 project、一個 origin；做 M1 前必讀）。
+- [`10-STANDARDS.md`](10-STANDARDS.md)：**G／V／W／L／S 全站標準**（圖標、版號、版權、雙語、瘦身、設定層）。唯一標準來源。
 - [`05-ROLE-AUDIT.md`](05-ROLE-AUDIT.md)：按用戶、程序員、遊戲策劃、美術、童軍治理等視角做的作者側多角色預審；**不是正式金魚審**。
-- [`../docs/readme-2.0-inventory.csv`](../docs/readme-2.0-inventory.csv)：91 個 repo 逐個對照（可篩）。
+- [`refs/repo-inventory.csv`](refs/repo-inventory.csv)：91 個 repo 逐個對照（可篩）。
 
-## 1a. 強制規則喺 `docs/`（`v2/` 只引用，唔重寫）
+## 1a. 強制規則喺 `10-STANDARDS.md`（唯一一份）
 
-每份 App spec §11 驗收都會叫你去剔呢幾條，規則正文喺 [`../docs/`](../docs/README.md)：
+每份 App spec §11 驗收都會叫你去剔呢幾條。**規則正文只有一個地方**：[`10-STANDARDS.md`](10-STANDARDS.md)。
 
-| 代號 | 規則 | 文件 |
+| 代號 | 規則 | 2.0 嘅做法（≠ 1.0） |
 |---|---|---|
-| **G11** | 圖標 9 檔（PNG／ICO、maskable 66%、16px 手繪、≤260KB） | [`docs/33-icon-standard.md`](../docs/33-icon-standard.md) |
-| **V1–V6** | 檔名＋內文雙版號、四處版號、更新五步 | [`docs/13-versioning.md`](../docs/13-versioning.md) |
-| **W1–W8** | `© SCOUT SYSTEM` 三處標示、生成圖隱形水印、RECORDS、素材來源 | [`docs/12-copyright-scout-system.md`](../docs/12-copyright-scout-system.md) |
-| **L1–L6** | 中英雙語：雙閘判定、右上角切換、`data-lang`、一次一種語言 | [`docs/44-bilingual-ui.md`](../docs/44-bilingual-ui.md) |
-| 設定層／break-glass | 設定優先序、hidden super admin 三樣 action | [`docs/04-settings-super.md`](../docs/04-settings-super.md) |
+| **G11** | 圖標 9 檔（PNG／ICO、maskable 66%、16px 手繪、≤260KB） | **全站一套**，唔係每個 App 一套 |
+| **V** | 版號 | **三層**：全站 `APP_VERSION`／App `specVersion`／建置 hash。冇「檔名雙版號」 |
+| **W** | `© SCOUT SYSTEM` | **shell 統一輸出**；只有出圖類 App 做水印＋RECORDS |
+| **L** | 中英雙語 | **全站一個掣喺 shell header**，字典集中 |
+| **S** | 瘦身 | **按 chunk 分預算**：大廳 ≤250KB、每 App ≤200KB |
+| 設定層／break-glass | 設定優先序、`SUPER_KEY` 三樣 action | 只有**一個** World 設定層；`SUPER_KEY` **零痕跡** |
 
-> 呢 5 份係由 1.0 真理倉搬入嘅**仍然生效規則**；1.0 其餘文件（白名單閘、`member_gate` SQL、六部分藍圖）已被 `v2/` 取代，只留指針：[`../docs/README.md`](../docs/README.md)。
+> **1.0 嘅 `docs/` 已經刪除。** 原因：入面全部假設「一個 App 一個 repo」，同 monorepo 架構衝突，會令 Agent 混亂。搬到 `10-STANDARDS.md` 時已按 2.0 架構**重寫**，唔係照抄。
+> 1.0 全文仍然可以喺舊真理倉查到（唯讀存檔）：<https://github.com/playerkousas-rgb/readme>
 
 ---
 
 ## 2. 一頁現況（2026-11-28）
 
-> **改完任何 v2 spec → 跑 `node scripts/spec_lint_v1.0.mjs`**（幾秒；自動驗 scope 對照、id／slug、支部代號、14 節齊唔齊、舊字眼回歸——檢討報告 E）。**搬檔／改連結 → 跑 `node scripts/link_lint_v1.0.mjs`**（驗 `v2/`＋`docs/` 內部連結冇死）。任何 FAIL 未清唔准提交；`node --test "scripts/*.test.mjs"` 係守護測試。
+> **改完任何 v2 spec → 跑 `node scripts/spec_lint_v1.0.mjs`**（幾秒；自動驗 scope 對照、id／slug、支部代號、14 節齊唔齊、舊字眼回歸——檢討報告 E）。**搬檔／改連結 → 跑 `node scripts/link_lint_v1.0.mjs`**（驗 `v2/` 內部連結冇死）。任何 FAIL 未清唔准提交；`node --test "scripts/*.test.mjs"` 係守護測試。
 
 | 里程碑 | 狀態 | 下一步 |
 |:--:|---|---|

@@ -21,6 +21,7 @@
   - 兩者**長期並存**，共用同一批資料後端，只係前端不同；唔設統一切換日。
   - 「唔鍾意 2.0 遊戲感」或「主力用手機」係**合法選擇**，唔係要處理嘅問題 → 2.0 **每個功能都要手機完成得到**。
   - **一體化原則（2026-12-06 最終）**：**可以搬嘅都搬入**——大廳／Store／圖書館／工具×46／BOOK×4／服務平台／信箱／好友全部同源；**只有「有自己 Sheet 同帳密」嘅系統**（BADGE×4、portal×5、區管理、旅系統）用 iframe 跨網域＋第二重登入（[01-DECISIONS §27b](01-DECISIONS.md)）。
+  - **1.0 真理倉已廢除（2026-12-06）**：`docs/` 五份規範已按 monorepo 架構**重寫**入 [`10-STANDARDS.md`](10-STANDARDS.md)，其餘 1.0 文件刪除。原因：1.0 假設「一 App 一 repo」，同 2.0 單一 origin 衝突，留低只會令 Agent 混亂。
   - ✅ **資料邊界已解決（2026-12-06）**：旅團類做新前端、**資料唔搬**（永遠住喺旅團自己 Sheet）；SCOUTGAME 的 Supabase 只存遊戲層。詳見 §30.3。
 
 ---
@@ -151,7 +152,7 @@
 
 ### 6.4 尚保留的登入安全決定
 
-延續已確認的免 OTP 方向、密碼雜湊、登入失敗鎖定、單帳戶單活躍 session、管理員停用／撤銷及審計。原 `docs/61` 的「完全無 Email、只由 ADMIN 開戶、無自助申請」舊稿已部分過時；SQL 範本 v1.1 不可直接視為此新模型的可執行規格，需先更新資料模型與審批流程。
+延續已確認的免 OTP 方向、密碼雜湊、登入失敗鎖定、單帳戶單活躍 session、管理員停用／撤銷及審計。原 1.0 `docs/61`（已刪）的「完全無 Email、只由 ADMIN 開戶、無自助申請」舊稿已部分過時；SQL 範本 v1.1 不可直接視為此新模型的可執行規格，需先更新資料模型與審批流程。
 
 **營運面要準備**：申請狀態／批准或拒絕／所屬旅團管理／密碼重設／踢下線／停用／審計；不要把「批准登入」和「授予領袖角色」混成一個按鈕。
 
@@ -200,7 +201,7 @@ create table public.user_app_prefs (
 
 - **回滾**：Vercel 每個專案可 promote 舊 deployment；你要識 **10 分鐘內**回到上一版（A7 統一時限）。
 - **分組測試**：至少 1 個旅 + 1 個支部做 pilot（唔係你自己一個人試）。
-- **App 停用開關**：`apps.access_mode='closed'` 可關閉已上架 App 的 World 入口（enum 見 [06-IDENTITY-CONTRACT §12](06-IDENTITY-CONTRACT.md)；1.0 統管原理見 [docs/62](../docs/62-one-control-plane-for-all-apps.md)）；各 App 私隱資料後端仍須獨立 fail-closed，APP STORE 關入口唔等於後端安全閘。
+- **App 停用開關**：`apps.access_mode='closed'` 可關閉已上架 App 的 World 入口（enum 見 [06-IDENTITY-CONTRACT §12](06-IDENTITY-CONTRACT.md)；1.0 統管原理已被場景註冊取代，見 [06-WORLD-UI](06-WORLD-UI.md) §6）；各 App 私隱資料後端仍須獨立 fail-closed，APP STORE 關入口唔等於後端安全閘。
 
 ---
 

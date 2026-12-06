@@ -71,12 +71,12 @@
    - **面板風格要用真面板試**：`BOOK` 出 3 個風格方案（純清晰／像素只做標題／像素全上），實機比對易讀性才定；判準＝正文 ≥16px、WCAG AA、像素字體唔用於正文（[01-DECISIONS §27](01-DECISIONS.md)）。未定前用「純清晰」。
 2. 建 World account／identity／registration request／memberships／sessions／audit schema（現有 `templates/supabase/member_gate_v1.1.sql` 是舊版範本，**未實測且不可直接代表新模型**）；用中央 World owner identity，所有後端 Apps 共用 World SSO／scope，不設重複 App-local 超管帳密。
 3. owner 身份對應／bootstrap selector 與 break-glass key 由 owner 在 central World service 的 server-side Vercel Environment Variables 設定；毋須手動改 SQL。帳號識別／密碼／PIN／key 不得寫入 Git、頁首、程式註解、README、URL、前端 bundle 或 API response；不在聊天收集密碼。
-4. 做管理權負向測試：普通用戶看不到超管帳號／入口；缺 session 或 scope 的直接 API 請求拒絕；owner action 有 audit；break-glass 僅按 docs/04-settings-super 設計且不可繞過 RLS。
+4. 做管理權負向測試：普通用戶看不到超管帳號／入口；缺 session 或 scope 的直接 API 請求拒絕；owner action 有 audit；break-glass 僅按 [10-STANDARDS](10-STANDARDS.md) §6 設計且不可繞過 RLS。
 5. Scout World 加 `/login`（已批准 SCOUT ID 或成人 Email＋密碼）、`/apply/member`（SCOUT ID＋名冊姓名）、`/apply/adult`（Email＋姓名＋自設密碼；均 pending）、`/api/ticket`（60 秒票）、`/api/verify`（子 App 換票）。核對姓名與遊戲角色名稱分開保存，前者不公開。
 6. 只有 active 帳戶可取票；所有有效帳戶可開所有正式上架 App；旅團 space API 再驗 active＋roster；App 私人資料由後端另按 unit role/scope 授權。
 7. World account 使用單一活躍 session；新登入踢舊 session並審計。成人首次自設密碼不視為已批准。
 8. 加 `world_profiles.character_name` 和登入後 `/people` 角色名錄；World 共用場景顯示角色名稱＋正式基本角色，額外資料逐欄 opt-in、預設不公開；後端 server-side filter，平台管理 scope 不公開。
-9. 白名單：只認 **Origin 精確比對**（1.0 現況：21 有閘／43 未接，摘要見 [docs/51](../docs/51-whitelist-rollout-list.md)）。
+9. 白名單：只認 **Origin 精確比對**（1.0 現況：21 有閘／43 未接，摘要見 [10-STANDARDS](10-STANDARDS.md)）。
 10. 建共用 `app_content_overrides`／quick-edit API：只允許各 App spec 列出的 text/layout keys；PIN 由 server-side Vercel environment 驗證，API 固定 app slug、寫版本／audit／restore；不把 PIN 或 DB key送到瀏覽器。
 11. 做同場景即時共在的技術 spike：兩個獨立登入 session 進同一場景可見彼此虛擬角色；評估 Supabase Realtime Presence＋Broadcast（或等效服務），用 private channel／授權政策分場景；由 World backend 提供短效、可驗權的 user JWT，RLS 驗 channel 權限，service-role key 不得進瀏覽器；只傳必要角色狀態，不把每幀位置寫入 SQL。此 spike 只驗證基礎共在，不代表已選定大規模多人遊戲架構。
 
