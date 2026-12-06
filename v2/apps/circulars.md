@@ -5,7 +5,6 @@ name_zh: 通告中心（圖書館）
 name_en: Circulars Centre
 layer: L0
 building: library
-show_card: true
 furniture: bulletin
 category: 平台
 status: planned

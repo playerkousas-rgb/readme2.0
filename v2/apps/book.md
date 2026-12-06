@@ -4,8 +4,7 @@ slug: book
 name_zh: 紀錄冊（BOOK）
 name_en: Record Book
 layer: L2
-building: myroom
-show_card: true
+building: badgehouse
 furniture: shelf
 category: 旅團生態
 status: planned

@@ -5,7 +5,6 @@ name_zh: 身份核心
 name_en: Identity Core
 layer: L0
 building: gate
-show_card: false
 furniture: counter
 category: 平台
 status: planned

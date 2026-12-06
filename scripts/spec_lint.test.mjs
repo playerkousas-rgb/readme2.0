@@ -35,7 +35,6 @@ id: ${over.id ?? 'TOOL-002'}
 slug: ${over.slug ?? 'knotmaster'}
 name_zh: ${over.name_zh ?? '繩結大師'}
 building: ${over.building ?? 'store'}
-show_card: ${over.show_card ?? 'true'}
 furniture: ${over.furniture ?? 'shelf'}
 configs: ${over.configs ?? '[]'}
 scopes: ${over.scopes ?? '[tool:knot:read]'}
@@ -118,12 +117,11 @@ test('真 v2 規格包：0 FAIL（每次改完 spec 都要綠）', () => {
 });
 
 test('⑨ 建物：冇 building／furniture → FAIL', () => {
-  const md = appMd({}).replace(/^building:.*\n/m, '').replace(/^furniture:.*\n/m, '').replace(/^show_card:.*\n/m, '');
+  const md = appMd({}).replace(/^building:.*\n/m, '').replace(/^furniture:.*\n/m, '');
   withRepo({ 'knotmaster.md': md }, SPEC_MD, (r) => {
     const codes = fails(r).map((f) => f.id);
     assert.ok(codes.includes('A5-missing-building'), JSON.stringify(r, null, 2));
     assert.ok(codes.includes('A5-missing-furniture'), JSON.stringify(r, null, 2));
-    assert.ok(codes.includes('A5-missing-show-card'), JSON.stringify(r, null, 2));
   });
 });
 
@@ -136,17 +134,5 @@ test('⑨ 建物：第九座 → FAIL', () => {
 test('⑨ 建物：亂填傢俱位 → FAIL', () => {
   withRepo({ 'knotmaster.md': appMd({ furniture: 'carpet' }) }, SPEC_MD, (r) => {
     assert.ok(fails(r).some((f) => f.id === 'A5-furniture'), JSON.stringify(r, null, 2));
-  });
-});
-
-test('⑨ 城門／街：show_card 一定 false', () => {
-  withRepo({ 'identity.md': appMd({ id: 'PLAT-02', slug: 'identity', name_zh: '身份核心', building: 'gate', show_card: 'true' }) }, SPEC_MD, (r) => {
-    assert.ok(fails(r).some((f) => f.id === 'A5-card-off-grid'), JSON.stringify(r, null, 2));
-  });
-});
-
-test('⑨ 出卡建物：show_card false → WARN', () => {
-  withRepo({ 'knotmaster.md': appMd({ show_card: 'false' }) }, SPEC_MD, (r) => {
-    assert.ok(r.some((f) => f.id === 'A5-card-hidden' && f.level === 'WARN'), JSON.stringify(r, null, 2));
   });
 });

@@ -5,7 +5,6 @@ name_zh: 回報與意見
 name_en: Feedback
 layer: L0
 building: street
-show_card: false
 furniture: counter
 category: 平台功能
 status: planned
