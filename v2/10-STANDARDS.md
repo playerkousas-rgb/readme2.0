@@ -1,24 +1,44 @@
 # v2.0 — 全站標準（G／V／W／L／S）
 
-> **呢份係 2.0 唯一嘅交付標準。** 1.0 時期嘅 `docs/` 已經刪除；本文件係根據 1.0 五份規範**按 monorepo 架構重寫**，唔係原文照搬。
->
-> **點解要重寫**：1.0 假設「**一個 App 一個 repo 一個 Vercel project**」，所以「每個 App 出齊 9 個圖標」「每個 App 自己做語言切換」「每個 App 自己更新版號」係合理嘅。2.0 係**一個 origin、一個 shell、一個 deploy**，照抄會出事——例：全站 70 個 App 各自加語言掣 = 70 個掣。
->
-> **適用範圍**：`v2/apps/*.md` 每份 §11 驗收都要引用本文件。
+> **呢份係 2.0 唯一嘅交付標準。** 冇第二份。
 
 ---
 
-## 0. 同 1.0 嘅分別（先睇呢個，唔好照抄 1.0 習慣）
+## 0. 兩條推導原則（所有標準都由呢兩條出）
 
-| 規則 | 1.0 做法 | **2.0 做法** | 理由 |
-|---|---|---|---|
-| **G11 圖標** | 每 repo 9 個 PNG／ICO | **全站 1 套 9 個**；App 圖示＝場景 sprite，唔做 favicon | 一個 origin 只認得一份 favicon |
-| **V 版號** | 檔名＋內文雙版號（`app_v1.1.html`）| **建置 hash 做快取＋全域 `APP_VERSION`**；spec 自身有版號 | monorepo 冇「交付檔名」呢回事 |
-| **W 版權** | 每個交付檔三處標示 | **三處由 shell 統一輸出**；只有**出圖類 App** 才做水印＋RECORDS | shell 已包含頁尾，App 唔重複 |
-| **L 雙語** | 每個 App 自己一個右上角掣 | **全站一個掣（shell header）**，字典集中一份 | 70 個掣＝災難 |
-| **S 瘦身** | 每 repo `dist < 5MB` | **大廳首屏 ≤250KB、每 App chunk ≤200KB**（[09](09-MONOREPO-LAYOUT.md) §4）| 一個 deploy，預算要按 chunk 分 |
+### 原則一：一個站，做一次
 
-**一句話**：**屬於「整個站」嘅嘢 → 喺 shell／共用層做一次；屬於「單一 App」嘅嘢 → 喺 App 內做。**
+2.0 係**一個 origin、一個 shell、一個 deploy**。凡屬「整個站」嘅嘢，只做一次：
+
+| 屬全站 | 做一次 | 唔係 |
+|---|---|---|
+| favicon／圖標 | 1 套 9 個 | 每個 App 一套 |
+| 語言掣 | shell header 一個 | 每個 App 一個 |
+| 頁尾版權 | shell 一個 | 每個 App 一個 |
+| 設定層 | World 一層 | 每個 App 一層 |
+
+### 原則二：一份資料，多種用途
+
+凡屬「登記」嘅嘢，**一份資料同時決定全部相關行為**，唔靠人手同步多張表：
+
+| 一份登記 | 同時決定 |
+|---|---|
+| App 登記（[03-CATALOG](03-CATALOG.md) `apps` 表）| 編號／路由／scope／入口政策／大廳有冇卡 |
+| Action 登記（[06-IDENTITY §10a](06-IDENTITY-CONTRACT.md) `ACTIONS`）| 路存在否／要唔要憑證／收咩／回咩／限流 |
+| 設定登記（§6 `SCHEMA`）| 型別／預設／範圍／fail-closed |
+| App meta（§2.3 `APP_META`）| spec 版號／chunk 版號／slug |
+
+**反面教材**（1.0 真實發生）：一個新 action 要同時改 4 張表（`GET_ACTIONS`／`GET_PARAM_WHITELIST`／`POST_ACTIONS`／`PUBLIC_SUBMIT_FIELDS`），漏一張就出漏洞。
+
+### 由此推出 2.0 嘅五組標準
+
+| 標準 | 因為原則一 | 因為原則二 |
+|---|---|---|
+| **G** 圖標 | 全站一套 9 個 | — |
+| **V** 版號 | — | 一份 `APP_META` 決定 spec／chunk |
+| **W** 版權 | shell 統一輸出 | — |
+| **L** 雙語 | 全站一個掣 | 一份 `DICT` 決定全部字串 |
+| **S** 瘦身 | 按 chunk 分預算 | — |
 
 ---
 
@@ -482,9 +502,11 @@ remote config timeout／parse fail
 - ticket 60 秒一次性、綁定單位。
 - 三樣權限白名單，其他 action 一律拒。
 
-**同 1.0 嘅分別**：1.0 要求每次使用寫 AUDIT ＋ 告警。**2.0 用戶明確要求零痕跡**——唔寫 audit log。呢個係**有意識嘅例外**，唔係漏做。
+**零痕跡係刻意設計，唔係漏做**：`SUPER_KEY` 嘅存在已經靠「缺 env 回 404」隱藏；若再寫 log，任何讀得到 log 嘅人就等於見到呢條路存在。**隱藏同審計喺呢一點直接衝突，用戶揀咗隱藏。**
 
-> ⚠️ 但**日常** World→旅團嘅登入**要**寫 `world_login`（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §10）。只有 `SUPER_KEY` 係零痕跡。
+> ⚠️ 但**日常** World→旅團嘅登入**要**寫 `world_login`（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §10）。零痕跡只限 `SUPER_KEY` 呢一條 break-glass 路徑——日常路徑仍然有紀錄，因為日常路徑本來就公開存在，唔需要隱藏。
+>
+> **一句話**：*唔存在嘅路徑 → 零痕跡；存在嘅路徑 → 有紀錄。*
 
 ### 6.6 驗收
 

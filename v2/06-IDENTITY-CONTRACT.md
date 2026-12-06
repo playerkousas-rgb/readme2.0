@@ -151,103 +151,135 @@
 
 ---
 
-## 10a. 代理層契約（`/api/proxy`）— 2026-12-06 加，源於 1.0 實測
+## 10a. 代理層契約（`/api/proxy`）— 2026-12-06，2.0 重寫（非 1.0 補丁）
 
-> **背景**：1.0 三個系統嘅 `/api/proxy` 質素差天共地。`member-portal`（服務平台）同 `scoutbadge` 本身正確；`cubsbadge` 曾經用黑名單，漏咗 `load`／`getConfig`／`getAllUsers`，導致**匿名請求借 server-side API key 讀走 14 名真成員姓名／YMIS／小隊**。
+> **1.0 嘅演進係「出事 → 補一層」**：冇白名單 → 加 action 白名單 → 加參數白名單 → 加 POST 白名單 → 加欄位白名單。四張表要人手同步；加咗 action 但漏喺另一張表登記，就再爆一次。`scout-district-portal` v4.39.0 嘅註解自己都寫明呢個風險。
 >
-> **2.0 嘅代理層一律照本節做。** 呢節嘅每一條都係由實測得出，唔係理論。
+> **2.0 唔承接呢條補丁鏈。** 一個 action 一個登記；登記入面已經寫明它係咩、收咩、回咩。冇「第二張表要記得同步」。
 
-### 10a.1 三條不可違反
+### 10a.1 一句話
 
-| # | 規則 | 反例（1.0 真實發生過）|
-|:--:|---|---|
-| 1 | **白名單，唔係黑名單** | `SENSITIVE_ACTIONS` 漏咗 `load` → 全旅資料外洩 |
-| 2 | **冇憑證＝拒絕，零上游 fetch** | 匿名請求仍會 `fetch` 上游 GAS，借 server 嘅 key |
-| 3 | **逐欄位白名單，唔係整個 payload 轉發** | 前端自填 `role:'owner'` 直接生效（E4）|
+**代理層唔係「轉發器」，係「唯一出入口」。** 未登記嘅 action 唔存在——唔係「被擋」，係**根本冇呢條路**（404，唔係 403／401）。
 
-### 10a.2 GET 白名單（只准列舉式讀取）
+### 10a.2 單一登記表
 
 ```js
-const PUBLIC_GET = new Set([
-  'getConfig', 'getSystem', 'getPublicInfo',
-  'listCourseLinks', 'listVenues', 'listItems',
-  'listAnnouncements', 'listDistrictTroops', 'listPublicWarrants',
-]);
-```
+// server/registry.js — 唯一真理。一個 action ＝ 一筆登記。
+export const ACTIONS = {
+  // ── 公開讀取（匿名可呼叫；只准目錄式，禁一切個人資料）──
+  getSystem: {
+    method: 'GET', auth: 'none',
+    params: [],                       // 收咩（白名單，唔喺名單＝丟棄）
+    returns: ['locked', 'lockMessage'], // 回咩（多出嘅上游欄位一律剔除）
+  },
+  listDistrictTroops: {
+    method: 'GET', auth: 'none',
+    params: ['districtCode'],
+    returns: ['troop', 'label', 'organizer', 'sectionCounts', 'units'],
+  },
 
-- **只准 `list*`／`getPublic*`／`getSystem` 呢類「目錄式」讀取**。
-- **一律禁止**：`load`／`getMembers`／`getAllUsers`／`getConfig`（如含敏感欄）／`exportAll`／任何回傳個人資料嘅 action。
+  // ── 要憑證（session／sig）。auth 一寫，憑證閘自動生效 ──
+  load: {
+    method: 'GET', auth: 'session',
+    params: ['troopId'],
+    returns: ['me', 'members', 'badges', 'logs'],
+  },
+  saveProgress: {
+    method: 'POST', auth: 'session',
+    params: ['troopId', 'memberId', 'items', 'date'],
+    returns: ['written', 'skipped'],
+  },
 
-> 呢個清單直接抄 `member-portal`（實測正確）：`getAllUsers` 會被擋，`listDistrictTroops` 會放行。
-
-### 10a.3 POST：逐欄位白名單
-
-```js
-// 正確：逐個 action 明列允許嘅欄位
-const POST_SCHEMA = {
-  venue:        ['date', 'timeSlot', 'purpose', 'contact', 'note'],
-  stock:        ['itemId', 'qty', 'purpose'],
-  stockBatch:   ['items', 'purpose'],
-  activityNotice:['troop', 'activity', 'date', 'contact'],
-  feedback:     ['subject', 'body', 'contact'],
-  visit:        ['date', 'purpose', 'contact'],
-  courseReg:    ['courseId', 'name', 'unit', 'contact'],
+  // ── 公開提交（匿名可寫，但逐欄位過濾＋限流）──
+  submitFeedback: {
+    method: 'POST', auth: 'none',
+    submit: true,                      // 標記為公開寫入 → 自動套用限流＋body 上限
+    params: ['type', 'title', 'body', 'contact'],
+    returns: ['code'],
+  },
 };
 ```
 
-- **唔准** `{ ...payload }` 直接轉發。
-- 未列入 schema 嘅欄位 → **丟棄**（唔係報錯，避免洩漏 schema）。
-- 伺服器**再驗**：`getSystem().locked` 為真 → 拒所有寫入。
+**一筆登記同時決定五件事**——唔可能漏：
 
-### 10a.4 五條硬性防護
+| 由登記自動推出 | 點嚟 |
+|---|---|
+| 條路存在唔存在 | 有登記＝有；冇登記＝404 |
+| 要唔要憑證 | `auth: 'none' \| 'session' \| 'sig'` |
+| 收咩參數 | `params`（其餘丟棄）|
+| 回咩欄位 | `returns`（其餘剔除）|
+| 要唔要限流 | `submit: true` 自動套用 |
 
-| 防護 | 值 | 理由 |
-|---|---|---|
-| **限流** | 20 次／10 分鐘／IP | 防灌爆 GAS quota |
-| **body 上限** | ≤4.5MB | Vercel 硬限 4.5MB；提早回 413 |
-| **上游 timeout** | 15 秒 | 唔好令用戶等到無了期 |
-| **錯誤遮蔽** | 唔回傳上游原文 | 上游錯誤可能含 key／URL |
-| **回傳 sanitize** | 逐欄位剔除 | 上游多咗欄位都唔會漏 |
+> 呢個就係「進步」：1.0 係**四張表互相對照**，2.0 係**一份資料四種用途**。加 action 只改一個地方。
+
+### 10a.3 憑證閘：喺 handler 之前
 
 ```js
-function safeUpstreamError(e) {
-  // 永遠唔回傳 e.message（可能含 key）
-  return { ok:false, error:'上游暫時無法回應', code:'UPSTREAM' };
+export async function handle(action, ctx) {
+  const spec = ACTIONS[action];
+  if (!spec) return notFound();                  // 404，唔洩漏存在
+
+  if (spec.auth !== 'none') {
+    const ok = await verifyCredential(ctx, spec.auth);
+    if (!ok) return unauthorized();              // ← 零上游 fetch
+  }
+  if (spec.submit && !(await rateLimit(ctx.ip))) return tooMany();
+  if (ctx.bodyBytes > MB(4.5)) return tooLarge();
+
+  const clean = pick(ctx.input, spec.params);    // 丟棄未登記參數
+  const raw = await callUpstream(action, clean); // 呢一步之前，一切都已驗完
+  return pick(raw, spec.returns);                // 剔除未登記回傳欄位
 }
 ```
 
-### 10a.5 `districtCode`／`troopId` 必需
+**順序寫死**：`存在 → 憑證 → 限流 → 大小 → 過濾入 → 呼叫 → 過濾出`。
+任何一步唔過就**唔會**行到下一步。呢個順序唔可以改。
 
-- 缺 `districtCode` → **400**（係設計，唔係漏洞）。呢個防止「唔知問邊個區」嘅請求到達上游。
-- `troopId` 同理；未知旅團 → **404**（唔改錯誤碼合約）。
+### 10a.4 三條不可違反（由 1.0 實測得出）
 
-### 10a.6 三種憑證（`scoutbadge` 實測範本）
+| # | 規則 | 1.0 真實反例 |
+|:--:|---|---|
+| 1 | **冇登記＝冇呢條路** | 舊 `proxDebug` 任何人 GET 到就讀到 key 頭 6 字元 |
+| 2 | **冇憑證＝拒絕，零上游 fetch** | `cubsbadge` 匿名請求借用 server key 讀走 14 名成員 |
+| 3 | **入同出都要過濾** | 前端自填 `role:'owner'` 直接生效（E4）|
+
+### 10a.5 錯誤回應：一律唔講內部
 
 ```js
-const hasToken       = typeof payload.token === 'string' && payload.token.length > 0;
-const hasUpstreamSig = !!(payload.sig && payload.sig_ts && payload.sig_nonce);
-const isPortalSig    = !!(payload.childId && payload.sub && payload.scope && payload.exp && payload.sig);
-
-if (!PUBLIC_ACTIONS.has(action) && !hasToken && !hasUpstreamSig && !isPortalSig) {
-  logResult({ troopId, action, status: 401 });
-  return fail(res, 401, '需要登入', 'NO_CREDENTIALS');   // ← 零上游 fetch
-}
+const notFound   = () => ({ ok:false, error:'找不到', code:'NOT_FOUND' });
+const unauthorized = () => ({ ok:false, error:'需要登入', code:'NO_CREDENTIALS' });
+const tooMany    = () => ({ ok:false, error:'太頻繁，請稍後', code:'RATE_LIMIT' });
+const tooLarge   = () => ({ ok:false, error:'內容過大', code:'PAYLOAD_TOO_LARGE' });
+const upstreamFail = () => ({ ok:false, error:'服務暫時無法回應', code:'UPSTREAM' });
 ```
 
-**關鍵**：檢查喺 `sanitizeForwardPayload()` **之前**。即係話匿名請求**連上游都唔會打**。
+- **永遠唔回傳**上游 `message`／URL／key（上游錯誤可能含 key）。
+- 內部 log 可以有詳情，**回應唔可以**。
 
-### 10a.7 驗收（每個代理都要逐條做）
+### 10a.6 每個代理嘅驗收（實測，唔係推論）
 
-- [ ] 白名單制（`grep PUBLIC_ACTIONS`／`PUBLIC_GET` 係 Set，唔係 `Array.includes` 黑名單）
-- [ ] 匿名請求 `?action=getAllUsers` → **401**（實測，唔係推論）
-- [ ] 匿名請求 `?action=load&troopId=0042` → **401**
-- [ ] 缺 `districtCode`／`troopId` → 400／404
-- [ ] body >4.5MB → 413
-- [ ] 連打 30 次 → 第 21 次起 429
-- [ ] 上游錯誤回傳**唔含** key／URL
-- [ ] 回傳欄位同 schema 完全一致（多出嘅已剔除）
+- [ ] `ACTIONS` 係唯一登記表；`grep` 唔應該搵到第二份 action 清單
+- [ ] 未登記 action → **404**（唔係 403／401）
+- [ ] 匿名打 `?action=load&troopId=0042` → **401**
+- [ ] 匿名打 `?action=getAllUsers` → **404**（根本冇登記）
+- [ ] 登記咗但冇帶參數（例缺 `districtCode`）→ **400**
+- [ ] 前端多送未登記參數 → 上游收唔到（用上游 log 核實）
+- [ ] 上游多回未登記欄位 → 前端收唔到
+- [ ] body >4.5MB → 413；30 次／10 分鐘 → 第 21 次 429
+- [ ] 上游出錯 → 回應只有 `UPSTREAM`，冇 key／URL
+
+### 10a.7 新加 action 嘅流程（三步，唔會漏）
+
+```
+① 喺 server/registry.js 加一筆（method／auth／params／returns）
+② 喺前端 lib/api.ts 加 caller
+③ 加一條測試：匿名呼叫 → 預期 401 或 404
+```
+
+**冇第 4 步。** 唔需要記住「仲有邊張表要改」。
 
 ---
+
 
 ## 11. 名牌與個人資料
 
