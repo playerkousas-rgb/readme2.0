@@ -44,6 +44,7 @@ configs: []
 | 2 | 成人 Email＋姓名＋密碼申請審批 | M | 先進 `pending`；管理員核對姓名／申請後批准，批准前登入／取票失敗 |
 | 3 | 申請隊列：批准／拒絕／原因／審計 | M | 帳戶 active approval 與 leader role grant 分開操作 |
 | 4 | 管理 unit membership／role | M | 只在 owner 或授權管理者的明確 scope 生效 |
+| 4a | **直接改 World 資料**（帳戶／角色／旅團登記／App 開關／通告） | M | 前端表格直接寫我方 Supabase，**唔使開 Supabase dashboard**；每個 API 驗 scope；每次寫入入 `gate_audit` |
 | 5 | 重設密碼／踢下線／封鎖／刪除 | M | 四樣都入 `gate_audit` |
 | 6 | 旅團 space 登記／啟用／停用與 roster | M | 進入需 space active＋用戶在該 space roster |
 | 7 | App 全域上架／暫停（`apps.status`／`access_mode`） | M | 已批准 World 帳戶可開全部已上架 App；不設逐人 `pilot_units` 登記 |
@@ -148,6 +149,7 @@ configs: []
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「後台／審計／最小權限」點寫） |
 | 2026-11-28 | 規劃 v1.1 | 按當時決策紀錄修訂審批流程／roster／最小權限措辭 |
+| 2026-12-05 | 規劃 v3 | 加 #4a：**前端直接改 World 資料**（唔使開 Supabase dashboard）；同 break-glass 分開（日常有紀錄）|
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：審計保留改「待定」（A8）、互動預設匯總（B8）、旅級審批人 delegation（B6） |
 | 2026-12-04 | 規劃 v1.3 | 成員側登記＋回報整合入遊戲、管理側＝GM 面板；同 CEN-03 分兩個 App |
 | 2026-12-04 | 規劃 v1.4 | 加功能 #15：登記／回報信件化＋GM 信箱（桌面工作台適配） |
