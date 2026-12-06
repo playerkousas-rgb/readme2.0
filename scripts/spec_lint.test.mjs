@@ -148,3 +148,15 @@ test('⑨ 試煉之塔已刪：trialtower → FAIL', () => {
     assert.ok(fails(r).some((f) => f.id === 'A5-building'), JSON.stringify(r, null, 2));
   });
 });
+
+test('⑩ backend_capability：未定義嘅值 → FAIL', () => {
+  withRepo({ 'knotmaster.md': appMd({}) + 'backend_capability: [foo]\n' }, SPEC_MD, (r) => {
+    assert.ok(fails(r).some((f) => f.id === 'A6-capability'), JSON.stringify(r, null, 2));
+  });
+});
+
+test('⑩ backend_capability：合法值 → PASS', () => {
+  withRepo({ 'knotmaster.md': appMd({}) + 'backend_capability: [guildhall, book]\n' }, SPEC_MD, (r) => {
+    assert.equal(r.filter((f) => f.id === 'A6-capability').length, 0, JSON.stringify(r, null, 2));
+  });
+});

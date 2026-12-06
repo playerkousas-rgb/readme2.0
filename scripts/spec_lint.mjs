@@ -127,6 +127,14 @@ export function lint(root) {
       else if (!FURNITURE.includes(fu)) add('FAIL', 'A5-furniture', rel, 0, `furniture '${fu}' 唔係四位之一（bulletin|counter|shelf|table）`);
     }
 
+    // ②d backend_capability 只可以用四個值
+    if (!base.startsWith('_')) {
+      const CAPS = ['guildhall', 'badge', 'book', 'portal'];
+      for (const c of listField(txt, 'backend_capability'))
+        if (!CAPS.includes(c))
+          add('FAIL', 'A6-capability', rel, 0, `backend_capability '${c}' 唔喺白名單（${CAPS.join('|')}）`);
+    }
+
     // ③ configs 支部代號
     for (const c of listField(txt, 'configs'))
       if (!BRANCHES.has(c)) add('FAIL', 'A3-branch', rel, 0, `config '${c}' 唔係指定支部代號（gh|cubs|scout|vs|rs）`);
@@ -205,7 +213,7 @@ if (isMain) {
     console.log(JSON.stringify({ version: VERSION, root, fails: fails.length, warns: warns.length, findings }, null, 2));
   } else {
     for (const f of findings) console.log(`${f.level} ${f.id} ${f.file}:${f.line} ${f.detail}`);
-    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／建物／支部代號／14 節／回歸）`);
+    console.log(`\nSPEC LINT ${VERSION} — ${fails.length} FAIL / ${warns.length} WARN（v2 規格一致性：scope／id-slug／建物／後端能力／支部代號／14 節／回歸）`);
   }
   process.exit(fails.length ? 1 : 0);
 }
