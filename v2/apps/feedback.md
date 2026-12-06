@@ -7,7 +7,6 @@ layer: L0
 category: 平台功能
 status: planned
 version: v2.0.0
-repo: scout-admin
 url: /app/feedback
 open_mode: panel
 gate: hard
@@ -137,7 +136,7 @@ i18n: [zh-Hant, en]
 
 | 項目 | 上游系統 | 新系統 |
 |---|---|---|
-| 位置 | `scout-admin`（登記＋回報混合）| 獨立 `PLAT-05`，`/app/feedback` |
+| 位置 | 現行管理系統（登記＋回報混合）| 獨立 `PLAT-05`，`/app/feedback` |
 | 提交 | 網頁表單（要離開遊戲）| 遊戲內面板，任何畫面撳得到 |
 | 身份 | 自填姓名 | 自動帶 `account_id`；可選匿名 |
 | 資料 | 舊 Sheet | `feedback_items`＋`feedback_replies` |

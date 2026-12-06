@@ -30,6 +30,15 @@ export function lint(root) {
   const findings = [];
   const add = (level, id, file, line, detail) => findings.push({ level, id, file, line: line || 0, detail });
   const v2 = path.join(root, 'v2');
+  const changelogPath = path.join(root, 'CHANGELOG.md');
+  if (!existsSync(changelogPath)) {
+    add('FAIL', 'X1-changelog', 'CHANGELOG.md', 0, '搵唔到 CHANGELOG.md——每次改動都要加版本行');
+  } else {
+    const cl = read(changelogPath);
+    if (!/\|\s*\*{0,2}1\.0\*{0,2}\s*\|\s*20\d\d-\d\d-\d\d\s*\|/.test(cl))
+      add('FAIL', 'X2-changelog-row', 'CHANGELOG.md', 0, 'CHANGELOG 冇版本行（格式：| 1.0 | YYYY-MM-DD | 改乜 |）');
+  }
+
   const specPath = path.join(v2, 'SCOPE.md');
   const scopePath = specPath;
   const catalogPath = path.join(v2, 'CATALOG.md');

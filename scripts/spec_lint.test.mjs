@@ -44,6 +44,7 @@ function withRepo(apps, specMd = SPEC_MD, fn) {
   const dir = mkdtempSync(path.join(tmpdir(), 'spec-lint-'));
   try {
     mkdirSync(path.join(dir, 'v2', 'apps'), { recursive: true });
+    writeFileSync(path.join(dir, 'CHANGELOG.md'), '# CHANGELOG\n\n| 版本 | 日期 | 改乜 |\n|---|---|---|\n| **1.0** | 2026-12-06 | 初版 |\n');
     writeFileSync(path.join(dir, 'v2', 'SCOPE.md'), specMd);
     writeFileSync(path.join(dir, 'v2', 'CATALOG.md'), CATALOG_MD);
     for (const [name, content] of Object.entries(apps))

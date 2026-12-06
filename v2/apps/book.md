@@ -7,7 +7,6 @@ layer: L2
 category: 旅團生態
 status: planned
 version: v2.0.0
-repo: book   # 新 repo；來源 4 個舊 repo
 url: /app/book
 gate: hard
 open_mode: panel             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
@@ -22,7 +21,6 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: both
 data_sensitivity: high
-merged_from: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOOK]
 configs: [cubs, scout, vs, rs]
 ---
 
@@ -56,11 +54,10 @@ configs: [cubs, scout, vs, rs]
 ### 3.2 `config` 差異表（**未核實，開工前要對照 4 個舊 repo**）
 | config | 特別欄位／分類（推測） | 來源 repo |
 |---|---|---|
-| `cubs` 幼童軍 | 金紫荊章相關項目；小隊（六人小隊） | `CUBSBOOK` |
-| `scout` 童軍 | 訓練段（標準／高級／艇長？）；Patrol | `SCOUTBOOK` |
-| `vs` 深資 | 服務時數、活動計劃 | `VSBOOK` |
-| `rs` 樂行 | 服務／項目式紀錄 | `ROVERBOOK` |
-
+| `cubs` 幼童軍 | 金紫荊章相關項目；小隊（六人小隊） |
+| `scout` 童軍 | 訓練段（標準／高級／艇長？）；Patrol |
+| `vs` 深資 | 服務時數、活動計劃 |
+| `rs` 樂行 | 服務／項目式紀錄 |
 > ⚠️ 上表**係由 repo 名推測**。4 個舊 repo 嘅**實際表結構／欄位我未睇過**。M5 開工前必須做 §12 嘅 schema 對照，呢張表要按實情改。
 
 ## 4. 權限
@@ -130,7 +127,7 @@ configs: [cubs, scout, vs, rs]
 ## 12. 上游資料（4 → 1）
 | 項 | 內容 |
 |---|---|
-| 上游系統 | `CUBSBOOK`、`SCOUTBOOK`、`VSBOOK`、`ROVERBOOK`（各自獨立，格式唔同） |
+| 上游系統 | 四本現行紀錄冊（各自格式唔同） |
 | **schema 對照（開工前必做）** | 4 個 repo 逐個列：表名／欄位／型別／資料量／有無軟刪；輸出「差異表」入本節 |
 | 上游資料 | 逐 config 搬；**搬完抽 5 個樣本對數**（人／項目／日期） |
 | 上游入口 | 幾時退由你定；退時 302 → `/app/book`（[WORLD](../WORLD.md)） |

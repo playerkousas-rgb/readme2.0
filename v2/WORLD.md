@@ -443,8 +443,11 @@ SCOUTGAME Supabase 只存遊戲層（帳戶／角色名／好友／信箱／場�
 | 層 | 喺邊 |
 |---|---|
 | 全站 | `shared/config/version.js` → `APP_VERSION` = semver |
-| 單一 App | `v2/apps/<slug>.md` 頁尾 ＋ `apps/<slug>/meta.js` `specVersion` |
+| 單一 App | `apps/<slug>/meta.js` → `specVersion` ＋ `chunkVersion` |
+| 紀錄 | [`../CHANGELOG.md`](../CHANGELOG.md) ← **每次改動加一行** |
 | 建置 | 自動 hash。**人手唔准改** |
+
+**每次改規格或程式 → 喺 CHANGELOG 加一行。只加唔改。**
 
 **四處同步**：`<meta app-version>`／`<title>`／頁尾／`console.info`（dev only）。
 
@@ -659,10 +662,11 @@ Preview 只開畀自己。Production branch 只有 `main`。
 | 檔案 | 內容 |
 |---|---|
 | **WORLD.md**（呢份）| 真理 |
-| [`CATALOG.md`](CATALOG.md) | 編號、91 repo 對照、新 App 流程 |
+| [`CATALOG.md`](CATALOG.md) | 編號、八層清單、新 App 流程 |
 | [`SCOPE.md`](SCOPE.md) | scope 對照表 |
 | [`APPS.md`](APPS.md) | App 規劃書 14 節模板 |
 | [`apps/<slug>.md`](apps/) | 逐個 App 規劃書 |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | 版本紀錄（只加唔改）|
 
 **冇其他。** 需要新檔案 → 問，唔准自己開。
 

@@ -7,7 +7,6 @@ layer: L0
 category: 平台
 status: planned
 version: v2.0.0
-repo: scout-admin（REPO ADMIN；用戶 2026-12-04 指明：原本做登記＋回報；scout-admin-blue.vercel.app）
 url: /app/admin         # 唔入目錄；只用 World session＋owner scope 開得
 gate: hard
 open_mode: full             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
@@ -22,12 +21,11 @@ pwa: false
 i18n: [zh-Hant]
 audience: leader
 data_sensitivity: high
-merged_from: []
 configs: []
 ---
 
 ## 1. 一句目的
-你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。**本 App 由舊 REPO `scout-admin`（原本做登記＋回報）重建**：成員側嘅登記＋回報整合入遊戲（面板／共用元件），管理側審批／審核係 GM 面板（[WORLD](../WORLD.md) §25）。
+你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。**本 App 由現行管理系統重建**：成員側嘅登記＋回報整合入遊戲（面板／共用元件），管理側審批／審核係 GM 面板（[WORLD](../WORLD.md) §25）。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
@@ -149,6 +147,6 @@ configs: []
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「後台／審計／最小權限」點寫） |
 | 2026-11-28 | 規劃 v1.1 | 按當時決策紀錄修訂審批流程／roster／最小權限措辭 |
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：審計保留改「待定」（A8）、互動預設匯總（B8）、旅級審批人 delegation（B6） |
-| 2026-12-04 | 規劃 v1.3 | 用戶指明 ADMIN＝REPO ADMIN `scout-admin`（原本做登記＋回報）；成員側登記＋回報整合入遊戲、管理側＝GM 面板；同 CEN-03 關係待拍板 |
+| 2026-12-04 | 規劃 v1.3 | 成員側登記＋回報整合入遊戲、管理側＝GM 面板；同 CEN-03 分兩個 App |
 | 2026-12-04 | 規劃 v1.4 | 加功能 #15：登記／回報信件化＋GM 信箱（桌面工作台適配） |
 | 2026-12-04 | 規劃 v1.5 | PLAT-03／CEN-03 分工拍板：拆兩個 App——本 App＝世界管理；CEN-03 保留業務登記（開旅團 account 貼 API KEY／URL、工具 App 回報） |

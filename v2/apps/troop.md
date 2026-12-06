@@ -7,7 +7,6 @@ layer: L2
 category: 旅團生態
 status: planned
 version: v2.0.0
-repo: troop-portal
 url: /app/troop         # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
@@ -22,7 +21,6 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: leader
 data_sensitivity: high
-merged_from: [troop-portal, troop_portal, troop-attendance]
 configs: []
 ---
 
@@ -105,7 +103,7 @@ configs: []
 ## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 上游系統 | `troop-portal`、`troop_portal`（未部署）、`troop-attendance` |
+| 上游系統 | 現行旅系統（三個，其中一個未部署）|
 | 上游資料 | 點名／旅務資料開工前 schema 對照；搬完抽 5 個樣本對數 |
 | 切換 | pilot 旅（幼童軍 21 旅）先行 → 舊網址 302 |
 | 回滾 | 舊 deployment 保留 90 日 |

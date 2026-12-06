@@ -30,7 +30,6 @@ layer: L3                     # L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7
 category: 技能工具            # 見 03-CATALOG §2 分類表
 status: planned               # planned | building | pilot | live | retired
 version: v2.0.0               # App 自己版號（雙版號：檔名＋內文）
-repo: knotmaster              # 現有 repo 名／新 repo 名
 url: /app/knotmaster          # 一律係站內路徑（同一個 origin）
 open_mode: panel              # panel（同源 iframe 面板）| scene（內容區換頁）| full（全屏場景）
                               # 對外部系統（BADGE／portal／區管理）用 external：
@@ -48,7 +47,6 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: both                # member | leader | both | public
 data_sensitivity: low         # low | medium | high；high 唔准用 Canvas／軟閘
-merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOOK]
 ---
 
 ## 1. 一句目的
@@ -181,7 +179,6 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 ```yaml
 id: TRP-04
 slug: book
-merged_from: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOOK]
 configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 ```
 

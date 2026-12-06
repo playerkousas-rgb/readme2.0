@@ -7,7 +7,6 @@ layer: L1
 category: 中央生態
 status: planned
 version: v2.0.0
-repo: scout-district-portal
 url: /app/district      # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
@@ -22,7 +21,6 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: leader
 data_sensitivity: high
-merged_from: [scout-district-portal, dbs3.0]
 configs: []
 ---
 
@@ -42,7 +40,7 @@ configs: []
 |:--:|---|:--:|---|
 | 1 | World 身份接入（唔設 local login） | M | 票驗入；權限後端即時查 |
 | 2 | 區資料域讀寫（按授權範圍） | M | 無 `district:write` 者一律 403＋audit |
-| 3 | 區徽章子模組（`CEN-01a`，原 `dbs3.0`） | M | 一個 App 內一個模組，唔另立門戶 |
+| 3 | 區徽章子模組（`CEN-01a`）| M | 一個 App 內一個模組，唔另立門戶 |
 | 4 | 區方管理自己資料域（授權管理） | M | 只限區資料域；唔可以動 World 核心／別域 |
 | 5 | 公開資訊頁（如有） | O | 只限明確核准公開內容 |
 | 6 | 跨單位資料共享 | M（受控） | 雙方同意 grant 先可讀（[CATALOG](../CATALOG.md) §6.2） |
@@ -75,7 +73,7 @@ configs: []
 | `PLAT-02` World identity | 收 | 票／session；membership 派 role |
 | `TRP-01`／`TRP-02` | 互相 | 經 API／grant 交換；唔直讀對方表 |
 | `PLAT-03` ADMIN | 收 | 帳戶／授權管理、audit |
-| 舊 `dbs3.0` | 遷移 | 資料遷入區資料域；舊網址 302 |
+| 區徽章資料 | 遷移 | 遷入區資料域；舊網址 302 |
 
 ## 8. 離線與 PWA
 - 不適用：業務資料一律 online 驗權；唔做離線寫。
@@ -102,7 +100,7 @@ configs: []
 ## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 上游系統 | `scout-district-portal`、`dbs3.0` |
+| 上游系統 | 現行區系統（兩個）|
 | 上游資料 | 開工前做 schema 對照表（表／欄／儲存鍵／差異）；搬完抽 5 個樣本對數 |
 | 切換 | 新舊並行 → pilot → 舊網址 302 |
 | 回滾 | 舊 deployment 保留 90 日 |

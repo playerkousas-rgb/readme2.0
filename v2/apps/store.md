@@ -7,7 +7,6 @@ layer: L0
 category: 平台
 status: planned
 version: v2.0.0
-repo: website
 url: /app/store         # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
@@ -22,7 +21,6 @@ pwa: true
 i18n: [zh-Hant, en]
 audience: both
 data_sensitivity: medium
-merged_from: []
 configs: []
 ---
 
