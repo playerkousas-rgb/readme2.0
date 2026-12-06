@@ -1,15 +1,15 @@
 ---
 id: TRP-04
 slug: book
-name_zh: 角色面板（BOOK）
+name_zh: 個人面板（BOOK 區塊）
 name_en: Character Panel
 layer: L2
 building: badgehouse
-furniture: shelf
+furniture: bulletin
 category: 個人面板
 status: planned
 version: v2.0.0
-url: /app/book
+url: /app/badgehouse        # BOOK 係面板嘅區塊，唔再獨立成頁
 gate: hard
 open_mode: panel             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
@@ -27,9 +27,19 @@ configs: [cubs, scout, vs, rs]   # 四本並存；每個人同時只有一本（
 ---
 
 ## 1. 一句目的
-我嘅角色面板：進度、里程碑、差幾多。**向內睇自己，唔係對外展示。**
+個人面板入面嘅 BOOK 區塊：進度、里程碑、差幾多。**向內睇自己，唔係對外展示。**
 
-**一本書 ＝ 一個支部。** 每個人同時只有一本（同遊戲職業一樣，唔可能同時係童軍又係幼童軍）。轉支部＝舊書封存唯讀、新書由零開始。
+**BOOK 唔再獨立成頁。** 佢係 BADGEHOUSE 面板嘅一部份——你入屋就見到，唔使撳第二層。
+
+**一本書 ＝ 一個支部。** 每個職業一本（見下）。
+
+| 職業 | BOOK |
+|---|:--:|
+| `gh` 小童軍 | ❌（成長面板）|
+| `cubs`／`scout`／`vs`／`rs` | ✅ |
+| `leader` | ❌（管理面板）|
+
+**轉職 = 面板跟住轉。** 舊 BOOK 封存唯讀，新 BOOK 由零開始。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
