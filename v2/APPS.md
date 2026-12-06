@@ -1,6 +1,6 @@
 # APPS — App 規劃書模板（每個 App 一份，Agent 只讀自己嗰份）
 
-> **用途**：2.0 每個 App **開工之前**必須有 `v2/apps/<slug>.md`，用下面同一個格式。目的有三個：① 你一眼睇到個 App 做乜、幾時得；② Agent 唔會自己發明需求；③ 約 70 個 App 唔會各自一套。
+> **用途**：每個 App **開工之前**必須有 `v2/apps/<slug>.md`，用下面同一個格式。目的有三個：① 你一眼睇到個 App 做乜、幾時得；② Agent 唔會自己發明需求；③ 約 70 個 App 唔會各自一套。
 > **規則**：格式**唔准改**（可以加附錄，唔可以刪節）。14 節全部要填；唔適用就寫「不適用：原因」，**唔准留空**。
 > 分類代號／App 編號：見 [03-CATALOG](CATALOG.md)。重建次序：見 [04-BUILD-ORDER](WORLD.md)。
 
@@ -31,14 +31,14 @@ category: 技能工具            # 見 03-CATALOG §2 分類表
 status: planned               # planned | building | pilot | live | retired
 version: v2.0.0               # App 自己版號（雙版號：檔名＋內文）
 repo: knotmaster              # 現有 repo 名／新 repo 名
-url: /app/knotmaster          # 2.0 一律係站內路徑（同一個 origin），唔再係獨立子網域
+url: /app/knotmaster          # 一律係站內路徑（同一個 origin）
 open_mode: panel              # panel（同源 iframe 面板）| scene（內容區換頁）| full（全屏場景）
                               # 對外部系統（BADGE／portal／區管理）用 external：
                               #   external = 對方網域 iframe ＋ 第二重登入；有 route 但唔屬 monorepo
 gate: hard                    # hard（有後端驗 session）| none（純前端工具，但入口仍要 session）
 
 auth_required: true           # 需登入時 true；登入來源見 identity_mode
-identity_mode: central        # central (PLAT-02／Scout World；所有 2.0 App 預設) | public_exception (需書面批准)
+identity_mode: central        # central (PLAT-02／Scout World；所有 App 預設) | public_exception (需書面批准)
 backend_operator: platform   # platform | district | troop | third_party
 session_policy: central_single_device # central_single_device | none (所有 World 帳戶使用同一登入 session)
 scopes: [tool:knot:read]      # 需要的 scope；見 §4
@@ -65,11 +65,11 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 | 1 | 繩結分類瀏覽 | M | 離線都開得到 |
 | 2 | 步驟動畫 | M | 390px 寬唔爆版 |
 | 3 | 收藏 | O | 存本機，唔使登入都記住 |
-| 4 | 分享 | X | 2.0 唔做（避免漏資料） |
+| 4 | 分享 | X | 唔做（避免漏資料） |
 
 ## 4. 權限（scope → 睇得到／做得到）
 
-**身份／後端邊界（frontmatter 必填）**：每份 2.0 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除現有圖書館暫留於舊 Supabase account 外，2.0 Apps 共用新的 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。（完整身份契約只寫喺 [WORLD](WORLD.md)：**票只證明 `sub`，權限一律後端／RLS 即時查**。）只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
+**身份／後端邊界（frontmatter 必填）**：每份 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除圖書館暫留於獨立 Supabase account 外，所有 App 共用 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。（完整身份契約只寫喺 [WORLD](WORLD.md)：**票只證明 `sub`，權限一律後端／RLS 即時查**。）只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
 | Scope | 邊個有 | 影響 |
 |---|---|---|
 | `tool:knot:read` | 所有已登入 | 睇全部繩結 |
@@ -126,12 +126,12 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 - [ ] 圖標 9 檔（[G](WORLD.md#62-圖標g)）、`© SCOUT SYSTEM`（[W](WORLD.md#64-版權w)）、雙版號（[V](WORLD.md#63-版號v)）
 - [ ] `noindex` 生效
 
-## 12. 版號與遷移（1.0 → 2.0）
+## 12. 版號與資料遷移
 | 項 | 內容 |
 |---|---|
-| 舊 App | `knotmaster`（1.0，公開直連） |
+| 舊網址 | `knotmaster`（公開直連） |
 | 舊資料 | 本機收藏 → 唔搬（低價值），或提供「匯出／匯入」 |
-| 切換 | **1.0 同 2.0 完全分開**：1.0 照獨立運作，幾時退由你逐個定；要退時舊網址 302 → `/app/knotmaster`（[01-DECISIONS §27](WORLD.md)） |
+| 切換 | **新舊完全分開**：舊系統照獨立運作，幾時退由用戶逐個定；要退時舊網址 302 → `/app/knotmaster` |
 | 回滾 | 保留舊 deployment 30 日 |
 
 ## 13. 未做／限制（誠實）
@@ -200,7 +200,7 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 
 ---
 
-## 4. scope 對照表（2.0 起手，唔准自創）
+## 4. scope 對照表（唔准自創）
 
 | 領域 | Scope | 意思 |
 |---|---|---|
@@ -229,7 +229,7 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 
 ## 5. Agent 開工前自檢（11 條，缺一唔准開始）
 
-> 自動檢查：提交前跑 `node scripts/spec_lint_v1.0.mjs`（零依賴；自動驗①scope 對照表 ②id／slug 對目錄 ③支部代號 ④14 節 ⑤舊字眼回歸）＋ `node scripts/link_lint_v1.0.mjs`（內部連結）。任何 FAIL 未清唔准提交。
+> 自動檢查：提交前跑 `node scripts/spec_lint.mjs`（零依賴；自動驗①scope 對照表 ②id／slug 對目錄 ③支部代號 ④14 節 ⑤舊字眼回歸）＋ `node scripts/link_lint.mjs`（內部連結）。任何 FAIL 未清唔准提交。
 
 - [ ] 我讀嘅係 `v2/apps/<slug>.md`，**唔係**舊 repo 嘅 README
 - [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](CATALOG.md) 一致（唔准改名）

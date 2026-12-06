@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lint } from './spec_lint_v1.0.mjs';
+import { lint } from './spec_lint.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fails = (r) => r.filter((f) => f.level === 'FAIL');
@@ -102,7 +102,7 @@ test('⑤ R3：`/app/<slug>` 係 2.0 正式路由，唔准當舊字眼擋', () =
   });
 });
 
-test('⑤ R3：1.0 舊深層連結 `?app=` 會被捉', () => {
+test('⑤ R3：已作廢深層連結 `?app=` 會被捉', () => {
   withRepo({ 'knotmaster.md': appMd() + '\n分享：`https://x.vercel.app/?app=knotmaster`\n' }, SPEC_MD, (r) => {
     assert.ok(has(r, 'R3-legacy-app-path'));
   });

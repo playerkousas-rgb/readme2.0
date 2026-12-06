@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /* 內部連結檢查（LINK LINT）——v2/ 內部搬檔、改路徑之後最容易靜靜死連結。
-   2026-12-06：1.0 docs/ 已刪，掃描範圍只剩 v2/。
+   掃描範圍：v2/
    檢查：
      ① 相對連結目標存在（.md／.csv／圖片／目錄）
      ② 錨點（#section）目標檔入面真係有對應標題（只驗同 repo 內檔案）
      ③ 同一頁重複標題造成嘅錨點衝突（WARN）
    唔檢查：http(s) 外鏈（網絡唔可靠，唔應該令 CI 依賴網絡）。
-   用法： node scripts/link_lint_v1.0.mjs [repo-path] [--json]
+   用法： node scripts/link_lint.mjs [repo-path] [--json]
    任何 FAIL -> exit 1；WARN 唔阻塞。零第三方依賴。
 */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = 'v1.0';
+const VERSION = '1';
 const SCAN_DIRS = ['v2'];
 const read = (p) => { try { return readFileSync(p, 'utf8'); } catch { return ''; } };
 

@@ -8,7 +8,7 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: scout-circulars
-url: /app/circulars     # 2.0 站內路徑（1.0 現況：scout-circulars.vercel.app）
+url: /app/circulars     # 站內路徑
 gate: hard
 open_mode: panel             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
@@ -45,7 +45,7 @@ configs: []
 | 4 | 發通告（授權者） | M | `notice:write` 先發到；記錄發佈人／時間 |
 | 5 | 附件（PDF／圖） | O | 附件都係登入先下載 |
 | 6 | 分類／置頂 | O | 一頁內搵到最新重要通告 |
-| 7 | 公開 feed（未登入睇標題） | X | 2.0 唔做（決定 5：通告要登入） |
+| 7 | 公開 feed（未登入睇標題） | X | 唔做（通告要登入） |
 
 ## 4. 權限（scope → 睇得到／做得到）
 | Scope | 邊個有 | 影響 |
@@ -103,17 +103,17 @@ configs: []
 - [ ] 離線（飛行模式）→ 已讀通告睇得到
 - [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊 App | `scout-circulars`（1.0，部分公開） |
-| 舊資料 | 通告內容唔搬（留舊 account）；匿名 push 訂閱 → 通知「請登入重新訂閱」遷移或明確放棄 |
-| 切換 | 1.0 照獨立運作；要退時舊入口 302 → `/app/circulars` |
+| 上游入口 | （沿用現有入口） |
+| 上游資料 | 通告內容唔搬（留舊 account）；匿名 push 訂閱 → 通知「請登入重新訂閱」遷移或明確放棄 |
+| 切換 | 舊系統照獨立運作；要退時舊入口 302 → `/app/circulars` |
 | 回滾 | 舊 deployment 保留 30 日；`push_subscriptions` 加欄可回退 |
 
 ## 13. 未做／限制（誠實）
 - 舊 DB schema 未逐表核實（只做高層對接）。
-- Email 發送通告、已讀回執 2.0 唔做。
+- Email 發送通告、已讀回執唔做。
 - 附件病毒掃描未做（限制：只准 PDF／圖）。
 
 ## 14. 變更紀錄

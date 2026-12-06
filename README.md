@@ -1,7 +1,7 @@
 # readme2.0 — Scout World 2.0 真理倉
 
 > **呢個 repo 係 2.0 嘅唯一真相。**
-> 規格就係起點。唔需要讀 1.0，唔需要讀對話紀錄。
+> 規格就係起點。唔需要任何背景，唔需要對話紀錄。
 
 ---
 
@@ -16,15 +16,15 @@
 ```
 v2/
 ├── WORLD.md            真理（世界／架構／身份／資料／標準／公式／禁區／施工）
-├── CATALOG.md          編號、91 repo 對照、新 App 流程
+├── CATALOG.md          編號、建置清單、新 App 流程
 ├── SCOPE.md            scope 對照表
 ├── APPS.md             App 規劃書 14 節模板
 ├── apps/<slug>.md      逐個 App 規劃書（8 份＋模板）
-└── refs/               世界介面參考圖、repo 對照 CSV
+└── refs/               世界介面參考圖、建置清單 CSV
 
 scripts/                檢查工具
-├── spec_lint_v1.0.mjs  scope／編號／支部／14 節／舊字眼
-└── link_lint_v1.0.mjs  內部連結
+├── spec_lint.mjs  scope／編號／支部／14 節／舊字眼
+└── link_lint.mjs  內部連結
 ```
 
 **五份規格。冇其他。**
@@ -51,8 +51,8 @@ scripts/                檢查工具
 ## 每次改完都要跑
 
 ```bash
-node scripts/spec_lint_v1.0.mjs .
-node scripts/link_lint_v1.0.mjs .
+node scripts/spec_lint.mjs .
+node scripts/link_lint.mjs .
 node --test "scripts/*.test.mjs"
 ```
 
@@ -60,7 +60,12 @@ node --test "scripts/*.test.mjs"
 
 ---
 
-## 1.0
+## 並存
 
-1.0 真理倉（`playerkousas-rgb/readme`）**凍結保留**，唔再更新、唔再維護。
-**2.0 唔需要佢。** 有效規則已經全部喺 `v2/`。
+世界上同時存在多個前端連同一批資料後端。
+
+- 唔搬用戶。幾時切換由用戶自己決定，唔設時間表。
+- 唔獨佔資料、唔改別人嘅資料格式、唔要求任何人放棄現有帳戶。
+- 「唔用新前端」係合法選擇。
+
+**呢個 repo 只講新前端。舊前端唔關呢度事。**

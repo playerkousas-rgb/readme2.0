@@ -1,14 +1,14 @@
-# v2.0 — 分類目錄（App 編號、合併去向、待確認）
+# CATALOG — 分類目錄（App 編號、合併去向、待確認）
 
-> **呢份係 2.0 嘅「貨架」**：每個 App 有固定編號，你同 Agent 都用同一個號講嘢。
-> **逐個 repo 對照（可篩可排）**：[`refs/repo-inventory.csv`](refs/repo-inventory.csv)
-> **一頁數字**：91 個 public repo → **約 70 個 2.0 App**（27–28 個 repo 合併成 9 個合併目標＝7 個 App＋2 個子模組併入、1 個退役）＋ 2 個全新（身份核心、ADMIN）。
+> **呢份係「貨架」**：每個 App 有固定編號，你同 Agent 都用同一個號講嘢。
+> **建置清單（可篩可排）**：[`refs/repo-inventory.csv`](refs/repo-inventory.csv)
+> **一頁數字**：現有 91 個來源 → **約 70 個 App**（27–28 個合併成 9 個目標＝7 個 App＋2 個子模組併入、1 個退役）＋ 2 個全新（身份核心、ADMIN）。
 
 ---
 
 ## 0. 一頁數字
 
-| 層 | App 數（2.0） | 來源 repo | 狀態 |
+| 層 | App 數 | 來源 | 狀態 |
 |:--:|:--:|:--:|---|
 | L0 平台 | **4** | 2 個現有 + 2 個全新 | PLAT-01/04 重建；PLAT-02/03 新增 |
 | L1 中央生態 | **5–6** | 9 個 repo（含 2 個子模組、1 個退役、1 個待確認） | 逐個重建 |
@@ -17,7 +17,7 @@
 | L4 內容素材 | **3** | 3 個 repo | 重建 |
 | L5 基礎設施 | **6** | 7 個 repo | 重建 / 待確認 |
 | L6 AI | **1** | GEMINI（private） | 定位：輔助工具，無保護 |
-| L7 治理 | **1** | `readme` | 2.0 規格包 |
+| L7 治理 | **1** | `readme` | 規格包 |
 
 ---
 
@@ -89,13 +89,13 @@
 | `PLAT-02` | 中央身份核心（開戶、登入、票、1 部機；只管 central apps） | — | **新增** | 寄生 `PLAT-01` 的 `/login`、`/api/ticket` |
 | `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `scout-admin`（REPO ADMIN；**用戶 2026-12-04 指明**：原本做登記＋回報） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
 | `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `account_id`；通知 link 指站內深層連結（`/app/circulars/notice/<id>`） |
-| `PLAT-05` | 回報與意見（任何畫面撳得到；錯誤畫面自動帶入）| `scout-admin`（回報部分）| 重建 | **2026-12-06 新增**：1.0 只有 `feedback_items` 表、冇入口；大廳固定入口＋錯誤邊界自動提交；見 [`apps/feedback.md`](apps/feedback.md) |
+| `PLAT-05` | 回報與意見（任何畫面撳得到；錯誤畫面自動帶入）| `scout-admin`（回報部分）| 重建 | 大廳固定入口＋錯誤邊界自動提交；見 [`apps/feedback.md`](apps/feedback.md) |
 
 ### L1 中央生態（5 個系統；子模組唔另立門戶）
 
 | 編號 | 名稱 | 現時 | 動作 |
 |:--:|---|---|:--:|
-| `CEN-01` | 區系統（＋`CEN-01a` 區徽章；區方管理所屬資料域） | `scout-district-portal`、`dbs3.0` | 重建並接 World identity；2.0 資料使用共用 World Supabase（`dbs` 退役） |
+| `CEN-01` | 區系統（＋`CEN-01a` 區徽章；區方管理所屬資料域） | `scout-district-portal`、`dbs3.0` | 重建並接 World identity；資料使用共用 World Supabase（`dbs` 退役） |
 | `CEN-02` | 服務平台（成員系統；公開使用） | `member-portal` | 重建；公開使用範圍不強制中央登入，後續 spec 明列例外／受保護頁面 |
 | `CEN-03` | 管理系統（業務登記；本身有登記後台） | `scout-admin` | 重建；**2026-12-04 拍板保留**（同 PLAT-03 拆兩個 App）：業務登記流程（開旅團 account／貼 API KEY／URL 之類配置、工具 App 回報）留喺呢度，與 L0 身份開戶分開 |
 | `CEN-04` | 訓練班系統（＋`CEN-04a` 證書） | `course`、`CERT` | 重建 |
@@ -106,7 +106,7 @@
 
 | 編號 | 名稱 | 現時 | 動作 |
 |:--:|---|---|:--:|
-| `TRP-01` | 旅系統（含點名；旅方管理所屬資料域） | `troop-portal`、`troop_portal`、`troop-attendance` | 重建並接 World identity；2.0 資料使用共用 World Supabase |
+| `TRP-01` | 旅系統（含點名；旅方管理所屬資料域） | `troop-portal`、`troop_portal`、`troop-attendance` | 重建並接 World identity；資料使用共用 World Supabase |
 | `TRP-02` | 支部 portal（5 config：gh／cubs／scout／vs／rs） | 5 個 `*_portal` | 合併重建 |
 | `TRP-04` | 紀錄冊 BOOK（4 config） | 4 本 BOOK | 合併重建 |
 | `TRP-05` | BADGE／進度追蹤（4 config：cubs／scout／vs／rs） | 4 個 `*badge` | 合併重建；BADGE 即進度，唔另設 TRP-03 |
@@ -136,14 +136,14 @@
 | `INFRA-04` | 待確認（Python） | `answer` | 待確認 |
 | `INFRA-05` | Git 連結工具 | `gitlink` | 待確認 |
 | `INFRA-06` | 記帳（內部營運？） | `bookkeeping` | 待確認 |
-> **2.0 新增（未有 repo）**：備份、監控、成本睇板、測試環境 → 併入 `INFRA-03` 或 `PLAT-03`，唔另立 App。
+> **新增（未有來源）**：備份、監控、成本睇板、測試環境 → 併入 `INFRA-03` 或 `PLAT-03`，唔另立 App。
 
 ### L6 / L7
 
 | 編號 | 名稱 | 說明 |
 |:--:|---|---|
 | `AI-01` | GEMINI（統合輔助平台） | Canvas 類，**分享即漏**；唔做入口、唔放機密（[00-OVERVIEW](WORLD.md) §5） |
-| `GOV-01` | 真理倉 `readme` | 2.0 規格包、模板、審計 |
+| `GOV-01` | 真理倉 `readme` | 規格包、模板、審計 |
 
 ---
 
@@ -188,9 +188,9 @@
 
 ### 6.1 共用 World Supabase 與資料授權（用戶已定原則）
 
-- Scout World 2.0 使用新的 Supabase project；除現有圖書館外，所有 2.0 Apps 共用此資料庫。圖書館現時留在另一 Supabase account，短期不遷移。
+- Scout World 使用 Supabase project；除圖書館外，所有 App 共用此資料庫。圖書館現時留在另一 Supabase account，短期不遷移。
 - 共用 project 不等於共用資料權限：按資料域設計 schema／table，所有敏感資料使用 RLS；每次讀寫仍逐項驗 World session、space roster、role、scope 和 resource ownership。
-- `CEN-01`／`TRP-01` 可由區／旅負責其資料域與日常管理，但不另建各自的 2.0 Supabase project 或 local identity；使用共用 World project 的明確資料域與授權。
+- `CEN-01`／`TRP-01` 可由區／旅負責其資料域與日常管理，但不另建各自的 Supabase project 或 local identity；使用共用 World project 的明確資料域與授權。
 - 所有已上架 user-facing Apps 都接入 Scout World identity；有效 World 帳戶可開啟 App，不需逐 App 登記。旅團 space 另驗 space active＋該帳戶在所選 space roster 有效。
 - App 內 leader/admin 功能仍按明確的 unit membership、role、scope 授權；Email／能開 App 本身不授予管理權。Store 停止入口不能取代 App 後端授權。
 - `backend_operator: district|troop` 僅表示共用資料域的維護責任，不代表獨立 SQL project、local identity、local login 或免 World session。
@@ -208,7 +208,7 @@
 
 ## 7. APP STORE 目錄 metadata（驅動「用戶自訂版面」）
 
-`PLAT-01` 嘅 `apps` 表 2.0 欄位（每個 App 上架要填齊；`access_mode`／`apps.status` 等 enum 值清單統一見 [WORLD](WORLD.md) §12）：
+`PLAT-01` 嘅 `apps` 表欄位（每個 App 上架要填齊；`access_mode`／`apps.status` 等 enum 值清單統一見 [WORLD](WORLD.md) §12）：
 
 | 欄 | 例 | 用途 |
 |---|---|---|
@@ -218,7 +218,7 @@
 | `layer`／`category` | L3／技能工具 | 分類、篩選 |
 | `icon` | `/icons/icon-192.png` | 目錄卡（9 檔標準見 [G](WORLD.md#62-圖標g)） |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
-| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [WORLD](WORLD.md) §12；1.0 對照已併入 [WORLD](WORLD.md) §6）；同源之後入口政策只影響「大廳有冇卡」，唔再係跨網域閘 |
+| `access_mode` | `entry-gate` | 上架 App 入口政策（enum 見 [WORLD](WORLD.md) §4）；入口政策只影響「大廳有冇卡」 |
 | `open_mode` | `panel`／`scene`／`full`／`external` | 喺大廳點呈現。前三個係同源（[WORLD](WORLD.md) §4）；`external`＝對方網域 iframe ＋ 第二重登入（[08-INTEGRATION-UX](WORLD.md) §1）。**留意**：舊值 `gas`／`canvas` 已廢除——`gas` 併入 `external`，`canvas` 唔部署 |
 | `route` | `/app/knotmaster` | 站內路徑；同 `slug` 對應，唔另設子網域。`open_mode=external` 嘅 App 有 route（`/app/<slug>` 開 iframe 容器），但**內容唔屬 monorepo** |
 | `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |
@@ -226,7 +226,7 @@
 | `default_visible` | `true` | 預設要唔要（用戶可改） |
 | `pilot_units` | 空／移除 | 不用於逐人／逐旅團 App 登記；正式上架 App 對所有有效 World 帳戶開放 |
 | `status` | `live`／`paused`／`retired` | 停用／退役 |
-| `identity_mode` | `central` | 所有 2.0 user-facing App 沿用 Scout World identity；不另設 local 登入模式 |
+| `identity_mode` | `central` | 所有 user-facing App 沿用 Scout World identity；不另設 local 登入模式 |
 | `backend_operator` | `platform`／`district`／`troop` | 後端責任方；用於系統交接 |
 | `session_policy` | `central_single_device`／`none` | World 帳戶預設單一活躍 session；`none` 只適用經批准的純公開內容 |
 
@@ -244,7 +244,7 @@
 2. **寫 spec**：`v2/apps/<slug>.md` 用 [APPS](APPS.md) 模板，14 節填齊。
 3. **定 scope**：用 §4 對照表嘅寫法；新 scope 先入 `SCOPE.md`。
 4. **上架設定**：`apps` 表填齊 §7 欄位；正式上架後不設逐人 `pilot_units` 門檻；若需封閉測試，另列臨時測試政策與退出日期。
-5. **驗收**：[APPS](APPS.md) §11 真機逐條 ＋ §5 自檢 11 條 ＋ 跑 `node scripts/spec_lint_v1.0.mjs` 同 `node scripts/link_lint_v1.0.mjs` 全綠（自動驗 scope／編號／支部代號／14 節／舊字眼回歸／內部連結）。
+5. **驗收**：[APPS](APPS.md) §11 真機逐條 ＋ §5 自檢 11 條 ＋ 跑 `node scripts/spec_lint.mjs` 同 `node scripts/link_lint.mjs` 全綠（自動驗 scope／編號／支部代號／14 節／舊字眼回歸／內部連結）。
 
 ---
 

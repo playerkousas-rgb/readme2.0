@@ -50,7 +50,7 @@ configs: [cubs, scout, vs, rs]
 | 6 | 變更歷史（邊個幾時改邊條） | M | 每條紀錄有 `updated_by`／`updated_at` |
 | 7 | 離線暫存後同步 | O | 離線寫入排隊，上線自動送；衝突顯示「以邊個為準」 |
 | 8 | 跨支部睇 | M（受控） | 預設拒絕；提供支部授權＋接收支部接受指定資料後，後端按 grant 限定讀取 |
-| 9 | 相片／附件 | X | 2.0 唔做（storage 成本＋私隱） |
+| 9 | 相片／附件 | X | 唔做（storage 成本＋私隱） |
 | 10 | 自動計「進度百分比」 | X | 進度／BADGE 係 `TRP-05` 嘅責任，BOOK 只記事實 |
 
 ### 3.2 `config` 差異表（**未核實，開工前要對照 4 個舊 repo**）
@@ -127,13 +127,13 @@ configs: [cubs, scout, vs, rs]
 - [ ] 用 member 帳戶直接打 REST 讀別人 `book_records` → 失敗（RLS）
 - [ ] 匯出 CSV 只包自己支部；有時間戳
 
-## 12. 版號與遷移（4 → 1）
+## 12. 上游資料（4 → 1）
 | 項 | 內容 |
 |---|---|
-| 舊 App | `CUBSBOOK`、`SCOUTBOOK`、`VSBOOK`、`ROVERBOOK`（各自獨立，格式唔同） |
+| 上游系統 | `CUBSBOOK`、`SCOUTBOOK`、`VSBOOK`、`ROVERBOOK`（各自獨立，格式唔同） |
 | **schema 對照（開工前必做）** | 4 個 repo 逐個列：表名／欄位／型別／資料量／有無軟刪；輸出「差異表」入本節 |
-| 舊資料 | 逐 config 搬；**搬完抽 5 個樣本對數**（人／項目／日期） |
-| 舊網址 | 幾時退由你定；退時 302 → `/app/book`（[WORLD](../WORLD.md)） |
+| 上游資料 | 逐 config 搬；**搬完抽 5 個樣本對數**（人／項目／日期） |
+| 上游入口 | 幾時退由你定；退時 302 → `/app/book`（[WORLD](../WORLD.md)） |
 | 切換 | 先 `cubs` config pilot（你主場）→ 其餘 3 個 |
 | 回滾 | 舊 4 個 deployment 保留 90 日；新表可獨立 drop |
 

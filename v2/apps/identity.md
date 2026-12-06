@@ -27,7 +27,7 @@ configs: []
 ---
 
 ## 1. 一句目的
-Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶；每個有效 World 帳戶可登入並開啟所有上架 App，毋須逐 App Store 登記。中央登入發短效票，各 App 可獨立部署，但 2.0 Apps 共用新的 World Supabase project，透過資料域、RLS 和 scope 隔離；現有圖書館暫留另一 Supabase account。旅團空間另驗「空間已啟用＋帳戶在該空間 roster」，App 內 leader/admin 功能另驗 unit-scoped memberships。
+Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶；每個有效 World 帳戶可登入並開啟所有上架 App，毋須逐 App Store 登記。中央登入發短效票，各 App 可獨立部署，但 所有 App 共用 World Supabase project，透過資料域、RLS 和 scope 隔離；現有圖書館暫留另一 Supabase account。旅團空間另驗「空間已啟用＋帳戶在該空間 roster」，App 內 leader/admin 功能另驗 unit-scoped memberships。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
@@ -98,17 +98,17 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 | `spaces` | 旅團空間登記／啟用狀態；進入要 `space.active` 且 account 在該空間 roster |
 | `social` 資料 | 公共貼文、私訊、公告留言屬 World 社交功能；不可與 Scout Book／進度表混成公開資料 |
 
-> `templates/supabase/member_gate_v1.1.sql` 是舊 username-only 草案，不能直接當 2.0 schema；先完成此概念模型、RLS 與保留／刪除規則再寫新 migration。
+> `templates/supabase/member_gate_v1.1.sql` 是舊 username-only 草案，不能直接當現行 schema；先完成此概念模型、RLS 與保留／刪除規則再寫新 migration。
 
 | 項 | 內容 |
 |---|---|
 | 保留 | session 及審計保留期需按新模型重定；未定前不宣稱永久保存或自動清除 |
 | 敏感度 | **high**（密碼雜湊、Email、SCOUT ID、核對姓名、成員關係）→ 必須後端、最小權限、RLS；不准軟閘 |
 
-### 6.1 v1.1 → 2.0 必做遷移（**未寫**）
+### 6.1 資料遷移（**未寫**）
 | # | 改動 | 為何 |
 |:--:|---|---|
-| 1 | `members.role` 只有 `member`/`owner` → 加 `admin`/`leader`（或**完全改用 `memberships` 判角色**，`members.role` 只留 `owner`） | 一個 user 一個 role 唔夠（1.0 `docs/64` §3.1，已刪） |
+| 1 | `members.role` 只有 `member`/`owner` → 加 `admin`/`leader`（或**完全改用 `memberships` 判角色**，`members.role` 只留 `owner`） | 一個 user 一個 role 唔夠 |
 | 2 | `members.unit_name text` → 正規化成 `memberships` 多對多 | 一個人可同時係領袖＋家長 |
 | 3 | 新增 `ticket_jti` 表 | 票一次性，防重放 |
 | 4 | `login_world_account()` 要回 `account_id`、identity kind、active memberships/scopes | 票只帶 `sub` 身份證明；權限由後端即時查 |
@@ -118,7 +118,7 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 
 ## 7. 與其他系統接口
 
-> **接入範圍**：所有面向 Scout World 用戶的 2.0 Apps 都使用 World 身份票並共用新的 World Supabase project；依資料域、RLS、membership／role／scope 授權，不另設逐 App 登記或互不相認的登入身份。現有圖書館仍在另一 Supabase account，暫不遷移。旅團空間在 World 身份之上查 space status 和 roster 的正式接口。
+> **接入範圍**：所有面向 Scout World 用戶的 App 都使用 World 身份票並共用新的 World Supabase project；依資料域、RLS、membership／role／scope 授權，不另設逐 App 登記或互不相認的登入身份。圖書館仍在另一 Supabase account，暫不遷移。旅團空間在 World 身份之上查 space status 和 roster 的正式接口。
 
 | 對象 | 方向 | 內容 |
 |---|---|---|
@@ -163,12 +163,12 @@ Scout World 身份核心管理已批准的 SCOUT ID 帳戶與成人 Email 帳戶
 - [ ] curl 偽造票（改 `scopes`）→ 驗簽失敗
 - [ ] 有成人 Email 申請路由但不能繞過管理員批准；無 OTP／Magic Link；待審狀態下以直接 URL／子 App 票據均不能入 World
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊系統 | 現時 91 個 App 各自閘／部分無閘（[WORLD](../WORLD.md)：21 有閘、43 未接） |
-| 舊資料 | 現有帳戶是否連結 SCOUT ID／成人 Email、是否搬 memberships，需先盤點與去重；不得預設所有舊帳戶都作廢或自動合併 |
-| 切換 | 2.0 上線時舊系統仍在線；以批准申請／經核對的 SCOUT ID、Email 與 unit roster 分批遷移，提供回滾與人工對帳 |
+| 上游系統 | 現時 91 個 App 各自閘／部分無閘（[WORLD](../WORLD.md)：21 有閘、43 未接） |
+| 上游資料 | 現有帳戶是否連結 SCOUT ID／成人 Email、是否搬 memberships，需先盤點與去重；不得預設所有舊帳戶都作廢或自動合併 |
+| 切換 | 新系統上線時舊系統仍在線；以批准申請／經核對的 SCOUT ID、Email 與 unit roster 分批遷移，提供回滾與人工對帳 |
 | 回滾 | 新增表可 drop；`members` 改動只加欄（`role` 值域擴張係向後兼容） |
 
 ## 13. 未做／限制（誠實）

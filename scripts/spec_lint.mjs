@@ -6,14 +6,14 @@
      ③ BRANCH  ：configs／scope 中段支部代號只准 gh|cubs|scout|vs|rs
      ④ SECTIONS：每個 apps/*.md 有齊 ## 1. … ## 14.（14 節唔准缺）
      ⑤ REGRESS ：舊字眼唔准翻生（?t=／?app=／member_id／book:unit:／members:all:write／審計永久／rover 代號…）
-   用法： node scripts/spec_lint_v1.0.mjs [repo-path] [--json]
+   用法： node scripts/spec_lint.mjs [repo-path] [--json]
    任何 FAIL -> exit 1；WARN 唔阻塞。零第三方依賴。
 */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = 'v1.0';
+const VERSION = '1';
 const BRANCHES = new Set(['gh', 'cubs', 'scout', 'vs', 'rs']); // 01-DECISIONS §1；樂行＝rs（2026-12-04 拍板）
 const SCOPE_TOKEN = /^[a-z][a-z0-9_-]*(?::[a-z0-9<>{}|*_-]+){1,2}$/;
 const ID_SHORTHAND = /\b(?:PLAT|CEN|TRP|TOOL|CONTENT|INFRA|AI|GOV)-\d{2,3}a?(?:\/\d{2,3}a?)*\b/g;
@@ -146,7 +146,7 @@ export function lint(root) {
     { id: 'R1-legacy-ticket', re: /\?t=/ },
     { id: 'R2-legacy-member-id', re: /member_id/ },
     // 2026-12-05：`/app/<slug>` 由「舊路徑」升為 2.0 正式路由（01-DECISIONS §27）。
-    // R3 改為捉 1.0 嘅舊深層連結格式：?app=… / ?t=… / #/app=…
+    // R3 捉已作廢嘅深層連結格式：?app=… / ?t=… / #/app=…
     { id: 'R3-legacy-app-path', re: /[?&]app=|#\/app=/ },
     { id: 'R4-legacy-book-unit', re: /book:unit:/ },
     { id: 'R5-legacy-scope-names', re: /members:all:write|memberships:approve/ },

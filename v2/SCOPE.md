@@ -33,5 +33,5 @@
 ## 加新 scope
 
 1. 加一行入上表
-2. 跑 `node scripts/spec_lint_v1.0.mjs .`
+2. 跑 `node scripts/spec_lint.mjs .`
 3. 冇第 3 步

@@ -8,7 +8,7 @@ category: 旅團生態
 status: planned
 version: v2.0.0
 repo: troop-portal
-url: /app/troop         # 2.0 站內路徑（1.0 現況：troop-portal.vercel.app）
+url: /app/troop         # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
@@ -102,11 +102,11 @@ configs: []
 - [ ] 用 member 帳戶直打 REST 讀點名表別人紀錄 → 失敗（RLS）
 - [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊 App | `troop-portal`、`troop_portal`（未部署）、`troop-attendance` |
-| 舊資料 | 點名／旅務資料開工前 schema 對照；搬完抽 5 個樣本對數 |
+| 上游系統 | `troop-portal`、`troop_portal`（未部署）、`troop-attendance` |
+| 上游資料 | 點名／旅務資料開工前 schema 對照；搬完抽 5 個樣本對數 |
 | 切換 | pilot 旅（幼童軍 21 旅）先行 → 舊網址 302 |
 | 回滾 | 舊 deployment 保留 90 日 |
 

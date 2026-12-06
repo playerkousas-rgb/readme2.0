@@ -128,11 +128,11 @@ configs: []
 - [ ] 成人可提交 Email＋姓名＋密碼申請但必須維持 `pending`；任何 API／深層連結均不能繞過批准，未批准不能取 World 票
 - [ ] 390px 都操作得到（你要喺手機做）
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊系統 | `website` 現有 `admin.js`＋`is_store_admin()`（**未睇過全部邏輯**） |
-| 舊資料 | 現有管理員 → `owner`；舊「管理員」概念可能係 boolean → 轉 `memberships.role` |
+| 上游系統 | `website` 現有 `admin.js`＋`is_store_admin()`（**未睇過全部邏輯**） |
+| 上游資料 | 現有管理員 → `owner`；舊「管理員」概念可能係 boolean → 轉 `memberships.role` |
 | 切換 | 新 `/admin` 上線後舊 admin 介面 302 |
 | 回滾 | 舊 `admin.js` 保留 30 日 |
 

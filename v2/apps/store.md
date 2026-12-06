@@ -8,7 +8,7 @@ category: 平台
 status: planned
 version: v2.0.0
 repo: website
-url: /app/store         # 2.0 站內路徑（1.0 現況：playerkousas-rgb.github.io/website）
+url: /app/store         # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
@@ -47,8 +47,8 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 | 5 | 深層連結 `/app/<slug>` | M | 未登入 → 登入 → **回原目標**（唔係回首頁） |
 | 6 | 一鍵回報「打唔開」 | O | 寫入 `gate_audit`，ADMIN 睇到 |
 | 7 | App 狀態顯示（`live`/`paused`/`retired`） | M | `paused` 唔准開，寫一句原因 |
-| 8 | 雙語切換 | O | 2.0 只做中／英 |
-| 9 | 分享／QR 產生 | X | **2.0 唔做**：你決定唔買網域 → 分享只可在站內複製深層連結（見 §13） |
+| 8 | 雙語切換 | O | 只做中／英 |
+| 9 | 分享／QR 產生 | X | **唔做**：唔買網域 → 分享只可在站內複製深層連結（見 §13） |
 | 10 | World 角色名牌／個人資料卡 | M | active 帳戶互見角色名稱＋正式基本角色；額外白名單欄位只按本人 opt-in 顯示 |
 | 11 | 全 App 共用操作列 | M | 回報／意見、加入主畫面、讚好／收藏；投稿連往 `/contribute` 中心 |
 | 12 | 前端快速編輯 | M | copyright 入口後以 PIN 改白名單內的短文案／版面 fields（PIN 統一由本 Store 後端驗證——A6），不改程式碼；不得讀寫帳戶、回報、投稿、互動姓名、管理權限或任意 HTML／JS |
@@ -65,7 +65,7 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 | `engagement:write` | 所有有效 World 帳戶 | 只對自己帳戶新增／撤回 like 或 favorite |
 | `apps:policy:write` | owner | 全域上架／暫停／退役 App；不能用此政策暗中建立逐人登記 |
 
-> 目錄只按「全域上架狀態」篩選，不按個人 role 過濾 App。除現有圖書館暫留舊 Supabase 外，2.0 Apps 共用 World Supabase project；領袖／ADMIN 功能和私人資料必須由後端按有效 role、unit membership 和資料權限授權。
+> 目錄只按「全域上架狀態」篩選，不按個人 role 過濾 App。除現有圖書館暫留舊 Supabase 外，所有 App 共用 World Supabase project；領袖／ADMIN 功能和私人資料必須由後端按有效 role、unit membership 和資料權限授權。
 
 ## 5. 入口與路由
 - World 入口：`/login`（已批准 SCOUT ID 或成人 Email）→ `/home`；成員申請 `/apply/member`（SCOUT ID＋名冊姓名），成人申請 `/apply/adult`（Email＋姓名＋自設密碼）；均先 `pending`，不可登入或取 App 票。核對姓名不等於角色名稱，永不進公開 profile。
@@ -97,7 +97,7 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 | `PLAT-04` 通告 | 收 | 通告深層連結指向 `/app/circulars/notice/<id>` |
 | Central identity Apps | 發 | 60 秒票（`#t=` fragment） |
 | Central identity Apps | 收 | `/api/verify` 驗票、`/api/health` 監控 |
-| 所有 L1／L2 apps（含 `CEN-01`／`TRP-01`） | 入口與短票 | World 帳戶可開啟；旅團空間另驗啟用狀態＋roster；2.0 共用 World Supabase，按資料域／RLS／scope 隔離 |
+| 所有 L1／L2 apps（含 `CEN-01`／`TRP-01`） | 入口與短票 | World 帳戶可開啟；旅團空間另驗啟用狀態＋roster；共用 World Supabase，按資料域／RLS／scope 隔離 |
 
 ## 8. 離線與 PWA
 - SW 策略：network-first（目錄要最新）；只 cache 殼同圖標
@@ -139,18 +139,18 @@ Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Sq
 - [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 - [ ] 用 member 帳戶直接打 Supabase REST 讀 `members` → **失敗**（RLS 生效）
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊 App | `website`（現有目錄，已有 `apps`／`retired_apps`／`is_store_admin()`） |
-| 舊資料 | `apps` 表**沿用唔搬**（只加欄）；舊「管理員」帳號 → 遷去 `memberships` `role=owner` |
+| 上游系統 | `website`（現有目錄，已有 `apps`／`retired_apps`／`is_store_admin()`） |
+| 上游資料 | `apps` 表**沿用唔搬**（只加欄）；舊「管理員」帳號 → 遷去 `memberships` `role=owner` |
 | 切換 | 新舊並行 → pilot 旅驗收 → 舊路徑 302 去新 `/home` |
 | 回滾 | 保留舊 deployment 30 日；DB 改動全部係 `add column`／新表（可 drop） |
 
 ## 13. 未做／限制（誠實）
-- **部署位置未定**：現時 `website` 喺 GitHub Pages（`*.github.io`），但 2.0 要後端（發票／驗票／RLS）→ 需轉 Vercel 或 Supabase Edge Functions。**未實測**。
+- **部署位置未定**：現時 `website` 喺 GitHub Pages（`*.github.io`），但要後端（發票／驗票／RLS）→ 需轉 Vercel 或 Supabase Edge Functions。**未實測**。
 - **部署定案（2026-12-05 修訂，推翻 A5）**：一個 repo、一個 project、路徑 `/app/<slug>`，全部同源（[WORLD](../WORLD.md)、[WORLD](../WORLD.md)）。舊筆記（A5，2026-12-04）**已作廢：一 App 一子網域、逐個驗票、PWA 逐個裝。
-- 分享／QR 產生器 2.0 唔做（要穩定短網域）。
+- 分享／QR 產生器唔做（要穩定短網域）。
 - 我**未睇過** `website` 現有 `admin.js` 全部邏輯，只知有 `is_store_admin()`。
 
 ## 14. 變更紀錄

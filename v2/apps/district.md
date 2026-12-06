@@ -8,7 +8,7 @@ category: 中央生態
 status: planned
 version: v2.0.0
 repo: scout-district-portal
-url: /app/district      # 2.0 站內路徑（1.0 現況：scout-district-portal.vercel.app）
+url: /app/district      # 站內路徑
 gate: hard
 open_mode: scene             # panel（iframe 面板）| scene（內容區換頁）| full（全屏場景）
 auth_required: true
@@ -99,11 +99,11 @@ configs: []
 - [ ] 跨單位無 grant → 403；有 grant → 只讀到 grant 範圍
 - [ ] 中英切換（[L1–L6](../WORLD.md)）、圖標 9 檔（[G11](../WORLD.md)）、`© SCOUT SYSTEM`（[W1](../WORLD.md)）、雙版號（[V1](../WORLD.md)）、`noindex`
 
-## 12. 版號與遷移
+## 12. 上游資料
 | 項 | 內容 |
 |---|---|
-| 舊 App | `scout-district-portal`、`dbs3.0` |
-| 舊資料 | 開工前做 schema 對照表（表／欄／儲存鍵／差異）；搬完抽 5 個樣本對數 |
+| 上游系統 | `scout-district-portal`、`dbs3.0` |
+| 上游資料 | 開工前做 schema 對照表（表／欄／儲存鍵／差異）；搬完抽 5 個樣本對數 |
 | 切換 | 新舊並行 → pilot → 舊網址 302 |
 | 回滾 | 舊 deployment 保留 90 日 |
 

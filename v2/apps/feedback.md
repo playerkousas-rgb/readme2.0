@@ -96,7 +96,7 @@ i18n: [zh-Hant, en]
 | 遊戲信箱（`PLAT-01`）| 有人回覆 → 寫一封信箱訊息（`kind='system'`），撳入去跳 `/app/feedback/t/<code>` |
 | 錯誤邊界（[WORLD](../WORLD.md) §5）| `catch` 到 → 提供「回報呢個問題」，自動填 `route`／`err` |
 | ADMIN（`PLAT-03`）| 批量處理介面重用；`feedback:manage` 由 ADMIN scope 借 |
-| 1.0 `scout-admin` | **資料遷移**：舊回報表分批匯入 `feedback_items`，`type` 對照，`status` 對照 |
+| 舊系統資料 | **資料遷移**：舊回報表分批匯入 `feedback_items`，`type`／`status` 對照 |
 
 ## 8. 離線與 PWA
 
@@ -130,12 +130,12 @@ i18n: [zh-Hant, en]
 - [ ] 離線提交 → outbox，上線自動重送
 - [ ] 截圖 >2MB → 壓縮或拒絕，有清楚提示
 - [ ] 390px 表單唔爆版、鍵盤彈出唔遮輸入框
-- [ ] `node scripts/spec_lint_v1.0.mjs` 同 `link_lint` 全綠
+- [ ] `node scripts/spec_lint.mjs` 同 `link_lint` 全綠
 - [ ] 圖標（[WORLD](../WORLD.md)）／版號（§2）／版權（§3）／雙語（§4）／瘦身（§5）各條剔
 
-## 12. 版號與遷移（1.0 → 2.0）
+## 12. 上游資料
 
-| 項目 | 1.0 | 2.0 |
+| 項目 | 上游系統 | 新系統 |
 |---|---|---|
 | 位置 | `scout-admin`（登記＋回報混合）| 獨立 `PLAT-05`，`/app/feedback` |
 | 提交 | 網頁表單（要離開遊戲）| 遊戲內面板，任何畫面撳得到 |
@@ -159,4 +159,4 @@ i18n: [zh-Hant, en]
 
 | 日期 | 版號 | 改乜 |
 |---|---|---|
-| 2026-12-06 | v1.0 | 初稿。補 2.0 缺口（1.0 只有 `feedback_items` 表，冇入口、冇 App spec）。 |
+| 2026-12-06 | v1.0 | 初稿。大廳固定入口＋錯誤邊界自動提交。 |
