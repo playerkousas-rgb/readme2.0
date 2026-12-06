@@ -77,6 +77,36 @@ sig = HMAC-SHA256( 該旅團 API_KEY, canonical )
 
 **新 sig payload**：`{ iss:"world", sub, iat, exp, jti }` — 只有身分，冇角色。leaf 收到後查自己 `Users` 表：搵到 `sub` → 用該行嘅 role／can_tick；搵唔到 → 拒絕（＝用戶講嘅「旅團有冇登記呢個 SCOUT ID」）。
 
+### 換前端，唔搬資料（2026-12-06 拍板）
+
+用戶決定：**旅團類做 SCOUTGAME 的新前端，但業務資料永遠住喺旅團自己嘅 Sheet。**
+
+```
+用戶喺 SCOUTGAME 撳「試煉之塔」
+  ↓ 同源路由 /app/badge（唔跳網域）
+  ↓ SCOUTGAME 伺服器：
+     ① 驗 world_session（冇 → 401，唔可以代匿名簽）
+     ② 用該旅團登記嘅公開鑰簽一張「只帶身分」嘅 sig
+     ③ 轉發去該旅團 GAS
+  ↓ 旅團 GAS：
+     ① 驗 sig
+     ② 查自己 Users 表搵 sub → 用該行 role／can_tick（唔信請求自填）
+     ③ 搵唔到 → 拒絕（＝「旅團有冇登記呢個 SCOUT ID」）
+     ④ 寫一行 world_login 落自己操作紀錄
+  ↓ 回資料 → SCOUTGAME 用遊戲感呈現
+```
+
+**唔同嘅地方**：只有「畫面上嘅嘢」。資料、權限、名單全部仍然喺旅團手上。
+
+**呢個模式令下列嘢變成唔需要**：
+
+| 原本擔心 | 現況 |
+|---|---|
+| 要搬 4 個 BADGE＋4 本 BOOK 嘅資料入 Supabase | ❌ 唔需要 |
+| 1.0 用戶會被影響 | ❌ 零影響（同一份 Sheet）|
+| 兩套資料要同步 | ❌ 只有一份 |
+| 旅團失去控制權 | ❌ 有 `ALLOW_WORLD_LOGIN` 總掣 |
+
 ### 旅團側總掣（單方面切斷）— 設計要求，唔可以照抄 1.0
 
 **必須同時滿足三個條件，否則唔算總掣：**

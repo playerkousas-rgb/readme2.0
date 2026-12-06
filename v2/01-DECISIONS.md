@@ -516,6 +516,18 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 | 4 | **工具類** | `morse-beacon-app`、`voice_slide_web`、`knotmaster`… | 純前端／無 auth | **C**（同源包裝） | 無 |
 | 5 | **Gemini 類** | `drawtheroute/canvas-app.html` 等 | 無（Canvas 攔截 fetch） | **D**（Canvas 邀請制） | 無，用成員自己 Gmail |
 
+**2026-12-06 補充：1–2 類做「新前端」**（用戶拍板）
+
+| 類 | 1.0 現況 | 2.0 做法 | 資料住邊 |
+|---|---|---|---|
+| 1 旅團類 | 各自 GAS 前端 | **SCOUTGAME 做遊戲感新前端**，經 sig 讀寫同名 GAS | **旅團 Sheet（不搬）** |
+| 2 區類 | 各自 GAS 前端 | 同上 | **區 Sheet（不搬）** |
+| 3 Supabase 類 | `website`／`circulars` | 搬入 SCOUTGAME 的 Supabase | SCOUTGAME Supabase |
+| 4 工具類 | 純前端 | 同源收納 | 無 |
+| 5 Gemini 類 | Canvas | 連結 | 無 |
+
+> 「SCOUTGAME」係用戶私下叫法；規格文件繼續寫 **Scout World 2.0**，唔改名。
+
 **用戶補充**：全系統只有**一個**方法可以繞過 Sheet 登入 = **超管**（帳戶經 GS，緊急救援／修復用），**只有 SHEEP 一人使用**；為免旅團緊張，**全隱藏**。
 
 ---
@@ -550,18 +562,40 @@ A5 原文寫「一個 App 一個 Vercel project、唔做 monorepo subpath」，�
 
 > ⚠️ **對現行 spec 嘅影響**：`03-CATALOG` §6.1 寫「2.0 改用共用 World Supabase」——如果 2.0 寫入 World Supabase，1.0（讀 GAS Sheet）就讀唔到。**呢個衝突喺 M4 開工前必須解決**（見 §30.3）。
 
-### 30.3 未解衝突（M4 前必須拍板）
+### 30.3 資料邊界（2026-12-06 已解決：換前端，資料不搬）
 
-| 選項 | 對 1.0 影響 | 代價 |
-|---|---|---|
-| **A. 2.0 寫返 GAS Sheet** | 1.0 完全無感 | 2.0 失去 Supabase 嘅好處（RLS、即時、關聯查詢）|
-| **B. 雙寫（GAS＋Supabase）** | 1.0 無感 | 一致性風險、兩邊都可能失敗 |
-| **C. 2.0 只用 Supabase，1.0 加讀取 adapter** | 要改 1.0 | 違反「唔動 1.0」|
-| **D. 按 App 分開決定** | 視乎 App | 冇統一答案，但最現實 |
+**用戶拍板**：旅團類（BADGE／BOOK／支部 portal）**做新前端，但資料唔搬**。
 
-**未拍板。** 下次傾 2.0 架構時第一件事要答呢條。
+即係 SCOUTGAME 嘅 Supabase **只存遊戲層**，唔存旅團業務資料：
 
----
+```
+SCOUTGAME 的 Supabase（新增，無 1.0 包袱）
+├── 帳戶、角色名、好友、信箱、場景偏好、Store 目錄、通告
+└── 唔存：旅團成員名單、進度、履歷、密碼
+
+旅團自己嘅 Google Sheet（原封不動）
+└── SCOUTGAME 的新前端經 GAS 讀寫，唔係複製一份
+```
+
+**呢個做法的結果**：
+
+| 之前擔心嘅衝突 | 現況 |
+|---|---|
+| 2.0 寫 Supabase、1.0 讀 GAS → 兩套資料 | ✅ **不再存在**。業務資料只有一份（旅團 Sheet）|
+| 要「搬資料」才做到 2.0 | ✅ **不需要搬**。只換前端 |
+| 1.0 用戶會被影響 | ✅ **零影響**。1.0 前端照用同一份 Sheet |
+
+**代價（必須嚴格控制）**：SCOUTGAME 要能以成員身分呼叫 GAS，所以：
+
+| 要求 | 規則出處 |
+|---|---|
+| sig key 只喺 SCOUTGAME 伺服器，永不落前端 | 鐵則 4 |
+| 簽 sig 前必須先驗 World session，**唔可以代匿名請求簽** | 鐵則 3／4、E2 |
+| GAS 端驗 sig 後查自己 Users 表定 role，**唔信請求自填** | §28、E4 |
+| 旅團有 `ALLOW_WORLD_LOGIN` 總掣，可單方面拒收 | §28 |
+| 每次經 SCOUTGAME 入，寫落旅團自己 Sheet 的 `world_login` | §28 |
+
+**判準一句**：**資料跟邊個走，就由邊個做主。** 換前端唔等於接管資料。
 
 ## 31. 已犯過嘅錯（2.0 唔准重犯清單）
 
