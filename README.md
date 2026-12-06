@@ -5,6 +5,12 @@
 
 ---
 
+## 0. Agent 開工 → 由呢度開始
+
+**👉 [`v2/START-HERE.md`](v2/START-HERE.md)** — 新 Agent 嘅唯一起點。讀完就開得工。
+
+---
+
 ## 1. 我而家要做乜 → 睇邊份
 
 | 我想… | 睇 |
@@ -60,7 +66,8 @@ node --test "scripts/*.test.mjs"   # 兩者嘅守護測試（15 條）
 
 ```
 v2/                     2.0 規格包（唯一真相）
-├── README.md           入口：讀嘅次序、現況、鐵律
+├── START-HERE.md       ★ 新 Agent 唯一起點（先讀呢份）
+├── README.md           規格包索引：讀嘅次序、現況、鐵律
 ├── 00-OVERVIEW.md      八層、L0 四件、一次上架
 ├── 01-DECISIONS.md     決策紀錄（現行）
 ├── 01a-HISTORY.md      歷史決策（勿當規格）
